@@ -1,4 +1,16 @@
 #!/bin/bash
+# Netfree: use the current official V2Fly release for a new installation.
+if [[ $# -eq 0 ]]; then
+    script=$(mktemp)
+    if curl -fLsS https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/install/update_v2ray.py -o "$script"; then
+        python3 "$script"
+        result=$?
+    else
+        result=1
+    fi
+    rm -f "$script"
+    exit "$result"
+fi
 
 # This file is accessible as https://multi.netlify.app/go.sh
 

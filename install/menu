@@ -194,7 +194,7 @@ atualiza_fun() {
 		"v2ray.sh") ARQ="${SCPinst}/" ;;                                                                                  #Instalacao
 		"budp.sh") ARQ="${SCPinst}/" ;;                                                                                   #Instalacao
 		"name" | "adminkey") ARQ="${SCPdir}/tmp/" ;;                                                                      #Instalacao
-		"sockspy.sh" | "PDirect.py" | "PPub.py" | "PPriv.py" | "POpen.py" | "PGet.py" | "python.py") ARQ="${SCPinst}/" ;; #Instalacao
+		"hysteria2.py" | "sockspy.sh" | "PDirect.py" | "PPub.py" | "PPriv.py" | "POpen.py" | "PGet.py" | "python.py") ARQ="${SCPinst}/" ;; #Instalacao
 		*) ARQ="${SCPfrm}/" ;;                                                                                            #Herramientas
 		esac
 		mv -f ${SCPinstal}/$1 ${ARQ}/$1
@@ -7755,7 +7755,7 @@ menu3() {
 	[[ $(ps x | grep udp-custom | grep -v grep) ]] && udpc="\033[1;32m[ON] " || udpc="\033[1;31m[OFF]"
 	[[ $(ps x | grep psiphond | grep -v grep) ]] && psh="\033[1;32m[ON] " || psh="\033[1;31m[OFF]"
 	[[ $(ps x | grep zivpn | grep -v grep) ]] && ziv="\033[1;32m[ON] " || ziv="\033[1;31m[OFF]"
-	[[ $(ps x | grep hysteria | grep -v grep) ]] && hy="\033[1;32m[ON]" || hy="\033[1;31m[OFF]"
+	[[ $(systemctl is-active netfree-hysteria2) == active ]] && hy="\033[1;32m[ON]" || hy="\033[1;31m[OFF]"
 	if [[ $(systemctl is-active chekuser) = "active" ]]; then
 		chek="\e[1;92m[ON] "
 	else
@@ -7769,7 +7769,7 @@ nf_pair 3 'SOCKS Python' "${inst[python]}" 21 'Fail2ban' ''
 nf_pair 4 'V2Ray' "${inst[v2ray]}" 22 'Detalles del sistema' ''
 nf_pair 5 'SSL / TLS' "${inst[stunnel4]}" 23 'TCP BBR / BBR-Plus' ''
 nf_pair 6 'Dropbear' "${inst[dropbear]}" 24 'DNS Netflix' ''
-nf_pair 7 'Squid' "${inst[squid]}" 25 'Liberar RAM' ''
+nf_pair 7 'Squid' "${inst[squid]}" 0 'Volver' ''
 nf_pair 8 'OpenVPN' "${inst[openvpn]}" 26 'Scanner de subdominios' ''
 nf_pair 9 'SlowDNS' "${inst[dns - serve]}" 27 'Prueba de velocidad' ''
 nf_pair 10 'Monitor app' "$app" 28 'Fix Oracle / AWS / AZR' ''
@@ -7779,8 +7779,7 @@ nf_section 'Otros protocolos'
 nf_pair 13 'Noti-Bot' "$noty" 16 'UDP-ZIVPN' "$ziv"
 nf_pair 14 'Check-user' "$chek" 17 'UDPs Request' "$uds"
 nf_pair 15 'Psiphon' "$psh" 18 'UDP-Custom' "$udpc"
-nf_pair E 'WS-Pro' "$P9" L 'Hysteria-UDP' "$hy"
-nf_row T 'Trojan-Go' "${inst[trojan]}"
+nf_pair E 'WS-Pro' "$P9" L 'Hysteria 2' "$hy"
 else
 nf_section 'Protocolos'
 nf_row 1 'BadVPN' "${inst[badvpn]}"
@@ -7802,8 +7801,7 @@ nf_row 17 'UDPs Request' "$uds"
 nf_row 15 'Psiphon' "$psh"
 nf_row 18 'UDP-Custom' "$udpc"
 nf_row E 'WS-Pro' "$P9"
-nf_row L 'Hysteria-UDP' "$hy"
-nf_row T 'Trojan-Go' "${inst[trojan]}"
+nf_row L 'Hysteria 2' "$hy"
 nf_section 'Herramientas'
 nf_row 19 'Archivo online' ''
 nf_row 20 'Firewall' ''
@@ -7811,7 +7809,6 @@ nf_row 21 'Fail2ban' ''
 nf_row 22 'Detalles del sistema' ''
 nf_row 23 'TCP BBR / BBR-Plus' ''
 nf_row 24 'DNS Netflix' ''
-nf_row 25 'Liberar RAM' ''
 nf_row 26 'Scanner de subdominios' ''
 nf_row 27 'Prueba de velocidad' ''
 nf_row 28 'Fix Oracle / AWS / AZR' ''
@@ -7822,19 +7819,7 @@ printf '\n  Selecciona una opcion > '
 read select
 	case $select in
 	0) return 0 ;;
-	T | t)
-		if [[ ! -e /usr/bin/trjan.sh ]]; then
-			fun_bar 'cargando'
-			wget -O /usr/bin/trjan.sh 'https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/trojann.sh' &>/dev/null && chmod 777 /usr/bin/trjan.sh
-			trjan.sh
-			msg -ne "Enter Para Continuar" && read enter
-			menu3
-		else
-			trjan.sh
-			msg -ne "Enter Para Continuar" && read enter
-			menu3
-		fi
-		;;
+
 	1)
 		funbadvpn && msg -ne "Enter Para Continuar" && read enter
 		menu3
@@ -8268,7 +8253,7 @@ WantedBy=multi-user.target" >/etc/systemd/system/ws-lacasitamx.service
 	16)
 		clear
 		instalaziv() {
-			if [[ ! -e /usr/local/bin/zivpn ]]; then
+			if [[ ! -e /bin/ZipVPN ]]; then
 
 				#echo -e "Updating server"
 				#sudo apt-get update && apt-get upgrade -y
@@ -8497,13 +8482,12 @@ Restart=always
 RestartSec=3s
 
 [Install]
-WantedBy=multi-user.target6
+WantedBy=multi-user.target
 EOF
 
 			msg -nama " Ejecutando servicio UDPserver ....."
-			if [[ $(systemctl is-active UDPserver) = 'active' ]]; then
-				systemctl enable UDPserver &>/dev/null
-				systemctl start UDPserver &>/dev/null
+			systemctl daemon-reload
+			if systemctl enable --now UDPserver; then
 
 				msg -verd 'OK'
 			else
@@ -8782,260 +8766,18 @@ EOF
 		esac
 		;;
 	L | l)
-		iniciar() {
-			clear
-			[[ ! -d /root/UDPMOD ]] && mkdir /root/UDPMOD
-			NAME=hysteria
-			#
-			VERSION=$(curl -fsSL https://api.github.com/repos/HyNetwork/hysteria/releases/latest | grep -w tag_name | sed -e 's/[^v.0-9 -]//ig' | tr -d '[:space:]')
-			[[ $(uname -m 2>/dev/null) != x86_64 ]] && TARBALL="$NAME-linux-arm64" || TARBALL="$NAME-linux-amd64"
-			interfas="$(ip -4 route ls | grep default | grep -Po '(?<=dev )(\S+)' | head -1)"
+        python3 /etc/VPS-MX/protocolos/hysteria2.py
+        msg -ne "Enter para continuar" && read enter
+        menu3
+        ;;
 
-			sys="$(which sysctl)"
-
-			ip4t=$(which iptables)
-			ip6t=$(which ip6tables)
-
-			msg -nama '   ESCRIBE SU OBFS (default: Netfree)  \n'
-
-			read -p "               OBFS : " OBFS
-			[[ -z ${OBFS} ]] && OBFS='lacasita'
-			msg -verd " $OBFS : OK"
-
-			msg -nama '   INGRESA TU SUBDOMINIO/DOMINIO  \n'
-
-			read -p "               DOMAIN : " domain
-			[[ -z ${domain} ]] && domain='lacasita'
-			msg -verd " $domain : OK "
-
-			clear
-			msg -nama "     GENERANDO CERTIFICADO SSL (UDP). . . . "
-			[[ -e /root/UDPMOD/udpmod.ca.key && -e /root/UDPMOD/udpmod.server.crt ]] && {
-				msg -verd ' OK'
-			} || {
-
-				(
-					openssl genpkey -algorithm RSA -out /root/UDPMOD/udpmod.ca.key
-					openssl req -x509 -new -nodes -key /root/UDPMOD/udpmod.ca.key -days 3650 -out /root/UDPMOD/udpmod.ca.crt -subj "/C=CN/ST=GD/L=SZ/O=lacasita, Inc./CN=lacasita Root CA"
-					openssl req -newkey rsa:2048 -nodes -keyout /root/UDPMOD/udp.server.key -subj "/C=CN/ST=GD/L=SZ/O=lacasita, Inc./CN=${domain}" -out /root/UDPMOD/udpmod.server.csr
-					openssl x509 -req -extfile <(printf "subjectAltName=DNS:${domain}") -days 3650 -in /root/UDPMOD/udpmod.server.csr -CA /root/UDPMOD/udpmod.ca.crt -CAkey /root/UDPMOD/udpmod.ca.key -CAcreateserial -out /root/UDPMOD/udp.server.crt
-				) &>/dev/null && msg -verd ' OK'
-
-			}
-
-			[[ -e /root/UDPMOD/udp.server.crt ]] && chmod +x /root/UDPMOD/udp.server.crt
-			[[ -e /root/UDPMOD/udp.server.key ]] && chmod +x /root/UDPMOD/udp.server.key
-			msg -nama "     Descargando BINARIO  "
-			#
-			if wget -O /bin/hysteria https://github.com/apernet/hysteria/releases/download/v1.3.5/${TARBALL} &>/dev/null; then
-
-				chmod +x /bin/hysteria
-				msg -verd ' OK'
-			else
-				msg -verm2 ' FAIL '
-				rm -f /bin/hysteria
-			fi
-
-			msg -nama '     Descargando Motor JSON . . . . '
-			if wget -O /root/UDPMOD/config.json https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/evozi/config.json &>/dev/null; then
-
-				chmod +x /root/UDPMOD/config.json
-				sed -i "s/setobfs/${OBFS}/" /root/UDPMOD/config.json
-				msg -verd ' OK'
-			else
-				msg -ama "No descargado"
-
-			fi
-
-			msg -nama '     COMPILANDO GoLang AUTSSH '
-			#
-			if wget -O /root/UDPMOD/autSSH https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/UDP/autSSH &>/dev/null; then
-				chmod +x /root/UDPMOD/autSSH
-
-				msg -verd ' OK'
-			else
-				msg -verm2 ' FAIL '
-				rm -rf /root/UDPMOD/autSSH
-			fi
-
-			msg -nama '     COMPILANDO BINARIO DE SYSTEMA . . . . '
-			echo "
-[Unit]
-Description=HysteriaUDP MOD Service 
-After=network.target
-
-[Service]
-User=root
-Group=root
-ExecStartPost=sysb net.ipv4.ip_forward=1
-ExecStartPost=sysb net.ipv4.conf.all.rp_filter=0
-ExecStartPost=sysb net.ipv4.conf.iptb.rp_filter=0
-ExecStartPost=ip4tbin -t nat -A PREROUTING -i iptb -p udp --dport 10000:65000 -j DNAT --to-destination :36712
-ExecStartPost=ip6tbin -t nat -A PREROUTING -i iptb -p udp --dport 10000:65000 -j DNAT --to-destination :36712
-ExecStopPost=ip4tbin -t nat -D PREROUTING -i iptb -p udp --dport 10000:65000 -j DNAT --to-destination :36712
-ExecStopPost=ip6tbin -t nat -D PREROUTING -i iptb -p udp --dport 10000:65000 -j DNAT --to-destination :36712
-WorkingDirectory=/root/UDPMOD
-Environment="PATH=/root/UDPMOD:/usr/bin:/bin"
-ExecStart=/bin/hysteria -config /root/UDPMOD/config.json server
-
-[Install]
-WantedBy=multi-user.target
-" >/root/UDPMOD/hysteria.service
-			chmod +x /root/UDPMOD/hysteria.service
-			systemctl disable hysteria.service &>/dev/null
-
-			msg -verd ' OK'
-			sleep 1s
-			clear
-			sed -i "s%sysb%${sys}%g" /root/UDPMOD/hysteria.service
-			sed -i "s%ip4tbin%${ip4t}%g" /root/UDPMOD/hysteria.service
-			sed -i "s%ip6tbin%${ip6t}%g" /root/UDPMOD/hysteria.service
-			sed -i "s%iptb%${interfas}%g" /root/UDPMOD/hysteria.service
-
-			install -Dm644 /root/UDPMOD/hysteria.service /etc/systemd/system
-
-			systemctl start hysteria &>/dev/null
-			systemctl enable hysteria &>/dev/null
-			rm -f /root/UDPMOD/hysteria.service /root/UDPMOD/udpmod*
-			echo "${domain}" >/etc/VPS-MX/.hysdomi
-			echo " IP : $IP" >/root/UDPMOD/data
-			echo " DOMINIO : ${domain}" >>/root/UDPMOD/data
-			echo " OBFS : ${OBFS}" >>/root/UDPMOD/data
-			echo " PUERTO : 36712" >>/root/UDPMOD/data
-			echo " ALPN : h3" >>/root/UDPMOD/data
-			echo " RANGO DE PUERTOS : 10000:65000" >>/root/UDPMOD/data
-			echo -e " \n 	BY HYSTERIA" >>/root/UDPMOD/data
-			msg -bar
-
-			msg -ama "	DATOS DEL SERVICIO UDP "
-			msg -bar
-			cat /root/UDPMOD/data
-			msg -bar
-
-			[[ $(ps x | grep hysteria | grep -v grep) ]] && echo -e "$(msg -verd 'SERVICIO HYSTERIA INICIADO EXITOSAMENTE')" || echo -e "$(msg -verm2 'SERVICIO HYSTERIA NO INICIADO')"
-
-		}
-
-		clear
-		_hysteria() {
-			clear && clear
-			msg -tit
-			msg -ama " [1] > INSTALAR HISTERIA"
-			msg -ama " [0] > VOLVER"
-			msg -bar
-			msg -ne " SELECIONE UNA OPCIÓN: "
-			read selec
-			case $selec in
-			0) menu3 ;;
-			1) iniciar ;;
-			esac
-
-		}
-		_menuH() {
-			clear && clear
-			msg -tit
-			[[ $(ps x | grep hysteria | grep -v grep) ]] && hy="\033[1;32m[ON]" || hy="\033[1;31m[OFF]"
-			if [[ $(ps x | grep hysteria | grep -v grep) ]]; then
-
-				d=$(sed -n '1 p' /etc/VPS-MX/.hysdomi | cut -d' ' -f1)
-				o=$(sed -n '3 p' /root/UDPMOD/data | cut -d':' -f2)
-				por=$(sed -n '4 p' /root/UDPMOD/data | cut -d':' -f2)
-				msg -ama "  IP: \e[92m$IP"
-				msg -ama "  DOMINIO: \e[92m$d"
-				msg -ama "  OBFS: \e[92m$o"
-				msg -ama "  RANGO DE PUERTO:\e[92m10000:65000"
-				msg -ama "  PUERTO UDP: $por \e[0m"
-
-			else
-				msg -ama "\033[1;31m[No Instalado]"
-
-			fi
-			msg -bar
-			unset op
-			[[ $(cat /root/UDPMOD/config.json | grep -w '//"alpn"') ]] && _ap='\033[1;91mOFF' || _ap='\033[1;32mON'
-			menu_func "MODIFICAR PUERTO" "MODIFICAR OBFS" "ALPN (http injector) \033[0;32m[ ${_ap}\033[0;32m ]" "REINICIAR SERVICIO" "\033[1;31mREMOVER SERVICIO"
-			msg -bar
-			selecy=$(selection_fun 5)
-			case $selecy in
-			0) menu3 ;;
-			1)
-				clear && clear
-				unset _col
-				msg -bar
-				msg -ama "INGRESE EL NUEVO PUERTO DE SERVICIO "
-				read -p " PUERTO : " _col
-				#
-				_PA=$(cat /root/UDPMOD/config.json | grep 'listen' | cut -d'"' -f4 | cut -d':' -f2)
-
-				[[ ${_col} ]] && {
-					sed -i "s/${_PA}/${_col}/" /root/UDPMOD/config.json
-					sed -i "s/${_PA}/${_col}/" /root/UDPMOD/data
-					systemctl restart hysteria &>/dev/null
-					msg -ama "	PUERTO NUEVO: $_col"
-				}
-				;;
-			2)
-				clear && clear
-				unset _col
-				msg -bar
-				msg -ama "INGRESE SU NUEVO OBFS "
-				read -p " OBFS : " _col
-				_obfs=$(cat /root/UDPMOD/config.json | grep 'obfs' | cut -d'"' -f4)
-
-				[[ ${_col} ]] && {
-					sed -i "s/${_obfs}/${_col}/" /root/UDPMOD/config.json
-					sed -i "s/${_obfs}/${_col}/" /root/UDPMOD/data
-					systemctl restart hysteria &>/dev/null
-					msg -ama "	OBFS MODIFICADO: $_col"
-				}
-				;;
-			3)
-				clear && clear
-				[[ $(cat /root/UDPMOD/config.json | grep -w '//"alpn"') ]] && {
-					sed -i '12d' /root/UDPMOD/config.json
-					sed -i '12i\        "alpn": "h3",' /root/UDPMOD/config.json
-					msg -verd "	ALPN ACTIVADO"
-				} || {
-					sed -i '12d' /root/UDPMOD/config.json
-					sed -i '12i\        //"alpn": "h3",' /root/UDPMOD/config.json
-					msg -verm2 "	ALPN DESACTIVADO"
-				}
-				systemctl restart hysteria &>/dev/null
-				;;
-			4)
-				clear && clear
-
-				msg -bar
-				systemctl restart hysteria &>/dev/null
-				msg -verd "	REINICIADO"
-				;;
-			5)
-				clear && clear
-				rm -f /root/UDPMOD/*
-
-				iptables -t nat -F PREROUTING 2>/dev/null
-				ip6tables -t nat -F PREROUTING 2>/dev/null
-				if systemctl status netfilter-persistent 2>/dev/null | grep -q "active (exited)"; then
-					netfilter-persistent save 2>/dev/null
-				fi
-				systemctl stop hysteria &>/dev/null
-				systemctl disable hysteria &>/dev/null
-				systemctl remove hysteria &>/dev/null
-				rm -f /etc/systemd/system/hysteria.service
-
-				msg -ama "	SERVICIO DESINSTALADO"
-				;;
-			esac
-		}
-		[[ $(ps x | grep -w "/bin/hysteria" | grep -v grep) ]] && _menuH || _hysteria
-		;;
 	19) ftpup ;;
 	20) menufirewall ;;
 	21) ${SCPfrm}/fai2ban.sh ;;
 	22) systen_info ;;
 	23) funbbr ;;
 	24) net ;;
-	25) cache ;;
+
 	26) ultrahost ;;
 	27) ${SCPfrm}/speed.py ;;
 	28) oracl ;;
