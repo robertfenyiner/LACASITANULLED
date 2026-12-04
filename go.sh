@@ -62,7 +62,7 @@ xray_set(){
 }
 
 #########################
-while [[ $# > 0 ]]; do
+while [[ $# -gt 0 ]]; do
     case "$1" in
         -p|--proxy)
         PROXY="-x ${2}"
@@ -111,7 +111,7 @@ done
 
 ###############################
 colorEcho(){
-    echo -e "\033[${1}${@:2}\033[0m" 1>& 2
+    echo -e "\033[${1}${*:2}\033[0m" 1>& 2
 }
 
 archAffix(){
@@ -442,7 +442,7 @@ remove(){
             stopV2ray
         fi
         systemctl disable $KEY_LOWER.service
-        rm -rf "/usr/bin/$KEY_LOWER" "/etc/systemd/system/$KEY_LOWER.service"
+        rm -rf "/usr/bin/${KEY_LOWER:?}" "/etc/systemd/system/$KEY_LOWER.service"
         if [[ $? -ne 0 ]]; then
             colorEcho ${RED} "Failed to remove $KEY."
             return 0
@@ -456,7 +456,7 @@ remove(){
             stopV2ray
         fi
         systemctl disable $KEY_LOWER.service
-        rm -rf "/usr/bin/$KEY_LOWER" "/lib/systemd/system/$KEY_LOWER.service"
+        rm -rf "/usr/bin/${KEY_LOWER:?}" "/lib/systemd/system/$KEY_LOWER.service"
         if [[ $? -ne 0 ]]; then
             colorEcho ${RED} "Failed to remove $KEY."
             return 0

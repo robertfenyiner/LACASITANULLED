@@ -287,8 +287,8 @@ while :; do
 	portdns
 	msg -tit
 	echo ""
-    if [[ -e ${ADM_slow}/puertoloc ]]; then LOC=$((cat ${ADM_slow}/puertoloc)|cut -d' ' -f1); else LOC="XX"; fi
-    if [[ -e ${ADM_slow}/puerto ]]; then PT=$((cat ${ADM_slow}/puerto)|cut -d' ' -f1); else PT="XX"; fi
+    if [[ -e ${ADM_slow}/puertoloc ]]; then LOC=$(cut -d' ' -f1 "${ADM_slow}/puertoloc"); else LOC="XX"; fi
+    if [[ -e ${ADM_slow}/puerto ]]; then PT=$(cut -d' ' -f1 "${ADM_slow}/puerto"); else PT="XX"; fi
 	msg -bar
 	msg -ama "    \\e[91m\\e[43mMEN\303\232 DE INSTALACION \360\235\231\216\360\235\231\207\360\235\231\212\360\235\231\222\360\235\230\277\360\235\231\211\360\235\231\216   \\e[0m"
 	echo ""

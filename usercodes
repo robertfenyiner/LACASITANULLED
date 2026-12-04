@@ -1,5 +1,6 @@
 #!/bin/bash
-[[ ! -d /usr/local/lib/sped/tools ]] && exit [[ ! -d /usr/local/include/snaps ]] && exit
+[[ ! -d /usr/local/lib/sped/tools ]] && exit 1
+[[ ! -d /usr/local/include/snaps ]] && exit 1
 clear
 clear
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games/
@@ -22,27 +23,38 @@ selection_fun() {
 }
 
 fun_trans() {
-	local texto
-	local retorno
-	declare -A texto
-	SCPidioma="${SCPdir}/idioma"
-	[[ ! -e ${SCPidioma} ]] && touch ${SCPidioma}
-	local LINGUAGE=$(cat ${SCPidioma})
-	[[ -z $LINGUAGE ]] && LINGUAGE=es
-	[[ $LINGUAGE = "es" ]] && echo "$@" && return
-	[[ ! -e /usr/bin/trans ]] && wget -O /usr/bin/trans https://raw.githubusercontent.com/robertfenyiner/Netfree/main/scriptsmx/script/Install/trans &>/dev/null
-	[[ ! -e /etc/VPS-MX/texto-mx ]] && touch /etc/VPS-MX/texto-mx
-	source /etc/VPS-MX/texto-mx
-	if [[ -z "$(echo ${texto[$@]})" ]]; then
-		#ENGINES=(aspell google deepl bing spell hunspell apertium yandex)
-		#NUM="$(($RANDOM%${#ENGINES[@]}))"
-		retorno="$(source trans -e bing -b es:${LINGUAGE} "$@" | sed -e 's/[^a-z0-9 -]//ig' 2>/dev/null)"
-		echo "texto[$@]='$retorno'" >>/etc/VPS-MX/texto-mx
-		echo "$retorno"
-	else
-		echo "${texto[$@]}"
-	fi
+    local language cache cache_key cached translation input
+    input="$*"
+    language=$(cat -- "${SCPdir}/idioma" 2>/dev/null) || language=es
+    if [[ ! $language =~ ^[a-zA-Z-]{2,12}$ || $language == es ]]; then
+        printf '%s\n' "$input"
+        return 0
+    fi
+    cache="${SCPdir}/translations.tsv"
+    cache_key="$language:$(printf '%s' "$input" | base64 -w 0)"
+    if [[ -f $cache && ! -L $cache ]]; then
+        cached=$(awk -F '\t' -v key="$cache_key" '$1 == key { print $2; exit }' "$cache")
+        if [[ -n $cached ]]; then
+            if printf '%s' "$cached" | base64 --decode 2>/dev/null; then
+                printf '\n'
+                return 0
+            fi
+        fi
+    fi
+    translation=''
+    if command -v trans >/dev/null 2>&1; then
+        translation=$(timeout 8s trans -e bing -b "es:$language" "$input" 2>/dev/null) || translation=''
+    fi
+    if [[ -z $translation ]]; then
+        printf '%s\n' "$input"
+        return 0
+    fi
+    if [[ ! -L $cache ]]; then
+        (umask 077; printf '%s\t%s\n' "$cache_key" "$(printf '%s' "$translation" | base64 -w 0)" >>"$cache")
+    fi
+    printf '%s\n' "$translation"
 }
+
 meu_ip() {
 	if [[ -e /bin/IPca ]]; then
 		IP="$(cat /bin/IPca)"
@@ -91,9 +103,9 @@ newclient() {
 		rm -rf /etc/openvpn/easy-rsa/pki/reqs/$1.req
 		rm -rf /etc/openvpn/easy-rsa/pki/issued/$1.crt
 		rm -rf /etc/openvpn/easy-rsa/pki/private/$1.key
-		cd /etc/openvpn/easy-rsa/
+		cd /etc/openvpn/easy-rsa/ || exit 1
 		./easyrsa build-client-full $1 nopass >/dev/null 2>&1
-		cd
+		cd || exit 1
 
 		cp /etc/openvpn/client-common.txt ~/$1.ovpn
 		echo "<ca>" >>~/$1.ovpn
@@ -114,7 +126,7 @@ newclient() {
 			tput cuu1 && tput dl1
 		done
 		[[ ${ovpnauth} = @(s|S) ]] && sed -i "s;auth-user-pass;<auth-user-pass>\n$1\n$2\n</auth-user-pass>;g" ~/$1.ovpn
-		cd $HOME
+		cd $HOME || exit 1
 		zip ./$1.zip ./$1.ovpn >/dev/null 2>&1
 		rm ./$1.ovpn >/dev/null 2>&1
 
@@ -300,7 +312,7 @@ block_user() {
 	local USRloked="/etc/VPS-MX/VPS-MX-userlock"
 	[[ ! -e ${USRloked} ]] && touch ${USRloked}
 	usuarios_ativos=('' $(mostrar_usuarios))
-	if [[ -z ${usuarios_ativos[@]} ]]; then
+	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
 		msg -tit
 		msg -verm "$(fun_trans " BLOCK/UNBLOCK | Ningun Usuario Registrado")"
 		msg -bar
@@ -310,7 +322,7 @@ block_user() {
 		msg -ama "$(fun_trans " BLOCK/UNBLOCK | UsuariosActivos del Servidor")"
 		msg -bar
 		Numb=1
-		for us in $(echo ${usuarios_ativos[@]}); do
+		for us in "${usuarios_ativos[@]}"; do
 			if [[ $(cat ${USRloked} | grep -w "${us}") ]]; then
 				msg -ne "[$Numb] ->" && echo -e "\033[1;33m ${us} \033[1;31m[Bloqueado]"
 			else
@@ -337,7 +349,7 @@ block_user() {
 		msg -bar
 		return 1
 	}
-	[[ ! $(echo ${usuarios_ativos[@]} | grep -w "$usuario_del") ]] && {
+	[[ ! $(printf '%s\n' "${usuarios_ativos[@]}" | grep -w "$usuario_del") ]] && {
 		msg -verm "$(fun_trans "Error, Usuario Invalido")"
 		msg -bar
 		return 1
@@ -394,7 +406,7 @@ add_user() {
 
 		#msg -bar
 		msg -ama " PAYLOAD Editable"
-		msg -verd " GET / HTTP/1.1[crlf]Host: $local_ip[crlf]Connection: Keep-Alive[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]"
+		msg -verd " GET / HTTP/1.1[crlf]Host: ${local_ip}[crlf]Connection: Keep-Alive[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]"
 		#msg -bar
 		msg -ama " Configuracion Editable"
 		msg -verd " $local_ip:22@$1:$2"
@@ -459,7 +471,7 @@ add_hwid() {
 
 		#msg -bar
 		msg -ama " PAYLOAD Editable"
-		msg -verd " GET / HTTP/1.1[crlf]Host: $local_ip[crlf]Connection: Keep-Alive[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]"
+		msg -verd " GET / HTTP/1.1[crlf]Host: ${local_ip}[crlf]Connection: Keep-Alive[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]"
 		#msg -bar
 		msg -ama " Configuracion Editable"
 		msg -verd " $local_ip:22@$1:$1"
@@ -527,7 +539,7 @@ add_token() {
 
 		#msg -bar
 		msg -ama " PAYLOAD Editable"
-		msg -verd " GET / HTTP/1.1[crlf]Host: $local_ip[crlf]Connection: Keep-Alive[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]"
+		msg -verd " GET / HTTP/1.1[crlf]Host: ${local_ip}[crlf]Connection: Keep-Alive[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]"
 		#msg -bar
 		msg -ama " Configuracion Editable"
 		msg -verd " $local_ip:22@$1:$1"
@@ -580,7 +592,7 @@ new_hwid() {
 	#msg -bar
 	#usuarios_ativo=($(cat ${USRdatabaseh}|cut -d'|' -f1))
 	usuarios_ativos=('' $(mostrar_hwid))
-	if [[ -z ${usuarios_ativos[@]} ]]; then
+	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
 		msg -tit
 		msg -ama "   AGREGAR USUARIO HWID| Ningun Usuario Registrado\n   Para Las Aplicaciones HTTP Injector | HTTP Custom"
 		msg -bar
@@ -588,7 +600,7 @@ new_hwid() {
 		msg -tit
 		msg -ama "  AGREGAR USUARIO HWID| Usuarios  Activos en Servidor\n   Para Las Aplicaciones HTTP Injector | HTTP Custom"
 		msg -bar
-		for us in $(echo ${usuarios_ativos[@]}); do
+		for us in "${usuarios_ativos[@]}"; do
 			msg -ne " >> Usuario: " && echo "${us}"
 
 		done
@@ -603,7 +615,7 @@ new_hwid() {
 			err_fun 17 && continue
 		elif [[ "${#hwid}" -gt "33" ]]; then
 			err_fun 18 && continue
-		elif [[ "$(echo ${usuarios_ativos[@]} | grep -w "$hwid")" ]]; then
+		elif [[ "$(printf '%s\n' "${usuarios_ativos[@]}" | grep -w "$hwid")" ]]; then
 			err_fun 14 && continue
 		fi
 		break
@@ -663,7 +675,7 @@ new_token() {
 		msg -tit
 		msg -ama "  AGREGAR USUARIO TOKEN| Usuarios  Activos en Servidor\n   Para Aplicaciones MOD"
 		msg -bar
-		for us in $(echo ${usuarios_ativos[@]}); do
+		for us in "${usuarios_ativos[@]}"; do
 			msg -ne " >> Usuario: " && echo "${us}"
 		done
 		msg -bar
@@ -678,7 +690,7 @@ new_token() {
 			err_fun 20 && continue
 		elif [[ "${#toke}" -gt "17" ]]; then
 			err_fun 21 && continue
-		elif [[ "$(echo ${usuarios_ativos[@]} | grep -w "$toke")" ]]; then
+		elif [[ "$(printf '%s\n' "${usuarios_ativos[@]}" | grep -w "$toke")" ]]; then
 			err_fun 14 && continue
 		fi
 		break
@@ -1092,7 +1104,7 @@ new_user() {
 	#msg -bar
 	usuarios_ativos=('' $(mostrar_user))
 	usuarios_pass=$(cat ${USRdatabase} | cut -d'|' -f2)
-	if [[ -z ${usuarios_ativos[@]} ]]; then
+	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
 		msg -tit
 		msg -ama "   AGREGAR USUARIO | Ningun Usuario Registrado"
 		msg -bar
@@ -1100,7 +1112,7 @@ new_user() {
 		msg -tit
 		msg -ama "  AGREGAR USUARIO | Usuarios  Activos en Servidor"
 		msg -bar
-		for us in $(echo ${usuarios_ativos[@]}); do
+		for us in "${usuarios_ativos[@]}"; do
 			msg -ne "  >> Usuario: " && echo "${us}"
 		done
 		msg -bar
@@ -1115,7 +1127,7 @@ new_user() {
 			err_fun 2 && continue
 		elif [[ "${#nomeuser}" -gt "10" ]]; then
 			err_fun 3 && continue
-		elif [[ "$(echo ${usuarios_ativos[@]} | grep -w "$nomeuser")" ]]; then
+		elif [[ "$(printf '%s\n' "${usuarios_ativos[@]}" | grep -w "$nomeuser")" ]]; then
 			err_fun 14 && continue
 		fi
 		break
@@ -1190,7 +1202,7 @@ remove_user() {
 	msg -bar
 	#usuarios_ativos=($(mostrar_usuarios))
 	usuarios_ativos=('' $(mostrar_user))
-	if [[ -z ${usuarios_ativos[@]} ]]; then
+	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
 		msg -verm "$(fun_trans "Ningun usuario registrado")"
 		msg -bar
 		return 1
@@ -1201,7 +1213,7 @@ remove_user() {
 		msg -azu "  \e[1;97m\e[1;100m$dat_us"
 		msg -bar
 		i=1
-		for us in $(echo ${usuarios_ativos[@]}); do
+		for us in "${usuarios_ativos[@]}"; do
 			if [[ -e "/etc/VPS-MX/passw/$us" ]]; then
 				pass=$(cat /etc/VPS-MX/passw/$us)
 			else
@@ -1234,7 +1246,7 @@ remove_user() {
 		msg -bar
 		return 1
 	}
-	[[ ! $(echo ${usuarios_ativos[@]} | grep -w "$usuario_del") ]] && {
+	[[ ! $(printf '%s\n' "${usuarios_ativos[@]}" | grep -w "$usuario_del") ]] && {
 		msg -verm "$(fun_trans "Error, Usuario Invalido")"
 		msg -bar
 		return 1
@@ -1263,7 +1275,7 @@ remove_hwid() {
 	yellow=$(tput setaf 3)
 	msg -bar
 	usuarios_ativos=('' $(mostrar_hwid))
-	if [[ -z ${usuarios_ativos[@]} ]]; then
+	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
 		msg -verm "$(fun_trans "Ningun usuario HWID")"
 		msg -bar
 		return 1
@@ -1274,7 +1286,7 @@ remove_hwid() {
 		msg -azu "  \e[1;97m\e[1;100m$dat_us"
 		msg -bar
 		i=1
-		for us in $(echo ${usuarios_ativos[@]}); do
+		for us in "${usuarios_ativos[@]}"; do
 
 			[[ -z $(cat ${USRdatabaseh} | grep -w "${us}") ]] && nombre="" || nombre="$(cat ${USRdatabaseh} | grep -w "${us}" | cut -d' ' -f2)"
 			user=$(printf '%-33s' "${us}")
@@ -1303,7 +1315,7 @@ remove_hwid() {
 		msg -bar
 		return 1
 	}
-	[[ ! $(echo ${usuarios_ativos[@]} | grep -w "$usuario_del") ]] && {
+	[[ ! $(printf '%s\n' "${usuarios_ativos[@]}" | grep -w "$usuario_del") ]] && {
 		msg -verm "$(fun_trans "Error, Usuario Invalido")"
 		msg -bar
 		return 1
@@ -1326,7 +1338,7 @@ remove_token() {
 	yellow=$(tput setaf 3)
 	msg -bar
 	usuarios_ativos=('' $(mostrar_token))
-	if [[ -z ${usuarios_ativos[@]} ]]; then
+	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
 		msg -verm "$(fun_trans "Ningun usuario TOKEN")"
 		msg -bar
 		return 1
@@ -1337,7 +1349,7 @@ remove_token() {
 		msg -azu "  \e[1;97m\e[1;100m$dat_us"
 		msg -bar
 		i=1
-		for us in $(echo ${usuarios_ativos[@]}); do
+		for us in "${usuarios_ativos[@]}"; do
 			[[ -z $(cat ${tokens} | grep -w "${us}") ]] && nombre="" || nombre="$(cat ${tokens} | grep -w "${us}" | cut -d' ' -f2)"
 			user=$(printf '%-17s' "${us}")
 			pas=$(printf '%-7s' "$nombre")
@@ -1365,7 +1377,7 @@ remove_token() {
 		msg -bar
 		return 1
 	}
-	[[ ! $(echo ${usuarios_ativos[@]} | grep -w "$usuario_del") ]] && {
+	[[ ! $(printf '%s\n' "${usuarios_ativos[@]}" | grep -w "$usuario_del") ]] && {
 		msg -verm "$(fun_trans "Error, Usuario Invalido")"
 		msg -bar
 		return 1
@@ -1401,7 +1413,7 @@ renew_user() {
 	clear
 	#msg -bar
 	usuarios_ativos=('' $(mostrar_user))
-	if [[ -z ${usuarios_ativos[@]} ]]; then
+	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
 		msg -tit
 		msg -verm "$(fun_trans " RENOVAR USUARIO SSH| Ningun usuario registrado")"
 		msg -bar
@@ -1411,7 +1423,7 @@ renew_user() {
 		msg -ama "$(fun_trans " RENOVAR USUARIO SSH| Usuarios Activos en el Servidor")"
 		msg -bar
 		i=1
-		for us in $(echo ${usuarios_ativos[@]}); do
+		for us in "${usuarios_ativos[@]}"; do
 			msg -ne "[$i] ->" && echo -e "\033[1;33m ${us}"
 			let i++
 		done
@@ -1435,7 +1447,7 @@ renew_user() {
 		msg -bar
 		return 1
 	}
-	[[ ! $(echo ${usuarios_ativos[@]} | grep -w "$useredit") ]] && {
+	[[ ! $(printf '%s\n' "${usuarios_ativos[@]}" | grep -w "$useredit") ]] && {
 		msg -verm "$(fun_trans "Error, Usuario Invalido")"
 		msg -bar
 		return 1
@@ -1466,7 +1478,7 @@ renew_hwid() {
 	clear
 	#msg -bar
 	usuarios_ativos=('' $(mostrar_hwid))
-	if [[ -z ${usuarios_ativos[@]} ]]; then
+	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
 		msg -tit
 		msg -verm "$(fun_trans " RENOVAR USUARIO HWID | Ningun usuario registrado")"
 		msg -bar
@@ -1476,7 +1488,7 @@ renew_hwid() {
 		msg -ama "$(fun_trans " RENOVAR USUARIO HWID | Usuarios Activos en el Servidor")"
 		msg -bar
 		i=1
-		for us in $(echo ${usuarios_ativos[@]}); do
+		for us in "${usuarios_ativos[@]}"; do
 			pass=$(cat "/etc/passwd" | grep -w "$us" | awk -F ':' '{print $5}' | cut -d ',' -f2)
 			[[ "${#pass}" -gt '11' ]] && pass="????"
 
@@ -1508,7 +1520,7 @@ renew_hwid() {
 		msg -bar
 		return 1
 	}
-	[[ ! $(echo ${usuarios_ativos[@]} | grep -w "$useredit") ]] && {
+	[[ ! $(printf '%s\n' "${usuarios_ativos[@]}" | grep -w "$useredit") ]] && {
 		msg -verm "$(fun_trans "Error, Usuario Invalido")"
 		msg -bar
 		return 1
@@ -1539,7 +1551,7 @@ renew_token() {
 	clear
 	#msg -bar
 	usuarios_ativos=('' $(mostrar_token))
-	if [[ -z ${usuarios_ativos[@]} ]]; then
+	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
 		msg -tit
 		msg -verm "$(fun_trans " RENOVAR USUARIO TOKEN| Ningun usuario registrado")"
 		msg -bar
@@ -1549,7 +1561,7 @@ renew_token() {
 		msg -ama "$(fun_trans " REMOVAR USUARIO TOKEN | Usuarios Activos en el Servidor")"
 		msg -bar
 		i=1
-		for us in $(echo ${usuarios_ativos[@]}); do
+		for us in "${usuarios_ativos[@]}"; do
 			pass=$(cat "/etc/passwd" | grep -w "$us" | awk -F ':' '{print $5}' | cut -d ',' -f2)
 			[[ "${#pass}" -gt '11' ]] && pass="????"
 			pass="$(printf '%-3s' "$pass")"
@@ -1580,7 +1592,7 @@ renew_token() {
 		msg -bar
 		return 1
 	}
-	[[ ! $(echo ${usuarios_ativos[@]} | grep -w "$useredit") ]] && {
+	[[ ! $(printf '%s\n' "${usuarios_ativos[@]}" | grep -w "$useredit") ]] && {
 		msg -verm "$(fun_trans "Error, Usuario Invalido")"
 		msg -bar
 		return 1
@@ -1626,7 +1638,7 @@ edit_user() {
 	clear
 	#msg -bar
 	usuarios_ativos=('' $(mostrar_user))
-	if [[ -z ${usuarios_ativos[@]} ]]; then
+	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
 		msg -tit
 		msg -verm "$(fun_trans " EDITTAR USER | Ningun usuario registrado")"
 		msg -bar
@@ -1636,7 +1648,7 @@ edit_user() {
 		msg -ama "$(fun_trans " EDITTAR USER | Usuarios Activos del Servidor")"
 		msg -bar
 		i=1
-		for us in $(echo ${usuarios_ativos[@]}); do
+		for us in "${usuarios_ativos[@]}"; do
 			msg -ne "[$i] ->" && echo -e "\033[1;33m ${us}"
 			let i++
 		done
@@ -1660,7 +1672,7 @@ edit_user() {
 		msg -bar
 		return 1
 	}
-	[[ ! $(echo ${usuarios_ativos[@]} | grep -w "$useredit") ]] && {
+	[[ ! $(printf '%s\n' "${usuarios_ativos[@]}" | grep -w "$useredit") ]] && {
 		msg -verm "$(fun_trans "Error, Usuario Invalido")"
 		msg -bar
 		return 1

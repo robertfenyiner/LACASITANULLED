@@ -93,11 +93,11 @@ menu_func() {
 		echo -ne "$(msg -verd " [$num]") $(msg -verm2 ">") "
 		array=(${!num})
 		case ${array[0]} in
-		"-vd") echo -e "\\033[1;33m[!]\\033[1;32m ${array[@]:1}" ;;
-		"-vm") echo -e "\\033[1;33m[!]\\033[1;31m ${array[@]:1}" ;;
-		"-fi") echo -e "${array[@]:2} ${array[1]}" ;;
-			#    -bar|-bar2|-bar3|-bar4)echo -e "\\033[1;37m${array[@]:1}\n$(msg ${array[0]})";;
-		*) echo -e "\\033[1;37m${array[@]}" ;;
+		"-vd") echo -e "\\033[1;33m[!]\\033[1;32m ${array[*]:1}" ;;
+		"-vm") echo -e "\\033[1;33m[!]\\033[1;31m ${array[*]:1}" ;;
+		"-fi") echo -e "${array[*]:2} ${array[1]}" ;;
+			#    -bar|-bar2|-bar3|-bar4)echo -e "\\033[1;37m${array[*]:1}\n$(msg ${array[0]})";;
+		*) echo -e "\\033[1;37m${array[*]}" ;;
 		esac
 	done
 }

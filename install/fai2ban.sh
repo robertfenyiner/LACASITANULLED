@@ -44,7 +44,7 @@ if [[ "$fail2ban" = @(s|S|y|Y) ]]; then
 apt-get install fail2ban -y &> /dev/null
 wget -O $HOME/fail2ban https://github.com/fail2ban/fail2ban/archive/0.11.2.tar.gz &> /dev/null
 tar -xf $HOME/fail2ban &> /dev/null
-cd $HOME/fail2ban-0.11.2 &> /dev/null
+cd $HOME/fail2ban-0.11.2 &> /dev/null || exit 1
 python ./setup.py install &> /dev/null
 echo '[INCLUDES]
 before = paths-debian.conf
@@ -427,6 +427,6 @@ logpath  = /var/log/haproxy.log' >> /etc/fail2ban/jail.local
 [[ -e $HOME/fail2ban ]] && rm $HOME/fail2ban
 [[ -d $HOME/fail2ban-0.11.2 ]] && rm -rf $HOME/fail2ban-0.11.2
 
-cd 
+cd || exit 1
 service fail2ban restart
 fi

@@ -154,7 +154,7 @@ pre_install(){
     if check_sys packageManager yum || check_sys packageManager apt; then
         # Not support CentOS 5
         if centosversion 5; then
-            echo -e "$[{red}Error${plain}] Not supported CentOS 5, please change to CentOS 6+/Debian 7+/Ubuntu 12+ and try again."
+            echo -e "${red}Error${plain}] Not supported CentOS 5, please change to CentOS 6+/Debian 7+/Ubuntu 12+ and try again."
             exit 1
         fi
     else
@@ -228,7 +228,7 @@ pre_install(){
         apt-get -y update
         apt-get -y install python python-dev python-setuptools openssl libssl-dev curl wget unzip gcc automake autoconf make libtool
     fi
-    cd ${cur_dir}
+    cd ${cur_dir} || exit 1
 }
 
 # Download files
@@ -308,9 +308,9 @@ firewall_set(){
 install(){
     # Install libsodium
     if [ ! -f /usr/lib/libsodium.a ]; then
-        cd ${cur_dir}
+        cd ${cur_dir} || exit 1
         tar zxf ${libsodium_file}.tar.gz
-        cd ${libsodium_file}
+        cd ${libsodium_file} || exit 1
         ./configure --prefix=/usr && make && make install
         if [ $? -ne 0 ]; then
             echo -e "[${red}Error${plain}] libsodium install failed!"
@@ -321,7 +321,7 @@ install(){
 
     ldconfig
     # Install Shadowsocks
-    cd ${cur_dir}
+    cd ${cur_dir} || exit 1
     unzip -q shadowsocks-master.zip
     if [ $? -ne 0 ];then
         echo -e "[${red}Error${plain}] unzip shadowsocks-master.zip failed! please check unzip command."
@@ -329,7 +329,7 @@ install(){
         exit 1
     fi
 
-    cd ${cur_dir}/shadowsocks-master
+    cd ${cur_dir}/shadowsocks-master || exit 1
     python setup.py install --record /usr/local/shadowsocks_install.log
 
     if [ -f /usr/bin/ssserver ] || [ -f /usr/local/bin/ssserver ]; then
@@ -363,7 +363,7 @@ install(){
 
 # Install cleanup
 install_cleanup(){
-    cd ${cur_dir}
+    cd ${cur_dir} || exit 1
     rm -rf shadowsocks-master.zip shadowsocks-master ${libsodium_file}.tar.gz ${libsodium_file}
 }
 

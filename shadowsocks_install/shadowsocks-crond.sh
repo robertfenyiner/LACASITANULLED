@@ -24,12 +24,12 @@ shadowsocks_init[3]=/etc/init.d/shadowsocks-go
 shadowsocks_init[4]=/etc/init.d/shadowsocks-libev
 
 i=0
-for init in ${shadowsocks_init[@]}; do
+for init in "${shadowsocks_init[@]}"; do
     pid=""
     if [ -f ${init} ]; then
         ${init} status > /dev/null 2>&1
         if [ $? -eq 0 ]; then
-            for bin in ${shadowsocks[@]}; do
+            for bin in "${shadowsocks[@]}"; do
                 pid=`ps -ef | grep -v grep | grep -i "${bin}" | awk '{print $2}'` 
                 if [ ! -z ${pid} ]; then
                     break

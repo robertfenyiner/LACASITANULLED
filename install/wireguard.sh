@@ -756,7 +756,9 @@ menufun() {
 		#msg -bar
 		msg -tit
 		n=1
-		for i in $(ls /etc/VPS-MX/wireguard); do
+		for wg_path in /etc/VPS-MX/wireguard/*; do
+            [[ -f "$wg_path" ]] || continue
+            i=${wg_path##*/}
 			loc=$(echo $i) #|awk -F "" '{print $1}')
 			zona=$(printf '%-12s' "$loc")
 			echo -e " \\e[37m [$n] \\e[31m> \\e[32m$zona"
@@ -781,7 +783,9 @@ menufun() {
 		msg -bar
 		msg -tit
 		n=1
-		for i in $(ls /etc/VPS-MX/wireguard); do
+		for wg_path in /etc/VPS-MX/wireguard/*; do
+            [[ -f "$wg_path" ]] || continue
+            i=${wg_path##*/}
 			loc=$(echo $i) #|awk -F "" '{print $1}')
 			zona=$(printf '%-12s' "$loc")
 			echo -e " \\e[37m [$n] \\e[31m> \\e[32m$zona"

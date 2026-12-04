@@ -42,11 +42,11 @@ FUCHSIA="35m"
 
 colorEcho(){
     COLOR=$1
-    echo -e "\033[${COLOR}${@:2}\033[0m"
+    echo -e "\033[${COLOR}${*:2}\033[0m"
 }
 
 #######get params#########
-while [[ $# > 0 ]];do
+while [[ $# -gt 0 ]];do
     key="$1"
     case $key in
         --remove)
@@ -170,33 +170,7 @@ installDependent(){
 updateProject() {
     [[ ! $(type pip 2>/dev/null) ]] && colorEcho $RED "pip no install!" && exit 1
 
-    [[ -e /etc/profile.d/iptables.sh ]] && rm -f /etc/profile.d/iptables.sh
-
-    RC_SERVICE=`systemctl status rc-local|grep loaded|egrep -o "[A-Za-z/]+/rc-local.service"`
-
-    RC_FILE=`cat $RC_SERVICE|grep ExecStart|awk '{print $1}'|cut -d = -f2`
-
-    if [[ ! -e $RC_FILE || -z `cat $RC_FILE|grep iptables` ]];then
-        LOCAL_IP=`curl -s http://api.ipify.org 2>/dev/null`
-        [[ `echo $LOCAL_IP|grep :` ]] && IPTABLE_WAY="ip6tables" || IPTABLE_WAY="iptables" 
-        if [[ ! -e $RC_FILE || -z `cat $RC_FILE|grep "/bin/bash"` ]];then
-            echo "#!/bin/bash" >> $RC_FILE
-        fi
-        if [[ -z `cat $RC_SERVICE|grep "\[Install\]"` ]];then
-            cat >> $RC_SERVICE << EOF
-
-[Install]
-WantedBy=multi-user.target
-EOF
-            systemctl daemon-reload
-        fi
-        echo "[[ -e /root/.iptables ]] && $IPTABLE_WAY-restore -c < /root/.iptables" >> $RC_FILE
-        chmod +x $RC_FILE
-        systemctl restart rc-local
-        systemctl enable rc-local
-
-        $IPTABLE_WAY-save -c > /root/.iptables
-    fi
+    # Netfree leaves firewall persistence and rc-local under the administrator control.
 
     pip install -U v2ray_util
 
@@ -263,7 +237,7 @@ profileInit() {
 
 installFinish() {
     #回到原点
-    cd ${BEGIN_PATH}
+    cd ${BEGIN_PATH} || exit 1
 
     [[ ${INSTALL_WAY} == 0 ]] && WAY="install" || WAY="update"
     colorEcho  ${GREEN} "multi-v2ray ${WAY} success!\n"

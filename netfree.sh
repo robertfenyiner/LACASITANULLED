@@ -272,11 +272,11 @@ install_continue() {
 }
 
 clear
-cd $HOME
+cd $HOME || exit 1
 
 # AUDIT: el instalador ya no se borra a si mismo (permite re-ejecutarlo y mantiene el repo limpio)
 SCPdir="/etc/VPS-MX"
-SCPinstal="$HOME/install"
+SCPinstal=$(mktemp -d /root/netfree-install.XXXXXXXX) || exit 1
 SCPidioma="${SCPdir}/idioma"
 SCPusr="${SCPdir}/controlador"
 SCPfrm="${SCPdir}/herramientas"
@@ -325,7 +325,7 @@ install_fim() {
 	[[ $(find /etc/VPS-MX/controlador -name IDT.log | grep -w "IDT.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/IDT.log https://raw.githubusercontent.com/robertfenyiner/Netfree/main/ArchivosUtilitarios/IDT.log &>/dev/null
 	[[ $(find /etc/VPS-MX/controlador -name tiemlim.log | grep -w "tiemlim.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/tiemlim.log https://raw.githubusercontent.com/robertfenyiner/Netfree/main/ArchivosUtilitarios/tiemlim.log &>/dev/null
 	touch /usr/share/lognull &>/dev/null
-	wget https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SR/SPR -O /usr/bin/SPR &>/dev/null &>/dev/null
+	wget https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SR/SPR -O /usr/bin/SPR &>/dev/null
 	chmod 775 /usr/bin/SPR &>/dev/null
 	[[ -z $(cat /etc/resolv.conf | grep "8.8.8.8") ]] && echo "nameserver	8.8.8.8" >>/etc/resolv.conf
 	[[ -z $(cat /etc/resolv.conf | grep "1.1.1.1") ]] && echo "nameserver	1.1.1.1" >>/etc/resolv.conf
@@ -351,7 +351,7 @@ install_fim() {
 	echo "sleep 2s" >>/etc/rc.local
 	# AUDIT: no se escribe "exit 0" aqui. multi-v2ray anade despues su linea de
 	# restauracion de iptables; con "exit 0" antes, esa linea nunca se ejecutaba.
-	/bin/cp /etc/skel/.bashrc ~/
+	# Preserve the existing root shell configuration.
 
 	echo 'export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games/' >>/etc/profile
 	echo 'clear' >>.bashrc
@@ -503,7 +503,7 @@ invalid_key() {
 }
 
 ingresar_key() {
-	/bin/cp /etc/skel/.bashrc ~/
+	# Preserve the existing root shell configuration.
 	service apache2 restart >/dev/null 2>&1
 	[[ -d /etc/keyno ]] && rm -rf /etc/keyno &>/dev/null
 	echo "by @netfree 2024" >/etc/keyno
@@ -514,7 +514,7 @@ ingresar_key() {
 		tput cuu1 && tput dl1
 	done
 	msg -ne "    # Verificando Key # : "
-	cd $HOME
+	cd $HOME || exit 1
 	IPT=$(cat /bin/IPca)
 	wget -O $HOME/lista-arq "https://raw.githubusercontent.com/robertfenyiner/Netfree/main/lista-arq" &>/dev/null && echo -e "\033[1;32m Ofus Correcto" || {
 		echo -e "\033[1;91m ¡Ofus Incorrecto!"
@@ -553,18 +553,15 @@ ingresar_key() {
 		wget -O ${SCPdir}/tmp/monitor https://raw.githubusercontent.com/robertfenyiner/Netfree/main/monitor &>/dev/null
 		wget -O ${SCPdir}/tmp/autodes https://raw.githubusercontent.com/robertfenyiner/Netfree/main/autodes &>/dev/null
 		wget -O ${SCPdir}/tmp/style https://raw.githubusercontent.com/robertfenyiner/Netfree/main/style &>/dev/null
-		chmod 777 ${SCPdir}/tmp/*
+		chmod 750 "${SCPdir}/tmp/verifi" "${SCPdir}/tmp/monitor" "${SCPdir}/tmp/autodes" "${SCPdir}/tmp/style"
 
 		wget -O /etc/VPS-MX/protocolos/chekuser.sh https://raw.githubusercontent.com/robertfenyiner/Netfree/main/chekuser.sh &>/dev/null
-		chmod 777 /etc/VPS-MX/protocolos/chekuser.sh
+		chmod 750 /etc/VPS-MX/protocolos/chekuser.sh
 		wget -O /etc/VPS-MX/protocolos/chekuser.py https://raw.githubusercontent.com/robertfenyiner/Netfree/main/chekuser.py &>/dev/null
-		chmod 777 /etc/VPS-MX/protocolos/chekuser.py
+		chmod 750 /etc/VPS-MX/protocolos/chekuser.py
 		# rm ${SCPdir}/ID &>/dev/null
 		msg -bar2
 		[[ -e $HOME/lista-arq ]] && rm -rf $HOME/lista-arq
-		cat /etc/bash.bashrc | grep -v '[[ $UID != 0 ]] && TMOUT=15 && export TMOUT' >/etc/bash.bashrc.2
-		echo -e '[[ $UID != 0 ]] && TMOUT=15 && export TMOUT' >>/etc/bash.bashrc.2
-		mv -f /etc/bash.bashrc.2 /etc/bash.bashrc
 		rm -rf /usr/bin/menu
 		rm -rf /usr/bin/VPSMX
 		ln -s /etc/VPS-MX/menu /usr/bin/menu
@@ -572,7 +569,7 @@ ingresar_key() {
 		#
 		#update-locale LANG=en_US.UTF-8 LANGUAGE=en
 		echo "$Key" >${SCPdir}/key.txt
-		[[ -d ${SCPinstal} ]] && rm -rf ${SCPinstal}
+		[[ -d "$SCPinstal" ]] && rm -rf -- "${SCPinstal:?}"
 		[[ ${#id} -gt 2 ]] && echo "es" >${SCPidioma} || echo "${id}" >${SCPidioma}
 		msg -bar2
 		[[ ${byinst} = "true" ]] && install_fim

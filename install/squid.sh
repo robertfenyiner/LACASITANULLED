@@ -364,7 +364,10 @@ online_squid() {
 		done
 		host="$hos/"
 		[[ -z $host ]] && return 1
-		[[ $(grep -c "^$host" $payload) -ne 1 ]] && !echo -e "${cor[5]}Host No Encontrado" && return 1
+		if ! grep -Fxq -- "$host" "$payload"; then
+            echo -e "${cor[5]}Host No Encontrado"
+            return 1
+        fi
 		grep -v "^$host" $payload >/tmp/a && mv /tmp/a $payload
 		echo -e "${cor[4]}Host Removido Con Exito"
 		msg -bar

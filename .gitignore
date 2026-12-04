@@ -1,1 +1,3 @@
 shfmt.exe
+__pycache__/
+*.py[cod]

@@ -381,7 +381,7 @@ MethodReturn()
 			mapfile -t vars <<< $(GetAllKeys "$1")
 			mapfile -t vals <<< $(GetAllValues "$1")
 
-			for i in ${!vars[@]}; do
+			for i in "${!vars[@]}"; do
 				key=${vars[$i]//[0-9\[\]]/}
 				key=${key#result.}
 				key=${key//./_}
@@ -669,7 +669,7 @@ ShellBot.init()
 
     # SHELLBOT (FUNÇÕES)
 	# Inicializa as funções para chamadas aos métodos da API do telegram.
-	ShellBot.ListUpdates(){ echo ${!update_id[@]}; }
+	ShellBot.ListUpdates(){ echo "${!update_id[@]}"; }
 	ShellBot.TotalUpdates(){ echo ${#update_id[@]}; }
 	ShellBot.OffsetEnd(){ local -i offset=${update_id[@]: -1}; echo $offset; }
 	ShellBot.OffsetNext(){ echo $((${update_id[@]: -1}+1)); }
@@ -1509,7 +1509,7 @@ ShellBot.init()
     	[[ $__callback_data ]] 	|| MessageError API "$_ERR_PARAM_REQUIRED_" "[-c, --callback_data]"
     	[[ $__line ]] 			|| MessageError API "$_ERR_PARAM_REQUIRED_" "[-l, --line]"
     	
-		__button=$__button[$__line]
+		__button="${__button}[${__line}]"
 
 		printf -v $__button '%s' "${!__button#[}"
 		printf -v $__button '%s' "${!__button%]}"
@@ -1557,7 +1557,7 @@ ShellBot.init()
     	
     	[[ $__button ]] || MessageError API "$_ERR_PARAM_REQUIRED_" "[-b, --button]"
     
-		__button=$__button[@]
+		__button="${__button}[@]"
 
 		printf -v __keyboard '%s,' "${!__button}"
 		printf -v __keyboard '%s' "${__keyboard%,}"
@@ -1695,7 +1695,7 @@ ShellBot.init()
     	# Imprime mensagem de erro se o parâmetro obrigatório for omitido.
     	[[ $__button ]] || MessageError API "$_ERR_PARAM_REQUIRED_" "[-b, --button]"
 		
-		__button=$__button[@]
+		__button="${__button}[@]"
 
 		printf -v __keyboard '%s,' "${!__button}"
 		printf -v __keyboard '%s' "${__keyboard%,}"
@@ -1770,7 +1770,7 @@ ShellBot.init()
     	[[ $__text ]] 			|| MessageError API "$_ERR_PARAM_REQUIRED_" "[-t, --text]"
     	[[ $__line ]] 			|| MessageError API "$_ERR_PARAM_REQUIRED_" "[-l, --line]"
     
-		__button=$__button[$__line]
+		__button="${__button}[${__line}]"
 
 		printf -v $__button '%s' "${!__button#[}"
 		printf -v $__button '%s' "${!__button%]}"
@@ -5677,7 +5677,12 @@ _EOF
 				done < "$file"
 			done
 
-			((${BASH_REMATCH[1]} $?)) && continue
+			rule_status=$?
+            if [[ ${BASH_REMATCH[1]} == '!' ]]; then
+                (( rule_status == 0 )) && continue
+            else
+                (( rule_status != 0 )) && continue
+            fi
 	
 			for msgstatus in ${_BOT_RULES_[$i:message_status]//|/ }; do
 				[[ $msgstatus == pinned		&& ${message_pinned_message_message_id[$uid]:-${channel_post_pinned_message_message_id[$uid]}} 		]] 	||
@@ -5732,7 +5737,12 @@ _EOF
 				[[ $ctime > $stime && $ctime < $etime 	]]	&& break
 			done
 					
-			((${BASH_REMATCH[1]} $?)) && continue
+			rule_status=$?
+            if [[ ${BASH_REMATCH[1]} == '!' ]]; then
+                (( rule_status == 0 )) && continue
+            else
+                (( rule_status != 0 )) && continue
+            fi
 
 			[[ ${_BOT_RULES_[$i:date]} =~ $re ]]
 			match=${BASH_REMATCH[2]:-${_BOT_RULES_[$i:date]}}
@@ -5752,7 +5762,12 @@ _EOF
 				[[ $cdate > $sdate && $cdate < $edate 	]]	&& break
 			done
 			
-			((${BASH_REMATCH[1]} $?)) && continue
+			rule_status=$?
+            if [[ ${BASH_REMATCH[1]} == '!' ]]; then
+                (( rule_status == 0 )) && continue
+            else
+                (( rule_status != 0 )) && continue
+            fi
 
 			if [[ ${_BOT_RULES_[$i:user_status]} ]]; then
 				case $_BOT_TYPE_RETURN_ in
@@ -5933,7 +5948,7 @@ _EOF
 		mapfile -t vars <<< $(GetAllKeys "$jq_obj")
 		mapfile -t vals <<< $(GetAllValues "$jq_obj")
 
-		for i in ${!vars[@]}; do
+		for i in "${!vars[@]}"; do
 	
 			[[ ${vars[$i]} =~ [0-9]+ ]]
 			vet=${BASH_REMATCH:-0}

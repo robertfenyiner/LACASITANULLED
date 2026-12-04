@@ -25,11 +25,11 @@ blue="36m"
 fuchsia="35m"
 
 color_echo(){
-    echo -e "\033[$1${@:2}\033[0m"
+    echo -e "\033[$1${*:2}\033[0m"
 }
 
 #######get params#########
-while [[ $# > 0 ]];do
+while [[ $# -gt 0 ]];do
     KEY="$1"
     case $KEY in
         --nopip)
@@ -90,7 +90,7 @@ compile_dependent(){
 }
 
 download_package(){
-    cd $origin_path
+    cd $origin_path || exit 1
     [[ $latest == 1 ]] && install_version=`curl -s https://www.python.org/|grep "downloads/release/"|egrep -o "Python [[:digit:]]+\.[[:digit:]]+\.[[:digit:]]"|sed s/"Python "//g`
     python_package="Python-$install_version.tgz"
     while :
@@ -109,15 +109,15 @@ download_package(){
             rm -rf $python_package Python-$install_version
         fi
     done
-    cd Python-$install_version
+    cd Python-$install_version || exit 1
 }
 
 update_openssl(){
-    cd $origin_path
+    cd $origin_path || exit 1
     local version=$1
     wget https://www.openssl.org/source/openssl-$version.tar.gz
     tar xzvf openssl-$version.tar.gz
-    cd openssl-$version
+    cd openssl-$version || exit 1
     ./config --prefix=/usr/local/openssl shared zlib
     make && make install
     mv -f /usr/bin/openssl /usr/bin/openssl.old
@@ -176,7 +176,7 @@ web_install(){
 pip_install(){
     [[ $no_pip == 1 ]] && return
     py3_version=`python3 -V|tr -cd '[0-9.]'|cut -d. -f2`
-    if [[ $py3_version > 6 ]];then
+    if [[ $py3_version -gt 6 ]];then
         python3 <(curl -sL https://bootstrap.pypa.io/get-pip.py)
     elif [[ $py3_version == 6 ]];then
         python3 <(curl -sL https://bootstrap.pypa.io/pip/3.6/get-pip.py)

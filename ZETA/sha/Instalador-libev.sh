@@ -321,7 +321,7 @@ download() {
 }
 
 download_files() {
-	cd ${cur_dir}
+	cd ${cur_dir} || exit 1
 
 	if [ "${selected}" == "1" ]; then
 		download "${shadowsocks_python_file}.zip" "${shadowsocks_python_url}"
@@ -537,7 +537,7 @@ install_dependencies() {
 			autoconf automake make curl curl-devel zlib-devel perl perl-devel cpio expat-devel gettext-devel
 			libev-devel c-ares-devel git qrencode
 		)
-		for depend in ${yum_depends[@]}; do
+		for depend in "${yum_depends[@]}"; do
 			error_detect_depends "yum -y install ${depend}"
 		done
 	elif check_sys packageManager apt; then
@@ -547,7 +547,7 @@ install_dependencies() {
 		)
 
 		apt-get -y update
-		for depend in ${apt_depends[@]}; do
+		for depend in "${apt_depends[@]}"; do
 			error_detect_depends "apt-get -y install ${depend}"
 		done
 	fi
@@ -813,10 +813,10 @@ install_prepare() {
 
 install_libsodium() {
 	if [ ! -f /usr/lib/libsodium.a ]; then
-		cd /tmp/
+		cd /tmp/ || exit 1
 		wget https://raw.githubusercontent.com/robertfenyiner/Netfree/main/libsodium/Libso/libsodium-1.0.18.tar.gz
 		tar zxf ${libsodium_file}.tar.gz
-		cd ${libsodium_file}
+		cd ${libsodium_file} || exit 1
 		./configure --prefix=/usr && make && make install
 		if [ $? -ne 0 ]; then
 			echo -e "[${red}Error${plain}] ${libsodium_file} install failed."
@@ -830,11 +830,11 @@ install_libsodium() {
 
 install_mbedtls() {
 	if [ ! -f /usr/lib/libmbedtls.a ]; then
-		cd /tmp/
+		cd /tmp/ || exit 1
 		download "${mbedtls_file}-gpl.tgz" "${mbedtls_url}"
 		wget https://raw.githubusercontent.com/robertfenyiner/Netfree/main/ZETA/sha//mbedtls-2.16.0.tgz
 		tar xf ${mbedtls_file}.tgz
-		cd ${mbedtls_file}
+		cd ${mbedtls_file} || exit 1
 		make SHARED=1 CFLAGS=-fPIC
 		make DESTDIR=/usr install
 		if [ $? -ne 0 ]; then
@@ -848,7 +848,7 @@ install_mbedtls() {
 }
 
 install_shadowsocks_python() {
-	cd ${cur_dir}
+	cd ${cur_dir} || exit 1
 	unzip -q ${shadowsocks_python_file}.zip
 	if [ $? -ne 0 ]; then
 		echo -e "[${red}Error${plain}] unzip ${shadowsocks_python_file}.zip failed, please check unzip command."
@@ -856,7 +856,7 @@ install_shadowsocks_python() {
 		exit 1
 	fi
 
-	cd ${shadowsocks_python_file}
+	cd ${shadowsocks_python_file} || exit 1
 	python setup.py install --record /usr/local/shadowsocks_python.log
 
 	if [ -f /usr/bin/ssserver ] || [ -f /usr/local/bin/ssserver ]; then
@@ -878,7 +878,7 @@ install_shadowsocks_python() {
 }
 
 install_shadowsocks_r() {
-	cd ${cur_dir}
+	cd ${cur_dir} || exit 1
 	tar zxf ${shadowsocks_r_file}.tar.gz
 	mv ${shadowsocks_r_file}/shadowsocks /usr/local/
 	if [ -f /usr/local/shadowsocks/server.py ]; then
@@ -900,7 +900,7 @@ install_shadowsocks_r() {
 }
 
 install_shadowsocks_go() {
-	cd ${cur_dir}
+	cd ${cur_dir} || exit 1
 	if is_64bit; then
 		gzip -d ${shadowsocks_go_file_64}.gz
 		if [ $? -ne 0 ]; then
@@ -940,9 +940,9 @@ install_shadowsocks_go() {
 }
 
 install_shadowsocks_libev() {
-	cd ${cur_dir}
+	cd ${cur_dir} || exit 1
 	tar zxf ${shadowsocks_libev_file}.tar.gz
-	cd ${shadowsocks_libev_file}
+	cd ${shadowsocks_libev_file} || exit 1
 	./configure --disable-documentation && make && make install
 	if [ $? -eq 0 ]; then
 		chmod +x ${shadowsocks_libev_init}
@@ -964,7 +964,7 @@ install_shadowsocks_libev() {
 
 install_shadowsocks_libev_obfs() {
 	if [ "${libev_obfs}" == "y" ] || [ "${libev_obfs}" == "Y" ]; then
-		cd ${cur_dir}
+		cd ${cur_dir} || exit 1
 		git clone https://github.com/shadowsocks/simple-obfs.git
 		[ -d simple-obfs ] && cd simple-obfs || echo -e "[${red}Error:${plain}] Failed to git clone simple-obfs."
 		git submodule update --init --recursive
@@ -1139,7 +1139,7 @@ install_main() {
 }
 
 install_cleanup() {
-	cd ${cur_dir}
+	cd ${cur_dir} || exit 1
 	rm -rf simple-obfs
 	rm -rf /tmp/${libsodium_file} ${libsodium_file}.tar.gz
 	rm -rf /tmp/${mbedtls_file} ${mbedtls_file}.tgz

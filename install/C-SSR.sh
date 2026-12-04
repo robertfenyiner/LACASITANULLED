@@ -14,7 +14,7 @@ BARRA1="\\e[0;31m---------------------------------------------------------------
 
 sh_ver="1.0.26"
 filepath=$(
-	cd "$(dirname "$0")"
+	cd "$(dirname "$0")" || exit 1
 	pwd
 )
 file=$(echo -e "${filepath}" | awk -F "$0" '{print $1}')
@@ -76,7 +76,7 @@ LotServer_installation_status() {
 BBR_installation_status() {
 	if [[ ! -e ${BBR_file} ]]; then
 		echo -e "${Error} No encontre el script de BBR, comience a descargar ..."
-		cd "${file}"
+		cd "${file}" || exit 1
 		if ! wget -N https://raw.githubusercontent.com/ToyoDAdoubi/doubi/master/bbr.sh; then
 			echo -e "${Error} BBR script descargar!" && exit 1
 		else
@@ -708,7 +708,7 @@ Set_config_enable() {
 	elif [[ "${enable}" == "0" ]]; then
 		echo -e "Port [${ssr_port}] El estado de la cuenta:${Green_font_prefix}Habilitado ${Font_color_suffix} , Cambie a ${Red_font_prefix}Deshabilitado${Font_color_suffix} ?[Y/n]"
 		stty erase '^H' && read -p "(Predeterminado: Y):" ssr_enable_yn
-		[[ -z "${ssr_enable_yn}" ]] && ssr_enable_yn = "y"
+		[[ -z "${ssr_enable_yn}" ]] && ssr_enable_yn="y"
 		if [[ "${ssr_enable_yn}" == [Yy] ]]; then
 			ssr_enable="1"
 		else
@@ -893,7 +893,7 @@ Debian_apt() {
 }
 #Descargar ShadowsocksR
 Download_SSR() {
-	cd "/usr/local"
+	cd "/usr/local" || exit 1
 	# wget -N "https://github.com/ToyoDAdoubi/shadowsocksr/archive/manyuser.zip"
 	#git config --global http.sslVerify false
 	git clone -b akkariiin/master https://github.com/shadowsocksrr/shadowsocksr.git
@@ -904,7 +904,7 @@ Download_SSR() {
 	# mv "/usr/local/shadowsocksr-manyuser/" "/usr/local/shadowsocksr/"
 	# [[ ! -e "/usr/local/shadowsocksr/" ]] && echo -e "${Error} Fallo el cambio de nombre del servidor ShadowsocksR!" && rm -rf manyuser.zip && rm -rf "/usr/local/shadowsocksr-manyuser/" && exit 1
 	# rm -rf manyuser.zip
-	cd "shadowsocksr"
+	cd "shadowsocksr" || exit 1
 	cp "${ssr_folder}/config.json" "${config_user_file}"
 	cp "${ssr_folder}/mysql.json" "${ssr_folder}/usermysql.json"
 	cp "${ssr_folder}/apiconfig.py" "${config_user_api_file}"
@@ -936,7 +936,7 @@ Service_SSR() {
 #Instalar el analizador JQ
 JQ_install() {
 	if [[ ! -e ${jq_file} ]]; then
-		cd "${ssr_folder}"
+		cd "${ssr_folder}" || exit 1
 		if [[ ${bit} = "x86_64" ]]; then
 			# mv "jq-linux64" "jq"
 			wget "https://github.com/stedolan/jq/releases/download/jq-1.5/jq-linux64" -O ${jq_file}
@@ -1003,7 +1003,7 @@ Install_SSR() {
 Update_SSR() {
 	SSR_installation_status
 	# echo -e "Debido a que el beb\357\277\275 roto actualiza el servidor ShadowsocksR, entonces."
-	cd ${ssr_folder}
+	cd ${ssr_folder} || exit 1
 	git pull
 	Restart_SSR
 
@@ -1064,7 +1064,7 @@ Install_Libsodium() {
 		echo -e "${Info} Descargar ..."
 		wget -N "https://github.com/jedisct1/libsodium/releases/download/${Libsodiumr_ver}/libsodium-${Libsodiumr_ver}.tar.gz"
 		echo -e "${Info} Descomprimir ..."
-		tar -xzf libsodium-${Libsodiumr_ver}.tar.gz && cd libsodium-${Libsodiumr_ver}
+		tar -xzf libsodium-${Libsodiumr_ver}.tar.gz && cd libsodium-${Libsodiumr_ver} || exit 1
 		echo -e "${Info} Compilar e instalar ..."
 		./configure --disable-maintainer-mode && make -j2 && make install
 		echo /usr/local/lib >/etc/ld.so.conf.d/usr_local_lib.conf
@@ -1075,7 +1075,7 @@ Install_Libsodium() {
 		echo -e "${Info} Descargar ..."
 		wget -N "https://github.com/jedisct1/libsodium/releases/download/${Libsodiumr_ver}/libsodium-${Libsodiumr_ver}.tar.gz"
 		echo -e "${Info} Descomprimir ..."
-		tar -xzf libsodium-${Libsodiumr_ver}.tar.gz && cd libsodium-${Libsodiumr_ver}
+		tar -xzf libsodium-${Libsodiumr_ver}.tar.gz && cd libsodium-${Libsodiumr_ver} || exit 1
 		echo -e "${Info} Compilar e instalar ..."
 		./configure --disable-maintainer-mode && make -j2 && make install
 	fi
@@ -1440,7 +1440,7 @@ Clear_transfer_one() {
 }
 Clear_transfer_all() {
 	clear
-	cd "${ssr_folder}"
+	cd "${ssr_folder}" || exit 1
 	user_info=$(python mujson_mgr.py -l)
 	user_total=$(echo "${user_info}" | wc -l)
 	[[ -z ${user_info} ]] && echo -e "${Error} No encontro, por favor compruebe!" && exit 1
@@ -1945,7 +1945,7 @@ Update_Shell() {
 		stty erase '^H' && read -p "(Predeterminado: y):" yn
 		[[ -z "${yn}" ]] && yn="y"
 		if [[ ${yn} == [Yy] ]]; then
-			cd "${file}"
+			cd "${file}" || exit 1
 			if [[ $sh_new_type == "github" ]]; then
 				wget -N https://raw.githubusercontent.com/hybtoy/ssrrmu/master/ssrrmu.sh && chmod +x ssrrmu.sh
 			fi
@@ -1969,7 +1969,7 @@ menu_status() {
 		else
 			echo -e " Estado actual: ${Green_font_prefix}Instalado${Font_color_suffix} pero ${Red_font_prefix}no comenzo${Font_color_suffix}"
 		fi
-		cd "${ssr_folder}"
+		cd "${ssr_folder}" || exit 1
 	else
 		echo -e " Estado actual: ${Red_font_prefix}No Instalado${Font_color_suffix}"
 	fi

@@ -178,7 +178,7 @@ pre_install(){
     if check_sys packageManager yum || check_sys packageManager apt; then
         # Not support CentOS 5
         if centosversion 5; then
-            echo -e "$[{red}Error${plain}] Not supported CentOS 5, please change to CentOS 6+/Debian 7+/Ubuntu 12+ and try again."
+            echo -e "${red}Error${plain}] Not supported CentOS 5, please change to CentOS 6+/Debian 7+/Ubuntu 12+ and try again."
             exit 1
         fi
     else
@@ -308,7 +308,7 @@ pre_install(){
         apt-get -y update
         apt-get -y install python python-dev python-setuptools openssl libssl-dev curl wget unzip gcc automake autoconf make libtool
     fi
-    cd ${cur_dir}
+    cd ${cur_dir} || exit 1
 }
 
 # Download files
@@ -396,9 +396,9 @@ EOF
 install(){
     # Install libsodium
     if [ ! -f /usr/lib/libsodium.a ]; then
-        cd ${cur_dir}
+        cd ${cur_dir} || exit 1
         tar zxf ${libsodium_file}.tar.gz
-        cd ${libsodium_file}
+        cd ${libsodium_file} || exit 1
         ./configure --prefix=/usr && make && make install
         if [ $? -ne 0 ]; then
             echo -e "[${red}Error${plain}] libsodium install failed!"
@@ -409,7 +409,7 @@ install(){
 
     ldconfig
     # Install ShadowsocksR
-    cd ${cur_dir}
+    cd ${cur_dir} || exit 1
     unzip -q manyuser.zip
     mv shadowsocksr-manyuser/shadowsocks /usr/local/
     if [ -f /usr/local/shadowsocks/server.py ]; then
@@ -444,7 +444,7 @@ install(){
 
 # Install cleanup
 install_cleanup(){
-    cd ${cur_dir}
+    cd ${cur_dir} || exit 1
     rm -rf manyuser.zip shadowsocksr-manyuser ${libsodium_file}.tar.gz ${libsodium_file}
 }
 

@@ -163,33 +163,48 @@ msg -bar
 msg -azu "$(fun_trans "PUERTOS REDEFINIDOS")"
 msg -bar
 }
-edit_openssh () {
-msg -azu "$(fun_trans "REDEFINIR PUERTOS OPENSSH")"
-msg -bar
-local CONF="/etc/ssh/sshd_config"
-local NEWCONF="$(cat ${CONF}|grep -v [Pp]ort)"
-msg -ne "$(fun_trans "Nuevos Puertos"): "
-read -p "" newports
-for PTS in `echo ${newports}`; do
-verify_port sshd "${PTS}" && echo -e "\033[1;33mPort $PTS \033[1;32mOK" || {
-echo -e "\033[1;33mPort $PTS \033[1;31mFAIL"
-return 1
-}
-done
-rm ${CONF}
-for NPT in $(echo ${newports}); do
-echo -e "Port ${NPT}" >> ${CONF}
-done
-while read varline; do
-echo -e "${varline}" >> ${CONF}
-done <<< "${NEWCONF}"
-msg -azu "$(fun_trans "AGUARDE")"
-service ssh restart &>/dev/null
-service sshd restart &>/dev/null
-sleep 1s
-msg -bar
-msg -azu "$(fun_trans "PUERTOS REDEFINIDOS")"
-msg -bar
+edit_openssh() {
+    local CONF="${NETFREE_SSHD_CONFIG:-/etc/ssh/sshd_config}"
+    local SSHD_BIN="${NETFREE_SSHD_BIN:-/usr/sbin/sshd}"
+    local newports port stage backup
+    local -a ports
+    msg -azu "$(fun_trans "REDEFINIR PUERTOS OPENSSH")"
+    msg -ne "$(fun_trans "Nuevos Puertos"): "
+    IFS= read -r newports || return 1
+    read -r -a ports <<<"$newports"
+    [[ ${#ports[@]} -gt 0 ]] || return 1
+    for port in "${ports[@]}"; do
+        if [[ ! $port =~ ^[0-9]{1,5}$ ]] || (( 10#$port < 1 || 10#$port > 65535 )); then
+            msg -verm "Puerto invalido"
+            return 1
+        fi
+        verify_port sshd "$port" || return 1
+    done
+    stage=$(mktemp "${CONF}.netfree.XXXXXXXX") || return 1
+    backup=$(mktemp "${CONF}.previous.XXXXXXXX") || { rm -f -- "$stage"; return 1; }
+    if ! cp -p -- "$CONF" "$backup"; then
+        rm -f -- "$stage" "$backup"
+        return 1
+    fi
+    for port in "${ports[@]}"; do printf 'Port %d\n' "$((10#$port))"; done >"$stage"
+    if ! awk '! /^[[:space:]]*[Pp][Oo][Rr][Tt][[:space:]]/' "$CONF" >>"$stage" || ! "$SSHD_BIN" -t -f "$stage"; then
+        rm -f -- "$stage" "$backup"
+        msg -verm "Configuracion invalida; SSH se conserva intacto"
+        return 1
+    fi
+    chmod 600 "$stage"
+    if ! mv -f -- "$stage" "$CONF"; then
+        rm -f -- "$stage" "$backup"
+        return 1
+    fi
+    if ! systemctl reload ssh; then
+        mv -f -- "$backup" "$CONF"
+        systemctl reload ssh >/dev/null 2>&1 || true
+        msg -verm "Se restauro la configuracion SSH anterior"
+        return 1
+    fi
+    rm -f -- "$backup"
+    msg -azu "$(fun_trans "PUERTOS REDEFINIDOS")"
 }
 
 main_fun () {

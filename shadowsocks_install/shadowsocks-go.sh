@@ -151,7 +151,7 @@ get_char(){
 # Pre-installation settings
 pre_install(){
     if ! check_sys packageManager yum && ! check_sys packageManager apt; then
-        echo -e "$[{red}Error${plain}] Your OS is not supported. please change OS to CentOS/Debian/Ubuntu and try again."
+        echo -e "${red}Error${plain}] Your OS is not supported. please change OS to CentOS/Debian/Ubuntu and try again."
         exit 1
     fi
     # Set shadowsocks-go config password
@@ -227,7 +227,7 @@ pre_install(){
 
 # Download shadowsocks-go
 download_files(){
-    cd ${cur_dir}
+    cd ${cur_dir} || exit 1
     if is_64bit; then
         if ! wget -c http://dl.teddysun.com/shadowsocks/shadowsocks-server-linux64-1.2.1.gz; then
             echo -e "[${red}Error${plain}] Failed to download shadowsocks-server-linux64-1.2.1.gz"

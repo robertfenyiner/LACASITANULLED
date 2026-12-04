@@ -47,3 +47,14 @@ cuentas ni archivos de configuracion de la VPS al repositorio.
 
 Los creditos y licencias de terceros se conservan en sus fuentes. La relacion con el
 proyecto original sigue visible en el historial y en la metadata del fork de GitHub.
+
+## Calidad del codigo
+
+Consulta [las correcciones de codigo heredado](docs/legacy-hardening.md) y sus limites.
+Las comprobaciones de fuentes no ejecutan instaladores ni reinician servicios:
+
+```bash
+python3 tools/check_repository.py
+python3 tools/check_shell.py
+python3 -m unittest discover -s tools -p 'test_*.py'
+```

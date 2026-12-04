@@ -45,18 +45,18 @@ echo "
 " >$DIR/$ARCHIVO
 # Servicios a chequear (podemos agregar todos los que deseemos
 
-# PROTOCOLO v2ray
-EstadoServicio v2ray
-# PROTOCOLO SSH
-EstadoServicio ssh
-# PROTOCOLO DROPBEAR
-EstadoServicio dropbear
-# PROTOCOLO SSL
-EstadoServicio stunnel4
-# PROTOCOLOSQUID
-[[ $(EstadoServicio squid) ]] && EstadoServicio squid3
-# PROTOCOLO APACHE
-EstadoServicio apache2
+# An optional list contains service names only; never source this file as shell code.
+if [[ -f /etc/netfree/monitor-services ]]; then
+    while IFS= read -r monitored_service; do
+        case "$monitored_service" in
+            ssh|dropbear|stunnel4|squid|squid3|apache2|v2ray) EstadoServicio "$monitored_service" ;;
+        esac
+    done </etc/netfree/monitor-services
+else
+    for monitored_service in v2ray ssh dropbear stunnel4 squid apache2; do
+        EstadoServicio "$monitored_service"
+    done
+fi
 on="<span class='encendido'> ACTIVO " && off="<span class='detenido'> DESACTIVADO | REINICIANDO "
 [[ $(ps x | grep badvpn | grep -v grep | awk '{print $1}') ]] && badvpn=$on || badvpn=$off
 echo "<p>Estado del servicio badvpn |  $badvpn </span>.</p> " >>$DIR/$ARCHIVO

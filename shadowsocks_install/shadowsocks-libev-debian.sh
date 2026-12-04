@@ -308,7 +308,7 @@ download() {
 
 # Download latest shadowsocks-libev
 download_files(){
-    cd ${cur_dir}
+    cd ${cur_dir} || exit 1
 
     download "${shadowsocks_libev_ver}.tar.gz" "${download_link}"
     download "${libsodium_file}.tar.gz" "${libsodium_url}"
@@ -318,9 +318,9 @@ download_files(){
 
 install_libsodium() {
     if [ ! -f /usr/lib/libsodium.a ]; then
-        cd ${cur_dir}
+        cd ${cur_dir} || exit 1
         tar zxf ${libsodium_file}.tar.gz
-        cd ${libsodium_file}
+        cd ${libsodium_file} || exit 1
         ./configure --prefix=/usr && make && make install
         if [ $? -ne 0 ]; then
             echo -e "[${red}Error${plain}] ${libsodium_file} install failed."
@@ -333,9 +333,9 @@ install_libsodium() {
 
 install_mbedtls() {
     if [ ! -f /usr/lib/libmbedtls.a ]; then
-        cd ${cur_dir}
+        cd ${cur_dir} || exit 1
         tar xf ${mbedtls_file}-gpl.tgz
-        cd ${mbedtls_file}
+        cd ${mbedtls_file} || exit 1
         make SHARED=1 CFLAGS=-fPIC
         make DESTDIR=/usr install
         if [ $? -ne 0 ]; then
@@ -376,9 +376,9 @@ install_shadowsocks(){
     install_mbedtls
 
     ldconfig
-    cd ${cur_dir}
+    cd ${cur_dir} || exit 1
     tar zxf ${shadowsocks_libev_ver}.tar.gz
-    cd ${shadowsocks_libev_ver}
+    cd ${shadowsocks_libev_ver} || exit 1
     ./configure --disable-documentation
     make && make install
     if [ $? -eq 0 ]; then
@@ -397,7 +397,7 @@ install_shadowsocks(){
         exit 1
     fi
 
-    cd ${cur_dir}
+    cd ${cur_dir} || exit 1
     rm -rf ${shadowsocks_libev_ver} ${shadowsocks_libev_ver}.tar.gz
     rm -rf ${libsodium_file} ${libsodium_file}.tar.gz
     rm -rf ${mbedtls_file} ${mbedtls_file}-gpl.tgz

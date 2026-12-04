@@ -275,7 +275,7 @@ ajuda_fun() {
 	}
 	##DEMOS REGISTRADOS
 	demo=$(cd /etc/BOT-TEMP && ls | wc -l)
-	cd
+	cd || exit 1
 	##DEMOS RESTANTES
 	demo2="10-$(echo ${demo} | bc)+0"
 	echo "${demo2}" | bc >/etc/BOT-A/SSH-DEMO.log
@@ -450,7 +450,7 @@ useradd_fun() {
 		error_fun 2 && return 0
 	elif [[ "${#1}" -gt "24" ]]; then
 		error_fun 3 && return 0
-	elif [[ "$(echo ${usuarios_ativos[@]} | grep -w "$1")" ]]; then
+	elif [[ "$(echo "${usuarios_ativos[@]}" | grep -w "$1")" ]]; then
 		error_fun 14 && return 0
 	fi
 	if [[ -z $2 ]]; then
