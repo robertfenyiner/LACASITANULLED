@@ -192,7 +192,7 @@ downloadV2Ray(){
     mkdir -p /tmp/$KEY_LOWER
     local PACK_NAME=$KEY_LOWER
     [[ $KEY == "Xray" ]] && PACK_NAME=$KEY
-    DOWNLOAD_LINK="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/v2ray-linux-64.zip"
+    DOWNLOAD_LINK="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/v2ray-linux-64.zip"
     colorEcho ${BLUE} "Downloading $KEY: ${DOWNLOAD_LINK}" &>/dev/null
   
     curl ${PROXY} -L -H "Cache-Control: no-cache" -o ${ZIPFILE} ${DOWNLOAD_LINK} &>/dev/null

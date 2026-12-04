@@ -144,7 +144,7 @@ fun_trans() {
 	local LINGUAGE=$(cat ${SCPidioma})
 	[[ -z $LINGUAGE ]] && LINGUAGE=es
 	[[ $LINGUAGE = "es" ]] && echo "$@" && return
-	[[ ! -e /usr/bin/trans ]] && wget -O /usr/bin/trans https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/scriptsmx/script/Install/trans &>/dev/null
+	[[ ! -e /usr/bin/trans ]] && wget -O /usr/bin/trans https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/scriptsmx/script/Install/trans &>/dev/null
 	[[ ! -e /etc/VPS-MX/texto-mx ]] && touch /etc/VPS-MX/texto-mx
 	source /etc/VPS-MX/texto-mx
 	if [[ -z "$(echo ${texto[$@]})" ]]; then
@@ -159,7 +159,7 @@ fun_trans() {
 }
 function_verify() {
 	### INTALAR VERSION DE SCRIPT
-	v1=$(curl -sSL "https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/vercion")
+	v1=$(curl -sSL "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/vercion")
 	echo "$v1" >/etc/versin_script
 	echo "$v1" >/etc/versin_script_new
 }
@@ -209,7 +209,7 @@ atualiza_fun() {
 	done
 	msg -ne "    # Verificando Key # : "
 	cd $HOME
-	wget -O $HOME/lista-arq "https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/lista-arq" >/dev/null 2>&1 && echo -e "\033[1;32m Code Correcto de KEY" || {
+	wget -O $HOME/lista-arq "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/lista-arq" >/dev/null 2>&1 && echo -e "\033[1;32m Code Correcto de KEY" || {
 		echo -e "\033[1;91m Code Incorrecto de KEY"
 		invalid_key
 		exit
@@ -228,7 +228,7 @@ atualiza_fun() {
 		stopping="Configurando Directorios"
 		for arqx in $(cat $HOME/lista-arq); do
 			msg -verm "${stopping}${pontos}"
-			wget -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/install/${arqx} >/dev/null 2>&1 && verificar_arq "${arqx}" || error_fun
+			wget -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/install/${arqx} >/dev/null 2>&1 && verificar_arq "${arqx}" || error_fun
 			tput cuu1 && tput dl1
 			pontos+="."
 		done
@@ -247,15 +247,15 @@ atualiza_fun() {
 		done <<<"$(cat ${userid} | cut -d' ' -f1)"
 
 		[[ ! -d ${SCPdir}/tmp ]] && mkdir ${SCPdir}/tmp
-		wget -O ${SCPdir}/tmp/verifi https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/verifi &>/dev/null
-		wget -O ${SCPdir}/tmp/monitor https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/monitor &>/dev/null
-		wget -O ${SCPdir}/tmp/autodes https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/autodes &>/dev/null
-		wget -O ${SCPdir}/tmp/style https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/style &>/dev/null
+		wget -O ${SCPdir}/tmp/verifi https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/verifi &>/dev/null
+		wget -O ${SCPdir}/tmp/monitor https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/monitor &>/dev/null
+		wget -O ${SCPdir}/tmp/autodes https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/autodes &>/dev/null
+		wget -O ${SCPdir}/tmp/style https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/style &>/dev/null
 		chmod 777 ${SCPdir}/*
 		#
-		wget -O /etc/VPS-MX/protocolos/chekuser.sh https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/chekuser.sh &>/dev/null
+		wget -O /etc/VPS-MX/protocolos/chekuser.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/chekuser.sh &>/dev/null
 		chmod 777 /etc/VPS-MX/protocolos/chekuser.sh
-		wget -O /etc/VPS-MX/protocolos/chekuser.py https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/chekuser.py &>/dev/null
+		wget -O /etc/VPS-MX/protocolos/chekuser.py https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/chekuser.py &>/dev/null
 		chmod 777 /etc/VPS-MX/protocolos/chekuser.py
 		msg -bar2
 		[[ -e $HOME/lista-arq ]] && rm -rf $HOME/lista-arq
@@ -3928,9 +3928,9 @@ Debian / Ubuntu Sistema： apt-get install iptables -y"
 		fi
 	}
 	Update_Shell() {
-		sh_new_ver=$(wget -qO- -t1 -T3 "https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/blockBT.sh" | grep 'sh_ver="' | awk -F "=" '{print $NF}' | sed 's/\"//g' | head -1)
+		sh_new_ver=$(wget -qO- -t1 -T3 "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/blockBT.sh" | grep 'sh_ver="' | awk -F "=" '{print $NF}' | sed 's/\"//g' | head -1)
 		[[ -z ${sh_new_ver} ]] && echo -e "${Error} No se puede vincular a Github !" && exit 0
-		wget https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/blockBT.sh -O /etc/ger-frm/blockBT.sh &>/dev/null
+		wget https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/blockBT.sh -O /etc/ger-frm/blockBT.sh &>/dev/null
 		chmod +x /etc/ger-frm/blockBT.sh
 		echo -e "El script ha sido actualizado a la última versión.[ ${sh_new_ver} ]"
 		msg -bar2
@@ -5192,7 +5192,7 @@ EOF
 			if [[ $initio =~ ^[0-9]+$ ]]; then
 				crontab -l >/root/cron
 				[[ ! -d /tmp/st ]] && mkdir /tmp/st
-				[[ ! -e /tmp/st/onssl.sh ]] && wget -O /tmp/st/onssl.sh https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/onssl.sh &>/dev/null
+				[[ ! -e /tmp/st/onssl.sh ]] && wget -O /tmp/st/onssl.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/onssl.sh &>/dev/null
 				chmod 777 /tmp/st/onssl.sh
 				echo "0 */$initio * * * bash /tmp/st/onssl.sh" >>/root/cron
 				crontab /root/cron
@@ -5244,7 +5244,7 @@ funpython() {
 		[[ -d $HOME/socks ]] && rm -rf $HOME/socks >/dev/null 2>&1
 		cd $HOME && mkdir socks >/dev/null 2>&1
 		cd socks
-		patch="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/backsocz"
+		patch="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/backsocz"
 		arq="backsocz"
 		wget $patch -o /dev/null
 		unzip $arq >/dev/null 2>&1
@@ -5991,7 +5991,7 @@ CPM
 		msg -bar
 		msg -verd "	espere un momento"
 
-		wget -O /bin/ws-epro https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SCRIPTMOD/Reiniciar/reboot &>/dev/null
+		wget -O /bin/ws-epro https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPTMOD/Reiniciar/reboot &>/dev/null
 		chmod +x /bin/ws-epro
 
 		sleep 1
@@ -6250,7 +6250,7 @@ funshadow() {
 	1)
 		clear
 		msg -bar
-		wget -O Instalador-libev.sh https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
+		wget -O Instalador-libev.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
 		chmod +x Instalador-libev.sh
 		./Instalador-libev.sh 2>&1 | tee Instalador-libev.log
 		value=$(ps ax | grep ss-server | grep -v grep)
@@ -6265,7 +6265,7 @@ funshadow() {
 		echo -e "\033[1;93m  Desinstalar  ..."
 		del_shadowsocks
 		msg -bar
-		wget -O Instalador-libev.sh https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
+		wget -O Instalador-libev.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
 		chmod +x Instalador-libev.sh
 		./Instalador-libev.sh uninstall &>/dev/null
 		rm -rf Instalador-libev.sh Instalador-libev.log shadowsocks_libev_qr.png &>/dev/null
@@ -6365,7 +6365,7 @@ funbadvpn() {
 			fi
 
 			cd $HOME
-			if wget https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SCRIPTMOD/test/badvpn-master.zip &>/dev/null; then
+			if wget https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPTMOD/test/badvpn-master.zip &>/dev/null; then
 				msg -verd "	DESCARGA CORRECTA"
 			else
 				msg -verm2 "	DESCARGA FALLIDA"
@@ -6423,7 +6423,7 @@ WantedBy=multi-user.target" >/etc/systemd/system/badvpn.service
 	elif [[ ${portasx} = 2 ]]; then
 		if [[ -z $pid_badvpn ]]; then
 			if [[ ! -e /bin/badvpn-udpgw ]]; then
-				wget -O /bin/badvpn-udpgw https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ArchivosUtilitarios/badvpn-udpgw &>/dev/null
+				wget -O /bin/badvpn-udpgw https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ArchivosUtilitarios/badvpn-udpgw &>/dev/null
 				chmod 777 /bin/badvpn-udpgw
 			fi
 			echo -ne " \e[93mLIMITE DE CADA CONEXION POR USUARIO > 10\n SI DESEAS ALTERAR EL LIMITE SERÁ BAJO SU RESPONSABILIDAD: \033[1;37m" && read casitaport
@@ -6460,7 +6460,7 @@ WantedBy=multi-user.target" >/etc/systemd/system/badvpn.service
 		fi
 	elif [[ ${portasx} = 3 ]]; then
 		if [[ ! -e /bin/badvpn-udpgw ]]; then
-			wget -O /bin/badvpn-udpgw https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ArchivosUtilitarios/badvpn-udpgw &>/dev/null
+			wget -O /bin/badvpn-udpgw https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ArchivosUtilitarios/badvpn-udpgw &>/dev/null
 			chmod 777 /bin/badvpn-udpgw
 		fi
 		read -p " Digite El Puerto Para Badvpn: " ud
@@ -6494,7 +6494,7 @@ WantedBy=multi-user.target" >/etc/systemd/system/badvpn.service
 		./configure &>/dev/null
 		sudo make install &>/dev/null
 		cd $HOME
-		if wget https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SCRIPTMOD/test/badvpn-master.zip &>/dev/null; then
+		if wget https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPTMOD/test/badvpn-master.zip &>/dev/null; then
 			msg -verd "	DESCARGA CORRECTA"
 		else
 			msg -verm2 "	DESCARGA FALLIDA"
@@ -6688,7 +6688,7 @@ v2ra() {
 	}
 	intallv2ray() {
 		apt install python3-pip -y
-		source <(curl -sL https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/install-v2ray.sh)
+		source <(curl -sL https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/install-v2ray.sh)
 		msg -ama "$(fun_trans "Intalado con Exito")!"
 		USRdatabase="/etc/VPS-MX/RegV2ray"
 		[[ ! -e ${USRdatabase} ]] && touch ${USRdatabase}
@@ -6771,7 +6771,7 @@ v2ra() {
 		v2ra
 	}
 	unistallv2() {
-		source <(curl -sL https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/install-v2ray.sh) --remove >/dev/null 2>&1
+		source <(curl -sL https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/install-v2ray.sh) --remove >/dev/null 2>&1
 		rm -rf /etc/VPS-MX/RegV2ray >/dev/null 2>&1
 		echo -e "\033[1;92m                  V2RAY REMOVIDO OK "
 		msg -bar
@@ -7157,7 +7157,7 @@ v2ra() {
 		unset PIDGEN
 		PIDGEN=$(ps aux | grep -v grep | grep "limv2ray")
 		if [[ ! $PIDGEN ]]; then
-			wget -O /usr/bin/limv2ray https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/limv2ray &>/dev/null
+			wget -O /usr/bin/limv2ray https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/limv2ray &>/dev/null
 			chmod 777 /usr/bin/limv2ray
 			screen -dmS limv2ray watch -n 21600 limv2ray
 		else
@@ -7500,7 +7500,7 @@ onlineapp() {
 	msg -bar
 	echo -e "\033[1;92m                ACTIVANDO SERVICIO"
 	msg -bar
-	wget -O /etc/VPS-MX/herramientas/.onapp https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/onapp &>/dev/null
+	wget -O /etc/VPS-MX/herramientas/.onapp https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/onapp &>/dev/null
 	chmod 777 /etc/VPS-MX/herramientas/.onapp &>/dev/null
 	apt install apache2 -y >/dev/null 2>&1
 	sed -i "s/Listen 81/Listen 8888/g" /etc/apache2/ports.conf >/dev/null 2>&1
@@ -7776,7 +7776,7 @@ menu3() {
 	T | t)
 		if [[ ! -e /usr/bin/trjan.sh ]]; then
 			fun_bar 'cargando'
-			wget -O /usr/bin/trjan.sh 'https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/trojann.sh' &>/dev/null && chmod 777 /usr/bin/trjan.sh
+			wget -O /usr/bin/trjan.sh 'https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/trojann.sh' &>/dev/null && chmod 777 /usr/bin/trjan.sh
 			trjan.sh
 			msg -ne "Enter Para Continuar" && read enter
 			menu3
@@ -7931,7 +7931,7 @@ EOF
 				[[ ! -d /root/psi ]] && mkdir /root/psi
 				cd /root/psi
 				myip=$IP
-				wget 'https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/docs.google/psiphond' -O 'psiphond' 2>/dev/null
+				wget 'https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/docs.google/psiphond' -O 'psiphond' 2>/dev/null
 				chmod 775 psiphond
 				#1
 				while true; do
@@ -8157,7 +8157,7 @@ EOF
 			puertoantla="$(mportas | grep $PORTLOC | awk '{print $2}' | head -1)"
 			msg -bar
 
-			wget -O /bin/DIOS https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SCRIPTMOD/jesus &>/dev/null
+			wget -O /bin/DIOS https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPTMOD/jesus &>/dev/null
 
 			chmod 777 /bin/DIOS
 			echo -e "[Unit]
@@ -8234,9 +8234,9 @@ WantedBy=multi-user.target" >/etc/systemd/system/ws-lacasitamx.service
 				local _enviorement="ExecStart=/bin/ZipVPN -config ${_config} server"
 				local _enviorementPATCH='Environment="PATH=/etc/zivpn:/usr/bin:/bin"'
 
-				local _linkB='https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/BIN/BINARIOS/UDP/ZipVPN/udp-x64_v1.bin'
+				local _linkB='https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/BIN/BINARIOS/UDP/ZipVPN/udp-x64_v1.bin'
 				msg -nama '     COMPILANDO BINARIO DE AUTENTIFICACION SSH V2'
-				if wget -O /bin/authSSH https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/UDP/autSSH &>/dev/null; then
+				if wget -O /bin/authSSH https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/UDP/autSSH &>/dev/null; then
 					chmod +x /bin/authSSH
 
 					msg -verd ' OK'
@@ -8541,7 +8541,7 @@ EOF
 				#chmod +x /root/udp/udp-custom
 				#
 				[[ $(uname -m 2>/dev/null) != x86_64 ]] && {
-					if wget -O /bin/udp-custom 'https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/BIN/BINARIOS/udp-arm64.bin' &>/dev/null; then
+					if wget -O /bin/udp-custom 'https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/BIN/BINARIOS/udp-arm64.bin' &>/dev/null; then
 						chmod +x /bin/udp-custom
 						msg -verd ' ARM64 - OK'
 					else
@@ -8549,7 +8549,7 @@ EOF
 						rm -rf /bin/udp-custom*
 					fi
 				} || {
-					if wget -O /bin/udp-custom 'https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/BIN/BINARIOS/udp-amd64.bin' &>/dev/null; then
+					if wget -O /bin/udp-custom 'https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/BIN/BINARIOS/udp-amd64.bin' &>/dev/null; then
 						chmod +x /bin/udp-custom
 						msg -verd ' AMD64 OK'
 					else
@@ -8788,7 +8788,7 @@ EOF
 			fi
 
 			msg -nama '     Descargando Motor JSON . . . . '
-			if wget -O /root/UDPMOD/config.json https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/evozi/config.json &>/dev/null; then
+			if wget -O /root/UDPMOD/config.json https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/evozi/config.json &>/dev/null; then
 
 				chmod +x /root/UDPMOD/config.json
 				sed -i "s/setobfs/${OBFS}/" /root/UDPMOD/config.json
@@ -8800,7 +8800,7 @@ EOF
 
 			msg -nama '     COMPILANDO GoLang AUTSSH '
 			#
-			if wget -O /root/UDPMOD/autSSH https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/UDP/autSSH &>/dev/null; then
+			if wget -O /root/UDPMOD/autSSH https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/UDP/autSSH &>/dev/null; then
 				chmod +x /root/UDPMOD/autSSH
 
 				msg -verd ' OK'

@@ -14,7 +14,7 @@ cur_dir=$(pwd)
 software=(Shadowsocks-Python ShadowsocksR Shadowsocks-Go Shadowsocks-libev)
 
 libsodium_file="libsodium-1.0.18"
-libsodium_url="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/libsodium/Libso/libsodium-1.0.18.tar.gz"
+libsodium_url="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/libsodium/Libso/libsodium-1.0.18.tar.gz"
 
 mbedtls_file="mbedtls-2.16.0"
 mbedtls_url="https://tls.mbed.org/download/mbedtls-2.16.0-gpl.tgz"
@@ -23,15 +23,15 @@ shadowsocks_python_file="shadowsocks-master"
 shadowsocks_python_url="https://github.com/shadowsocks/shadowsocks/archive/master.zip"
 shadowsocks_python_init="/etc/init.d/shadowsocks-python"
 shadowsocks_python_config="/etc/shadowsocks-python/config.json"
-shadowsocks_python_centos="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/shadowsocks_install/shadowsocks"
-shadowsocks_python_debian="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/shadowsocks_install/shadowsocks-debian"
+shadowsocks_python_centos="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/shadowsocks_install/shadowsocks"
+shadowsocks_python_debian="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/shadowsocks_install/shadowsocks-debian"
 
 shadowsocks_r_file="shadowsocksr-3.2.2"
 shadowsocks_r_url="https://github.com/shadowsocksrr/shadowsocksr/archive/3.2.2.tar.gz"
 shadowsocks_r_init="/etc/init.d/shadowsocks-r"
 shadowsocks_r_config="/etc/shadowsocks-r/config.json"
-shadowsocks_r_centos="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/shadowsocks_install/shadowsocksR"
-shadowsocks_r_debian="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/shadowsocks_install/shadowsocksR-debian"
+shadowsocks_r_centos="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/shadowsocks_install/shadowsocksR"
+shadowsocks_r_debian="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/shadowsocks_install/shadowsocksR-debian"
 
 shadowsocks_go_file_64="shadowsocks-server-linux64-1.2.2"
 shadowsocks_go_url_64="https://dl.lamp.sh/shadowsocks/shadowsocks-server-linux64-1.2.2.gz"
@@ -39,13 +39,13 @@ shadowsocks_go_file_32="shadowsocks-server-linux32-1.2.2"
 shadowsocks_go_url_32="https://dl.lamp.sh/shadowsocks/shadowsocks-server-linux32-1.2.2.gz"
 shadowsocks_go_init="/etc/init.d/shadowsocks-go"
 shadowsocks_go_config="/etc/shadowsocks-go/config.json"
-shadowsocks_go_centos="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/shadowsocks_install/shadowsocks-go"
-shadowsocks_go_debian="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/shadowsocks_install/shadowsocks-go-debian"
+shadowsocks_go_centos="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/shadowsocks_install/shadowsocks-go"
+shadowsocks_go_debian="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/shadowsocks_install/shadowsocks-go-debian"
 
 shadowsocks_libev_init="/etc/init.d/shadowsocks-libev"
 shadowsocks_libev_config="/etc/shadowsocks-libev/config.json"
-shadowsocks_libev_centos="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/shadowsocks_install/shadowsocks-libev"
-shadowsocks_libev_debian="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/shadowsocks_install/shadowsocks-libev-debian"
+shadowsocks_libev_centos="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/shadowsocks_install/shadowsocks-libev"
+shadowsocks_libev_debian="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/shadowsocks_install/shadowsocks-libev-debian"
 
 # Stream Ciphers
 common_ciphers=(
@@ -814,7 +814,7 @@ install_prepare() {
 install_libsodium() {
 	if [ ! -f /usr/lib/libsodium.a ]; then
 		cd /tmp/
-		wget https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/libsodium/Libso/libsodium-1.0.18.tar.gz
+		wget https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/libsodium/Libso/libsodium-1.0.18.tar.gz
 		tar zxf ${libsodium_file}.tar.gz
 		cd ${libsodium_file}
 		./configure --prefix=/usr && make && make install
@@ -832,7 +832,7 @@ install_mbedtls() {
 	if [ ! -f /usr/lib/libmbedtls.a ]; then
 		cd /tmp/
 		download "${mbedtls_file}-gpl.tgz" "${mbedtls_url}"
-		wget https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ZETA/sha//mbedtls-2.16.0.tgz
+		wget https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ZETA/sha//mbedtls-2.16.0.tgz
 		tar xf ${mbedtls_file}.tgz
 		cd ${mbedtls_file}
 		make SHARED=1 CFLAGS=-fPIC

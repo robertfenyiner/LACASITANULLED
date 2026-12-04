@@ -26,7 +26,7 @@
 # El reinicio de SSH solo ocurre si la configuracion es valida; si no, el servicio
 # se deja como esta para no perder el acceso al servidor.
 /usr/sbin/sshd -t &>/dev/null && service ssh reload &>/dev/null
-wget -O /etc/VPS-MX/controlador/usercodes 'https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/usercodes'
+wget -O /etc/VPS-MX/controlador/usercodes 'https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/usercodes'
 chmod 644 /etc/VPS-MX/controlador/usercodes
 #Fix V2RAY
 [[ ! -d /etc/VPS-MX/v2ray ]] && mkdir /etc/VPS-MX/v2ray

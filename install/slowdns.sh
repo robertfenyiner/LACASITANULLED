@@ -124,7 +124,7 @@ ini_slow() {
 
 	if [[ ! -e ${ADM_inst}/dns-server ]]; then
 		msg -ama " Descargando binario...."
-		if wget -O ${ADM_inst}/dns-server https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SCRIPTMOD/SLOWDNS/dns-server &>/dev/null; then
+		if wget -O ${ADM_inst}/dns-server https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPTMOD/SLOWDNS/dns-server &>/dev/null; then
 			chmod +x ${ADM_inst}/dns-server
 			msg -verd " DESCARGA CON EXITO"
 		else

@@ -77,7 +77,7 @@ time_reboot() {
 	sudo reboot
 }
 
-v1=$(curl -sSL "https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/vercion")
+v1=$(curl -sSL "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/vercion")
 echo "$v1" >/etc/versin_script
 
 msg() {
@@ -122,7 +122,7 @@ os_system() {
 	Ubuntu) vercion=$(echo $system | awk '{print $2}' | cut -d '.' -f1,2) ;;
 	esac
 
-	link="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/Repositorios/${vercion}.list"
+	link="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/Repositorios/${vercion}.list"
 
 	case $vercion in
 	8 | 9 | 10 | 11 | 16.04 | 18.04 | 20.04 | 20.10 | 21.04 | 21.10 | 22.04) safe_apt_sources "${link}" ;;
@@ -131,7 +131,7 @@ os_system() {
 
 repo_install() {
 	[[ -z "$vercion" ]] && os_system
-	link="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/Repositorios/${vercion}.list"
+	link="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/Repositorios/${vercion}.list"
 	case $vercion in
 	8* | 9* | 10* | 11* | 16.04* | 18.04* | 20.04* | 20.10* | 21.04* | 21.10* | 22.04*)
 		safe_apt_sources "${link}"
@@ -310,7 +310,7 @@ function_verify() {
 
 	[[ $(dpkg --get-selections | grep -w "curl" | head -1) ]] || apt-get install curl -y &>/dev/null
 	### INTALAR VERSION DE SCRIPT
-	v1=$(curl -sSL "https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/vercion")
+	v1=$(curl -sSL "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/vercion")
 	echo "$v1" >/etc/versin_script
 }
 
@@ -328,26 +328,26 @@ idioma() {
 install_fim() {
 	msg -ama "               Finalizando Instalacion" && msg bar2
 	#rm -rf /etc/VPS-MX/controlador/nombre.log &>/dev/null
-	[[ $(find /etc/VPS-MX/controlador -name nombre.log | grep -w "nombre.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/nombre.log https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ArchivosUtilitarios/nombre.log &>/dev/null
-	[[ $(find /etc/VPS-MX/controlador -name IDT.log | grep -w "IDT.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/IDT.log https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ArchivosUtilitarios/IDT.log &>/dev/null
-	[[ $(find /etc/VPS-MX/controlador -name tiemlim.log | grep -w "tiemlim.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/tiemlim.log https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ArchivosUtilitarios/tiemlim.log &>/dev/null
+	[[ $(find /etc/VPS-MX/controlador -name nombre.log | grep -w "nombre.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/nombre.log https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ArchivosUtilitarios/nombre.log &>/dev/null
+	[[ $(find /etc/VPS-MX/controlador -name IDT.log | grep -w "IDT.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/IDT.log https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ArchivosUtilitarios/IDT.log &>/dev/null
+	[[ $(find /etc/VPS-MX/controlador -name tiemlim.log | grep -w "tiemlim.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/tiemlim.log https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ArchivosUtilitarios/tiemlim.log &>/dev/null
 	touch /usr/share/lognull &>/dev/null
-	wget https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SR/SPR -O /usr/bin/SPR &>/dev/null &>/dev/null
+	wget https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SR/SPR -O /usr/bin/SPR &>/dev/null &>/dev/null
 	chmod 775 /usr/bin/SPR &>/dev/null
 	[[ -z $(cat /etc/resolv.conf | grep "8.8.8.8") ]] && echo "nameserver	8.8.8.8" >>/etc/resolv.conf
 	[[ -z $(cat /etc/resolv.conf | grep "1.1.1.1") ]] && echo "nameserver	1.1.1.1" >>/etc/resolv.conf
-	wget -O /usr/bin/SOPORTE https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SOPORTE &>/dev/null
+	wget -O /usr/bin/SOPORTE https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SOPORTE &>/dev/null
 	chmod 775 /usr/bin/SOPORTE &>/dev/null
 	SOPORTE &>/dev/null
 	echo "ACCESO ACTIVADO" >/usr/bin/SOPORTE
-	wget -O /bin/rebootnb https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SCRIPT-8.4/Utilidad/rebootnb &>/dev/null
+	wget -O /bin/rebootnb https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPT-8.4/Utilidad/rebootnb &>/dev/null
 	chmod +x /bin/rebootnb
-	wget -O /bin/resetsshdrop https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SCRIPT-8.4/Utilidad/resetsshdrop &>/dev/null
+	wget -O /bin/resetsshdrop https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPT-8.4/Utilidad/resetsshdrop &>/dev/null
 	chmod +x /bin/resetsshdrop
-	wget -O /etc/versin_script_new https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/vercion &>/dev/null
+	wget -O /etc/versin_script_new https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/vercion &>/dev/null
 	# AUDIT: la configuracion SSH se aplica como drop-in validado; no se sobrescribe
 	# /etc/ssh/sshd_config ni se deja con permisos 777 (escalada de privilegios local).
-	safe_sshd_apply "https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ZETA/sshd"
+	safe_sshd_apply "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ZETA/sshd"
 	#
 
 	msg -bar2
@@ -453,12 +453,12 @@ install_start
 
 install_continue
 
-wget -O /usr/bin/trans https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/scriptsmx/script/Install/trans &>/dev/null
-wget -O /bin/Desbloqueo.sh https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/desbloqueo.sh &>/dev/null
+wget -O /usr/bin/trans https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/scriptsmx/script/Install/trans &>/dev/null
+wget -O /bin/Desbloqueo.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/desbloqueo.sh &>/dev/null
 chmod +x /bin/Desbloqueo.sh
-wget -O /bin/monitor.sh https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SCRIPT-8.4/Utilidad/monitor.sh &>/dev/null
+wget -O /bin/monitor.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPT-8.4/Utilidad/monitor.sh &>/dev/null
 chmod +x /bin/monitor.sh
-wget -O /var/www/html/estilos.css https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SCRIPT-8.4/Utilidad/estilos.css &>/dev/null
+wget -O /var/www/html/estilos.css https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPT-8.4/Utilidad/estilos.css &>/dev/null
 [[ -f "/usr/sbin/ufw" ]] && ufw allow 443/tcp &>/dev/null
 ufw allow 80/tcp &>/dev/null
 ufw allow 3128/tcp &>/dev/null
@@ -522,7 +522,7 @@ ingresar_key() {
 	msg -ne "    # Verificando Key # : "
 	cd $HOME
 	IPT=$(cat /bin/IPca)
-	wget -O $HOME/lista-arq "https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/lista-arq" &>/dev/null && echo -e "\033[1;32m Ofus Correcto" || {
+	wget -O $HOME/lista-arq "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/lista-arq" &>/dev/null && echo -e "\033[1;32m Ofus Correcto" || {
 		echo -e "\033[1;91m ¡Ofus Incorrecto!"
 		invalid_key
 
@@ -540,7 +540,7 @@ ingresar_key() {
 		stopping="Descargando Archivos"
 		for arqx in $(cat $HOME/lista-arq); do
 			msg -verm "${stopping}${pontos}"
-			wget -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/install/${arqx} &>/dev/null && verificar_arq "${arqx}" || {
+			wget -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/install/${arqx} &>/dev/null && verificar_arq "${arqx}" || {
 				error_fun
 			}
 			#
@@ -569,15 +569,15 @@ ingresar_key() {
 		rm /tmp/distro &>/dev/null
 		[[ ! -d ${SCPdir}/tmp ]] && mkdir ${SCPdir}/tmp
 		#
-		wget -O ${SCPdir}/tmp/verifi https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/verifi &>/dev/null
-		wget -O ${SCPdir}/tmp/monitor https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/monitor &>/dev/null
-		wget -O ${SCPdir}/tmp/autodes https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/autodes &>/dev/null
-		wget -O ${SCPdir}/tmp/style https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/style &>/dev/null
+		wget -O ${SCPdir}/tmp/verifi https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/verifi &>/dev/null
+		wget -O ${SCPdir}/tmp/monitor https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/monitor &>/dev/null
+		wget -O ${SCPdir}/tmp/autodes https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/autodes &>/dev/null
+		wget -O ${SCPdir}/tmp/style https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/style &>/dev/null
 		chmod 777 ${SCPdir}/tmp/*
 
-		wget -O /etc/VPS-MX/protocolos/chekuser.sh https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/chekuser.sh &>/dev/null
+		wget -O /etc/VPS-MX/protocolos/chekuser.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/chekuser.sh &>/dev/null
 		chmod 777 /etc/VPS-MX/protocolos/chekuser.sh
-		wget -O /etc/VPS-MX/protocolos/chekuser.py https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/chekuser.py &>/dev/null
+		wget -O /etc/VPS-MX/protocolos/chekuser.py https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/chekuser.py &>/dev/null
 		chmod 777 /etc/VPS-MX/protocolos/chekuser.py
 		# rm ${SCPdir}/ID &>/dev/null
 		msg -bar2
