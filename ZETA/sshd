@@ -1,6 +1,6 @@
-# Configuracion SSH de LACASITA (fork robertfenyiner)
+# Configuracion SSH de netfree (fork robertfenyiner)
 #
-# AUDIT: esta version se instala como drop-in en /etc/ssh/sshd_config.d/70-lacasita.conf.
+# AUDIT: esta version se instala como drop-in en /etc/ssh/sshd_config.d/70-netfree.conf.
 # NO se usa como /etc/ssh/sshd_config completo. Por eso se eliminaron las directivas
 # que entran en conflicto con el sshd_config de Ubuntu (Subsystem) y las directivas
 # obsoletas que OpenSSH 8.9 ya no soporta (Protocol, RSAAuthentication, ServerKeyBits...).

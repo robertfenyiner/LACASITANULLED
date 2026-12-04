@@ -124,7 +124,7 @@ ini_slow() {
 
 	if [[ ! -e ${ADM_inst}/dns-server ]]; then
 		msg -ama " Descargando binario...."
-		if wget -O ${ADM_inst}/dns-server https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPTMOD/SLOWDNS/dns-server &>/dev/null; then
+		if wget -O ${ADM_inst}/dns-server https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SCRIPTMOD/SLOWDNS/dns-server &>/dev/null; then
 			chmod +x ${ADM_inst}/dns-server
 			msg -verd " DESCARGA CON EXITO"
 		else
@@ -174,7 +174,7 @@ ini_slow() {
 
 	sed -i 's/#AllowTcpForwarding yes/AllowTcpForwarding yes/g' /etc/ssh/sshd_config
 	echo "[Unit]
-Description=Slowdns by @lacasitamx
+Description=Slowdns by @netfree
 Documentation=SlowDNS Server
 After=network.target nss-lookup.target
 

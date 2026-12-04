@@ -12,22 +12,18 @@ FECHA=$(date +'%d/%m/%Y %H:%M:%S')
 
 # Declaraci\303\263n de la funci\303\263n
 EstadoServicio() {
-
-	systemctl --quiet is-active $1
-	if [ $? -eq 0 ]; then
-		echo "<p>Estado del servicio $1 | <span class='encendido'> ACTIVO</span>.</p>" >>$DIR/$ARCHIVO
-	else
-		echo "<p>Estado del servicio $1 | <span class='detenido'> DESACTIVADO | REINICIANDO</span>.</p>" >>$DIR/$ARCHIVO
-		service $1 restart &
-		NOM=$(less /etc/VPS-MX/controlador/nombre.log) >/dev/null 2>&1
-		NOM1=$(echo $NOM) >/dev/null 2>&1
-		IDB=$(less /etc/VPS-MX/controlador/IDT.log) >/dev/null 2>&1
-		IDB1=$(echo $IDB) >/dev/null 2>&1
-		KEY="xxxxxx"
-		URL="https://api.telegram.org/bot$KEY/sendMessage"
-		MSG="\342\232\240\357\270\217 _AVISO DE VPS:_ *$NOM1* \342\232\240\357\270\217\342\235\227\357\270\217 _Protocolo_ *[ $1 ]* _con Fallo_ \342\235\227\357\270\217 \360\237\233\240 _-- Reiniciando Protocolo_ -- \360\237\233\240 "
-		# curl -s --max-time 10 -d "chat_id=$IDB1&disable_web_page_preview=true&parse_mode=markdown&text=$MSG" $URL
-	fi
+    local servicio="$1"
+    if systemctl --quiet is-active "$servicio"; then
+        echo "<p>Estado del servicio $servicio | <span class='encendido'> ACTIVO</span>.</p>" >>"$DIR/$ARCHIVO"
+    elif systemctl --quiet is-enabled "$servicio"; then
+        if systemctl restart "$servicio"; then
+            echo "<p>Estado del servicio $servicio | <span class='encendido'> REINICIADO</span>.</p>" >>"$DIR/$ARCHIVO"
+        else
+            echo "<p>Estado del servicio $servicio | <span class='detenido'> ERROR AL REINICIAR</span>.</p>" >>"$DIR/$ARCHIVO"
+        fi
+    else
+        echo "<p>Estado del servicio $servicio | <span class='detenido'> DESHABILITADO O NO INSTALADO</span>.</p>" >>"$DIR/$ARCHIVO"
+    fi
 }
 
 # Comienzo de la generaci\303\263n del archivo HTML

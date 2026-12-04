@@ -40,7 +40,7 @@ safe_sshd_apply() {
 	# Aplica la configuracion SSH como drop-in, valida y recarga.
 	# NUNCA sobrescribe /etc/ssh/sshd_config ni deja el archivo con permisos laxos.
 	local src="$1"
-	local dropin="/etc/ssh/sshd_config.d/70-lacasita.conf"
+	local dropin="/etc/ssh/sshd_config.d/70-netfree.conf"
 	[[ ! -e /etc/ssh/sshd_config.back ]] && cp /etc/ssh/sshd_config /etc/ssh/sshd_config.back
 	if ! wget -q -O "$dropin.new" "$src" &>/dev/null; then
 		rm -f "$dropin.new"
@@ -77,7 +77,7 @@ time_reboot() {
 	sudo reboot
 }
 
-v1=$(curl -sSL "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/vercion")
+v1=$(curl -sSL "https://raw.githubusercontent.com/robertfenyiner/Netfree/main/vercion")
 echo "$v1" >/etc/versin_script
 
 msg() {
@@ -122,7 +122,7 @@ os_system() {
 	Ubuntu) vercion=$(echo $system | awk '{print $2}' | cut -d '.' -f1,2) ;;
 	esac
 
-	link="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/Repositorios/${vercion}.list"
+	link="https://raw.githubusercontent.com/robertfenyiner/Netfree/main/Repositorios/${vercion}.list"
 
 	case $vercion in
 	8 | 9 | 10 | 11 | 16.04 | 18.04 | 20.04 | 20.10 | 21.04 | 21.10 | 22.04) safe_apt_sources "${link}" ;;
@@ -131,7 +131,7 @@ os_system() {
 
 repo_install() {
 	[[ -z "$vercion" ]] && os_system
-	link="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/Repositorios/${vercion}.list"
+	link="https://raw.githubusercontent.com/robertfenyiner/Netfree/main/Repositorios/${vercion}.list"
 	case $vercion in
 	8* | 9* | 10* | 11* | 16.04* | 18.04* | 20.04* | 20.10* | 21.04* | 21.10* | 22.04*)
 		safe_apt_sources "${link}"
@@ -160,7 +160,7 @@ del() {
 rootvps() {
 	msg -tit
 	echo -e "\033[32m     ACCESO ROOT: ya se ejecuta como root; no se requiere el binario externo    "
-	# AUDIT: SR/root.sh no es un script, es un binario ELF compilado sin firma ni checksum.
+	# Netfree no ejecuta binarios externos para cambiar el acceso root.
 	# Ejecutarlo como root seria ejecucion de codigo arbitrario no verificado. Se omite.
 	sleep 1
 }
@@ -303,7 +303,7 @@ function_verify() {
 
 	[[ $(dpkg --get-selections | grep -w "curl" | head -1) ]] || apt-get install curl -y &>/dev/null
 	### INTALAR VERSION DE SCRIPT
-	v1=$(curl -sSL "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/vercion")
+	v1=$(curl -sSL "https://raw.githubusercontent.com/robertfenyiner/Netfree/main/vercion")
 	echo "$v1" >/etc/versin_script
 }
 
@@ -321,26 +321,26 @@ idioma() {
 install_fim() {
 	msg -ama "               Finalizando Instalacion" && msg bar2
 	#rm -rf /etc/VPS-MX/controlador/nombre.log &>/dev/null
-	[[ $(find /etc/VPS-MX/controlador -name nombre.log | grep -w "nombre.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/nombre.log https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ArchivosUtilitarios/nombre.log &>/dev/null
-	[[ $(find /etc/VPS-MX/controlador -name IDT.log | grep -w "IDT.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/IDT.log https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ArchivosUtilitarios/IDT.log &>/dev/null
-	[[ $(find /etc/VPS-MX/controlador -name tiemlim.log | grep -w "tiemlim.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/tiemlim.log https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ArchivosUtilitarios/tiemlim.log &>/dev/null
+	[[ $(find /etc/VPS-MX/controlador -name nombre.log | grep -w "nombre.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/nombre.log https://raw.githubusercontent.com/robertfenyiner/Netfree/main/ArchivosUtilitarios/nombre.log &>/dev/null
+	[[ $(find /etc/VPS-MX/controlador -name IDT.log | grep -w "IDT.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/IDT.log https://raw.githubusercontent.com/robertfenyiner/Netfree/main/ArchivosUtilitarios/IDT.log &>/dev/null
+	[[ $(find /etc/VPS-MX/controlador -name tiemlim.log | grep -w "tiemlim.log" | head -1) ]] || wget -O /etc/VPS-MX/controlador/tiemlim.log https://raw.githubusercontent.com/robertfenyiner/Netfree/main/ArchivosUtilitarios/tiemlim.log &>/dev/null
 	touch /usr/share/lognull &>/dev/null
-	wget https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SR/SPR -O /usr/bin/SPR &>/dev/null &>/dev/null
+	wget https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SR/SPR -O /usr/bin/SPR &>/dev/null &>/dev/null
 	chmod 775 /usr/bin/SPR &>/dev/null
 	[[ -z $(cat /etc/resolv.conf | grep "8.8.8.8") ]] && echo "nameserver	8.8.8.8" >>/etc/resolv.conf
 	[[ -z $(cat /etc/resolv.conf | grep "1.1.1.1") ]] && echo "nameserver	1.1.1.1" >>/etc/resolv.conf
-	wget -O /usr/bin/SOPORTE https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SOPORTE &>/dev/null
+	wget -O /usr/bin/SOPORTE https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SOPORTE &>/dev/null
 	chmod 775 /usr/bin/SOPORTE &>/dev/null
 	SOPORTE &>/dev/null
 	echo "ACCESO ACTIVADO" >/usr/bin/SOPORTE
-	wget -O /bin/rebootnb https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPT-8.4/Utilidad/rebootnb &>/dev/null
+	wget -O /bin/rebootnb https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SCRIPT-8.4/Utilidad/rebootnb &>/dev/null
 	chmod +x /bin/rebootnb
-	wget -O /bin/resetsshdrop https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPT-8.4/Utilidad/resetsshdrop &>/dev/null
+	wget -O /bin/resetsshdrop https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SCRIPT-8.4/Utilidad/resetsshdrop &>/dev/null
 	chmod +x /bin/resetsshdrop
-	wget -O /etc/versin_script_new https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/vercion &>/dev/null
+	wget -O /etc/versin_script_new https://raw.githubusercontent.com/robertfenyiner/Netfree/main/vercion &>/dev/null
 	# AUDIT: la configuracion SSH se aplica como drop-in validado; no se sobrescribe
 	# /etc/ssh/sshd_config ni se deja con permisos 777 (escalada de privilegios local).
-	safe_sshd_apply "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ZETA/sshd"
+	safe_sshd_apply "https://raw.githubusercontent.com/robertfenyiner/Netfree/main/ZETA/sshd"
 	#
 
 	msg -bar2
@@ -362,7 +362,7 @@ install_fim() {
 	echo 'mn=$(cat /bin/last12)' >>.bashrc
 	echo 'echo -e "\033[1;91m——————————————————————————————————————————————————\e[0m" ' >>.bashrc
 	echo 'echo -e "${mn}"' >>.bashrc
-	#echo 'figlet -f slant "LACASITA" |lolcat' >> .bashrc
+	#echo 'figlet -f slant "netfree" |lolcat' >> .bashrc
 	echo 'mess1="$(less /etc/VPS-MX/message.txt)" ' >>.bashrc
 	echo 'echo -e "\033[1;91m——————————————————————————————————————————————————\e[0m" ' >>.bashrc
 	echo 'echo -e "\t\033[1;91mPANEL :\e[92m $mess1 "' >>.bashrc
@@ -376,7 +376,7 @@ install_fim() {
 	echo -e "         COMANDO PRINCIPAL PARA ENTRAR AL SCRIPT "
 	echo -e "  \033[1;41m               sudo menu             \033[0;37m" && msg -bar2
 	rm -rf /usr/bin/pytransform &>/dev/null
-	rm -rf LACASITA.sh
+	# Se conserva el instalador para revision y mantenimiento.
 	rm -rf lista-arq
 
 	service ssh restart &>/dev/null
@@ -447,12 +447,12 @@ install_start
 
 install_continue
 
-wget -O /usr/bin/trans https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/scriptsmx/script/Install/trans &>/dev/null
-wget -O /bin/Desbloqueo.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/desbloqueo.sh &>/dev/null
+wget -O /usr/bin/trans https://raw.githubusercontent.com/robertfenyiner/Netfree/main/scriptsmx/script/Install/trans &>/dev/null
+wget -O /bin/Desbloqueo.sh https://raw.githubusercontent.com/robertfenyiner/Netfree/main/desbloqueo.sh &>/dev/null
 chmod +x /bin/Desbloqueo.sh
-wget -O /bin/monitor.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPT-8.4/Utilidad/monitor.sh &>/dev/null
+wget -O /bin/monitor.sh https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SCRIPT-8.4/Utilidad/monitor.sh &>/dev/null
 chmod +x /bin/monitor.sh
-wget -O /var/www/html/estilos.css https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPT-8.4/Utilidad/estilos.css &>/dev/null
+wget -O /var/www/html/estilos.css https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SCRIPT-8.4/Utilidad/estilos.css &>/dev/null
 [[ -f "/usr/sbin/ufw" ]] && ufw allow 443/tcp &>/dev/null
 ufw allow 80/tcp &>/dev/null
 ufw allow 3128/tcp &>/dev/null
@@ -506,7 +506,7 @@ ingresar_key() {
 	/bin/cp /etc/skel/.bashrc ~/
 	service apache2 restart >/dev/null 2>&1
 	[[ -d /etc/keyno ]] && rm -rf /etc/keyno &>/dev/null
-	echo "by @lacasitamx 2024" >/etc/keyno
+	echo "by @netfree 2024" >/etc/keyno
 	unset Key
 	while [[ ! $Key ]]; do
 		msg -bar2 && msg -ne "\033[1;93m          >>> INGRESE SU KEY ABAJO <<<\n   \033[1;37m" && read Key
@@ -516,7 +516,7 @@ ingresar_key() {
 	msg -ne "    # Verificando Key # : "
 	cd $HOME
 	IPT=$(cat /bin/IPca)
-	wget -O $HOME/lista-arq "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/lista-arq" &>/dev/null && echo -e "\033[1;32m Ofus Correcto" || {
+	wget -O $HOME/lista-arq "https://raw.githubusercontent.com/robertfenyiner/Netfree/main/lista-arq" &>/dev/null && echo -e "\033[1;32m Ofus Correcto" || {
 		echo -e "\033[1;91m ¡Ofus Incorrecto!"
 		invalid_key
 
@@ -534,7 +534,7 @@ ingresar_key() {
 		stopping="Descargando Archivos"
 		for arqx in $(cat $HOME/lista-arq); do
 			msg -verm "${stopping}${pontos}"
-			wget -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/install/${arqx} &>/dev/null && verificar_arq "${arqx}" || {
+			wget -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/robertfenyiner/Netfree/main/install/${arqx} &>/dev/null && verificar_arq "${arqx}" || {
 				error_fun
 			}
 			#
@@ -543,35 +543,21 @@ ingresar_key() {
 		done
 
 		wget -qO- ipv4.icanhazip.com >/etc/VPS-MX/IP.log
-		userid="${SCPdir}/ID"
-		TOKEN="xxxxxxxxxxxxxxxxxxx"
-		URL="https://api.telegram.org/xxxxxxxxxxxxxxxxx"
-
-		while read user; do
-			if [[ $(cat ${userid} | grep "605531451") = "" ]]; then
-				MSG="👇❮= 𝙉𝙊𝙏𝙄-𝙆𝙀𝙔 =❯👇"
-				# curl -s --max-time 10 -d "chat_id=${user}&disable_web_page_preview=1&text=$MSG" $URL &>/dev/null
-				# curl -s --max-time 10 -d "chat_id=605531451&disable_web_page_preview=1&text=$MSG" $URL &>/dev/null
-			else
-				MSG="👇❮= 𝙉𝙊𝙏𝙄-𝙆𝙀𝙔 =❯👇"
-				# curl -s --max-time 10 -d "chat_id=${user}&disable_web_page_preview=1&text=$MSG" $URL &>/dev/null
-			fi
-		done <<<"$(cat ${userid} | cut -d' ' -f1)"
 
 		#rm ${SCPdir}/tmp/name &>/dev/null
 		rm ${SCPdir}/IP.log &>/dev/null
 		rm /tmp/distro &>/dev/null
 		[[ ! -d ${SCPdir}/tmp ]] && mkdir ${SCPdir}/tmp
 		#
-		wget -O ${SCPdir}/tmp/verifi https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/verifi &>/dev/null
-		wget -O ${SCPdir}/tmp/monitor https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/monitor &>/dev/null
-		wget -O ${SCPdir}/tmp/autodes https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/autodes &>/dev/null
-		wget -O ${SCPdir}/tmp/style https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/style &>/dev/null
+		wget -O ${SCPdir}/tmp/verifi https://raw.githubusercontent.com/robertfenyiner/Netfree/main/verifi &>/dev/null
+		wget -O ${SCPdir}/tmp/monitor https://raw.githubusercontent.com/robertfenyiner/Netfree/main/monitor &>/dev/null
+		wget -O ${SCPdir}/tmp/autodes https://raw.githubusercontent.com/robertfenyiner/Netfree/main/autodes &>/dev/null
+		wget -O ${SCPdir}/tmp/style https://raw.githubusercontent.com/robertfenyiner/Netfree/main/style &>/dev/null
 		chmod 777 ${SCPdir}/tmp/*
 
-		wget -O /etc/VPS-MX/protocolos/chekuser.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/chekuser.sh &>/dev/null
+		wget -O /etc/VPS-MX/protocolos/chekuser.sh https://raw.githubusercontent.com/robertfenyiner/Netfree/main/chekuser.sh &>/dev/null
 		chmod 777 /etc/VPS-MX/protocolos/chekuser.sh
-		wget -O /etc/VPS-MX/protocolos/chekuser.py https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/chekuser.py &>/dev/null
+		wget -O /etc/VPS-MX/protocolos/chekuser.py https://raw.githubusercontent.com/robertfenyiner/Netfree/main/chekuser.py &>/dev/null
 		chmod 777 /etc/VPS-MX/protocolos/chekuser.py
 		# rm ${SCPdir}/ID &>/dev/null
 		msg -bar2

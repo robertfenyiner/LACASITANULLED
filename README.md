@@ -1,15 +1,49 @@
-# Install
+# Netfree
+
+Panel de terminal para administrar conexiones y cuentas de una VPS Linux.
+
+## Estado de esta VPS
+
+La conexion que se utiliza actualmente es **SSH + Stunnel (TLS) + BadVPN** con HTTP Injector.
+SSH escucha en TCP 22, Stunnel en TCP 443 y BadVPN solamente en `127.0.0.1:7300`.
+V2Ray e Hysteria 2 se conservan como modulos opcionales, detenidos y sin inicio automatico.
+Activar mas protocolos no aumenta por si solo la velocidad.
+
+## Uso
+
+En una VPS ya instalada, ejecuta:
 
 ```bash
-    apt update -y; apt list --upgradable; apt upgrade -y;
+menu
 ```
+
+## Instalacion nueva
+
+El instalador esta pensado para una VPS dedicada. Modifica paquetes, configuracion del
+sistema y acceso SSH, y puede reiniciar el equipo al finalizar. No hace falta ejecutarlo
+para abrir el panel o aplicar una limpieza del repositorio.
 
 ```bash
-    wget https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/LACASITA.sh; 
+curl -fL https://raw.githubusercontent.com/robertfenyiner/Netfree/main/netfree.sh -o netfree.sh
+less netfree.sh
+sudo bash netfree.sh
 ```
 
-```bash
-    chmod 777 LACASITA.sh; ./LACASITA.sh
-```
+El campo KEY heredado acepta cualquier texto: no corresponde a una licencia comercial.
+El instalador heredado y los modulos opcionales siguen teniendo limitaciones; esta
+limpieza no equivale a validar todos sus instaladores en un servidor nuevo.
 
-If you asked for a Key fill it with any text.
+## Estructura y mantenimiento
+
+- `netfree.sh`: instalador principal.
+- `install/`: menu, gestion de cuentas y modulos que descarga el instalador.
+- `lista-arq`: manifiesto de archivos de instalacion.
+- `assets/`, `BIN/`, `SCRIPTMOD/`, `ArchivosUtilitarios/`: recursos que aun usan distintas opciones.
+- `vendor/`, `multi-v2ray-x/`, `shadowsocks_install/`: componentes de terceros.
+- [Mapa del repositorio](docs/repository-map.md): dependencias, limpieza y limites de la revision.
+
+No subas contrasenas, perfiles de cliente, certificados privados, tokens, copias de
+cuentas ni archivos de configuracion de la VPS al repositorio.
+
+Los creditos y licencias de terceros se conservan en sus fuentes. La relacion con el
+proyecto original sigue visible en el historial y en la metadata del fork de GitHub.

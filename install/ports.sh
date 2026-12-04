@@ -197,7 +197,7 @@ msg -bar2
 msg -tit ""
 msg -ama "                EDITAR PUERTOS ACTIVOS "
 msg -bar
-lacasita
+netfree
 msg -bar2
 unset newports
 i=0

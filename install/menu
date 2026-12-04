@@ -156,7 +156,7 @@ fun_trans() {
 	local LINGUAGE=$(cat ${SCPidioma})
 	[[ -z $LINGUAGE ]] && LINGUAGE=es
 	[[ $LINGUAGE = "es" ]] && echo "$@" && return
-	[[ ! -e /usr/bin/trans ]] && wget -O /usr/bin/trans https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/scriptsmx/script/Install/trans &>/dev/null
+	[[ ! -e /usr/bin/trans ]] && wget -O /usr/bin/trans https://raw.githubusercontent.com/robertfenyiner/Netfree/main/scriptsmx/script/Install/trans &>/dev/null
 	[[ ! -e /etc/VPS-MX/texto-mx ]] && touch /etc/VPS-MX/texto-mx
 	source /etc/VPS-MX/texto-mx
 	if [[ -z "$(echo ${texto[$@]})" ]]; then
@@ -171,7 +171,7 @@ fun_trans() {
 }
 function_verify() {
 	### INTALAR VERSION DE SCRIPT
-	v1=$(curl -sSL "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/vercion")
+	v1=$(curl -sSL "https://raw.githubusercontent.com/robertfenyiner/Netfree/main/vercion")
 	echo "$v1" >/etc/versin_script
 	echo "$v1" >/etc/versin_script_new
 }
@@ -221,7 +221,7 @@ atualiza_fun() {
 	done
 	msg -ne "    # Verificando Key # : "
 	cd $HOME
-	wget -O $HOME/lista-arq "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/lista-arq" >/dev/null 2>&1 && echo -e "\033[1;32m Code Correcto de KEY" || {
+	wget -O $HOME/lista-arq "https://raw.githubusercontent.com/robertfenyiner/Netfree/main/lista-arq" >/dev/null 2>&1 && echo -e "\033[1;32m Code Correcto de KEY" || {
 		echo -e "\033[1;91m Code Incorrecto de KEY"
 		invalid_key
 		exit
@@ -240,7 +240,7 @@ atualiza_fun() {
 		stopping="Configurando Directorios"
 		for arqx in $(cat $HOME/lista-arq); do
 			msg -verm "${stopping}${pontos}"
-			wget -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/install/${arqx} >/dev/null 2>&1 && verificar_arq "${arqx}" || error_fun
+			wget -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/robertfenyiner/Netfree/main/install/${arqx} >/dev/null 2>&1 && verificar_arq "${arqx}" || error_fun
 			tput cuu1 && tput dl1
 			pontos+="."
 		done
@@ -259,15 +259,15 @@ atualiza_fun() {
 		done <<<"$(cat ${userid} | cut -d' ' -f1)"
 
 		[[ ! -d ${SCPdir}/tmp ]] && mkdir ${SCPdir}/tmp
-		wget -O ${SCPdir}/tmp/verifi https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/verifi &>/dev/null
-		wget -O ${SCPdir}/tmp/monitor https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/monitor &>/dev/null
-		wget -O ${SCPdir}/tmp/autodes https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/autodes &>/dev/null
-		wget -O ${SCPdir}/tmp/style https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/style &>/dev/null
+		wget -O ${SCPdir}/tmp/verifi https://raw.githubusercontent.com/robertfenyiner/Netfree/main/verifi &>/dev/null
+		wget -O ${SCPdir}/tmp/monitor https://raw.githubusercontent.com/robertfenyiner/Netfree/main/monitor &>/dev/null
+		wget -O ${SCPdir}/tmp/autodes https://raw.githubusercontent.com/robertfenyiner/Netfree/main/autodes &>/dev/null
+		wget -O ${SCPdir}/tmp/style https://raw.githubusercontent.com/robertfenyiner/Netfree/main/style &>/dev/null
 		chmod 777 ${SCPdir}/*
 		#
-		wget -O /etc/VPS-MX/protocolos/chekuser.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/chekuser.sh &>/dev/null
+		wget -O /etc/VPS-MX/protocolos/chekuser.sh https://raw.githubusercontent.com/robertfenyiner/Netfree/main/chekuser.sh &>/dev/null
 		chmod 777 /etc/VPS-MX/protocolos/chekuser.sh
-		wget -O /etc/VPS-MX/protocolos/chekuser.py https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/chekuser.py &>/dev/null
+		wget -O /etc/VPS-MX/protocolos/chekuser.py https://raw.githubusercontent.com/robertfenyiner/Netfree/main/chekuser.py &>/dev/null
 		chmod 777 /etc/VPS-MX/protocolos/chekuser.py
 		msg -bar2
 		[[ -e $HOME/lista-arq ]] && rm -rf $HOME/lista-arq
@@ -3940,14 +3940,10 @@ Debian / Ubuntu Sistema： apt-get install iptables -y"
 		fi
 	}
 	Update_Shell() {
-		sh_new_ver=$(wget -qO- -t1 -T3 "https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/blockBT.sh" | grep 'sh_ver="' | awk -F "=" '{print $NF}' | sed 's/\"//g' | head -1)
-		[[ -z ${sh_new_ver} ]] && echo -e "${Error} No se puede vincular a Github !" && exit 0
-		wget https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/blockBT.sh -O /etc/ger-frm/blockBT.sh &>/dev/null
-		chmod +x /etc/ger-frm/blockBT.sh
-		echo -e "El script ha sido actualizado a la última versión.[ ${sh_new_ver} ]"
-		msg -bar2
-		exit 0
-	}
+        printf '%s\n' 'Netfree: esta herramienta se actualiza junto con el panel desde el menu principal.'
+        return 0
+    }
+
 	clear
 	#mensaje="$(less /etc/newadm/message.txt)"
 	check_sys
@@ -4328,16 +4324,20 @@ funssl() {
 	tmp_crt="/etc/VPS-MX/crt/certificados" && [[ ! -d ${tmp_crt} ]] && mkdir ${tmp_crt}
 
 	#======cloudflare========
-	export correo='lacasitamx93@gmail.com'
-	export _dns='6203e90660e7ec9d52154df4faab2ee5'        #zona
-	export apikey='0ed2088dab294b848d52b94d011b3c6440f54' #key
-	export _domain='lacasitamx.xyz'
+	export correo="${NETFREE_CF_EMAIL:-}"
+	export _dns="${NETFREE_CF_ZONE_ID:-}"
+	export apikey="${NETFREE_CF_API_KEY:-}"
+	export _domain="${NETFREE_CF_DOMAIN:-}"
 	export url='https://api.cloudflare.com/client/v4/zones'
 	#
 	#========================
 
 	#fun_ip &>/dev/null
 	crear_subdominio() {
+        if [[ -z "$correo" || -z "$_dns" || -z "$apikey" || -z "$_domain" ]]; then
+            printf '%s\n' 'Netfree: configura tus propias variables NETFREE_CF_EMAIL, NETFREE_CF_ZONE_ID, NETFREE_CF_API_KEY y NETFREE_CF_DOMAIN.'
+            return 1
+        fi
 		clear
 		clear
 		wget -qO- ipv4.icanhazip.com >${SCPdir}/MEUIPvps
@@ -4580,7 +4580,7 @@ EOF
 				echo "Speed"
 				echo "@conectedmx_bot"
 				echo "@conectedmx"
-				echo "@lacasitamx"
+				echo "@netfree"
 				echo "@conectedmx_vip"
 			) | openssl req -new -key ${tmp}/stunnel.key -x509 -days 1000 -out ${tmp}/stunnel.crt >/dev/null 2>&1
 
@@ -4675,11 +4675,11 @@ EOF
 			apt-get install python -y &>/dev/null && echo -e "\033[1;97m Activando Python Directo ►80\n" | pv -qL 10
 
 			sleep 2
-			echo -e "[Unit]\nDescription=python.py Service by @lacasitamx\nAfter=network.target\nStartLimitIntervalSec=0\n\n[Service]\nType=simple\nUser=root\nWorkingDirectory=/root\nExecStart=/usr/bin/python ${SCPinst}/python.py 80 @lacasitamx\nRestart=always\nRestartSec=3s\n[Install]\nWantedBy=multi-user.target" >/etc/systemd/system/python.PD.service
+			echo -e "[Unit]\nDescription=python.py Service by @netfree\nAfter=network.target\nStartLimitIntervalSec=0\n\n[Service]\nType=simple\nUser=root\nWorkingDirectory=/root\nExecStart=/usr/bin/python ${SCPinst}/python.py 80 @netfree\nRestart=always\nRestartSec=3s\n[Install]\nWantedBy=multi-user.target" >/etc/systemd/system/python.PD.service
 			systemctl enable python.PD &>/dev/null
 			systemctl start python.PD &>/dev/null
-			echo "80 @LACASITAMX" >/etc/VPS-MX/PortPD.log
-			echo "80 @LACASITAMX" >/etc/VPS-MX/PySSL.log
+			echo "80 @netfree" >/etc/VPS-MX/PortPD.log
+			echo "80 @netfree" >/etc/VPS-MX/PySSL.log
 			echo "80" >/etc/VPS-MX/.ppython.txt
 			msg -bar
 		}
@@ -4693,7 +4693,7 @@ EOF
 			openssl genrsa -out stunnel.key 2048 >/dev/null 2>&1
 			(
 				echo mx
-				echo @lacasitamx
+				echo @netfree
 				echo Full
 				echo speed
 				echo internet
@@ -4731,11 +4731,11 @@ EOF
 			apt-get install python -y &>/dev/null && echo -e "\033[1;97m Activando Python Directo ►80\n" | pv -qL 10
 
 			sleep 2
-			echo -e "[Unit]\nDescription=python.py Service by @lacasitamx\nAfter=network.target\nStartLimitIntervalSec=0\n\n[Service]\nType=simple\nUser=root\nWorkingDirectory=/root\nExecStart=/usr/bin/python ${SCPinst}/python.py 80 @lacasitamx\nRestart=always\nRestartSec=3s\n[Install]\nWantedBy=multi-user.target" >/etc/systemd/system/python.PD.service
+			echo -e "[Unit]\nDescription=python.py Service by @netfree\nAfter=network.target\nStartLimitIntervalSec=0\n\n[Service]\nType=simple\nUser=root\nWorkingDirectory=/root\nExecStart=/usr/bin/python ${SCPinst}/python.py 80 @netfree\nRestart=always\nRestartSec=3s\n[Install]\nWantedBy=multi-user.target" >/etc/systemd/system/python.PD.service
 			systemctl enable python.PD &>/dev/null
 			systemctl start python.PD &>/dev/null
-			echo "80 @LACASITAMX" >/etc/VPS-MX/PortPD.log
-			echo "80 @LACASITAMX" >/etc/VPS-MX/PySSL.log
+			echo "80 @netfree" >/etc/VPS-MX/PortPD.log
+			echo "80 @netfree" >/etc/VPS-MX/PySSL.log
 			#echo "443" >/etc/VPS-MX/.pssl.txt
 			echo "80" >/etc/VPS-MX/.ppython.txt
 			msg -bar
@@ -5204,7 +5204,7 @@ EOF
 			if [[ $initio =~ ^[0-9]+$ ]]; then
 				crontab -l >/root/cron
 				[[ ! -d /tmp/st ]] && mkdir /tmp/st
-				[[ ! -e /tmp/st/onssl.sh ]] && wget -O /tmp/st/onssl.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/onssl.sh &>/dev/null
+				[[ ! -e /tmp/st/onssl.sh ]] && wget -O /tmp/st/onssl.sh https://raw.githubusercontent.com/robertfenyiner/Netfree/main/onssl.sh &>/dev/null
 				chmod 777 /tmp/st/onssl.sh
 				echo "0 */$initio * * * bash /tmp/st/onssl.sh" >>/root/cron
 				crontab /root/cron
@@ -5252,27 +5252,10 @@ funpython() {
 
 	#IP=$(wget -qO- ipv4.icanhazip.com)
 	tcpbypass_fun() {
-		[[ -e $HOME/socks ]] && rm -rf $HOME/socks >/dev/null 2>&1
-		[[ -d $HOME/socks ]] && rm -rf $HOME/socks >/dev/null 2>&1
-		cd $HOME && mkdir socks >/dev/null 2>&1
-		cd socks
-		patch="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/backsocz"
-		arq="backsocz"
-		wget $patch -o /dev/null
-		unzip $arq >/dev/null 2>&1
-		mv -f ./ssh /etc/ssh/sshd_config && service ssh restart 1>/dev/null 2>/dev/null
-		mv -f sckt$(python3 --version | awk '{print $2}' | cut -d'.' -f1,2) /usr/sbin/sckt
-		mv -f scktcheck /bin/scktcheck
-		chmod +x /bin/scktcheck
-		chmod +x /usr/sbin/sckt
-		rm -rf $HOME/socks
-		cd $HOME
-		msg="$2"
-		[[ $msg = "" ]] && msg="@vpsmod"
-		portxz="$1"
-		[[ $portxz = "" ]] && portxz="8080"
-		screen -dmS sokz scktcheck "$portxz" "$msg" >/dev/null 2>&1
-	}
+        printf '%s\n' 'Netfree: TCP bypass no disponible; el paquete heredado no era un archivo instalable.'
+        return 1
+    }
+
 	l="/usr/local/lib/sped" && [[ ! -d ${l} ]] && exit
 	gettunel_fun() {
 		echo "master=NetVPS" >${SCPinst}/pwd.pwd
@@ -5399,7 +5382,7 @@ funpython() {
 		echo -ne " Introduzca el texto de estado plano o en HTML:\n \033[1;37m" && read texto_soket
 		tput cuu1 && tput dl1
 		if [[ -z $texto_soket ]]; then
-			texto_soket="@lacasitamx"
+			texto_soket="@netfree"
 			echo -e "	\e[31mMensage Default: \033[1;32m${texto_soket} "
 		else
 			echo -e "	\e[31mMensage: \033[1;32m ${texto_soket}"
@@ -5622,7 +5605,7 @@ CPM
 		echo "$porta_socket" >/etc/VPS-MX/.ppython.txt
 		echo "$porta_socket $texto_soket" >/etc/VPS-MX/PortPD.log
 		echo -e "[Unit]
-Description=wsla by lacasitamx Service
+Description=wsla by netfree Service
 After=network.target
 StartLimitIntervalSec=0
 
@@ -5689,7 +5672,7 @@ WantedBy=multi-user.target" >/etc/systemd/system/wsla.service
 		echo -ne " Introduzca el texto de estado plano o en HTML:\n \033[1;37m" && read texto_soket
 		tput cuu1 && tput dl1
 		if [[ -z $texto_soket ]]; then
-			texto_soket="@lacasitamx"
+			texto_soket="@netfree"
 			echo -e "	\e[31mMensage Default: \033[1;32m${texto_soket} "
 		else
 			echo -e "	\e[31mMensage: \033[1;32m ${texto_soket}"
@@ -5907,7 +5890,7 @@ CPM
 		) >$HOME/proxy.log &
 
 		chmod +x /etc/VPS-MX/protocolos/python.py
-		echo -e "[Unit]\nDescription=python.py Service by @lacasitamx\nAfter=network.target\nStartLimitIntervalSec=0\n\n[Service]\nType=simple\nUser=root\nWorkingDirectory=/root\nExecStart=/usr/bin/python ${SCPinst}/python.py $porta_socket $texto_soket\nRestart=always\nRestartSec=3s\n[Install]\nWantedBy=multi-user.target" >/etc/systemd/system/python.PD.service
+		echo -e "[Unit]\nDescription=python.py Service by @netfree\nAfter=network.target\nStartLimitIntervalSec=0\n\n[Service]\nType=simple\nUser=root\nWorkingDirectory=/root\nExecStart=/usr/bin/python ${SCPinst}/python.py $porta_socket $texto_soket\nRestart=always\nRestartSec=3s\n[Install]\nWantedBy=multi-user.target" >/etc/systemd/system/python.PD.service
 		echo "$porta_socket $texto_soket" >/etc/VPS-MX/PortPD.log
 		echo "$porta_socket" >/etc/VPS-MX/.ppython.txt
 		systemctl enable python.PD &>/dev/null
@@ -5951,7 +5934,7 @@ CPM
 		pidproxy5=$(ps x | grep "PGet.py" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy5 ]] && pid_kill $pidproxy5
 		pidproxy6=$(ps x | grep "scktcheck" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy6 ]] && pid_kill $pidproxy6
 		pidproxy7=$(ps x | grep "python.py" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy7 ]] && pid_kill $pidproxy7
-		pidproxy8=$(ps x | grep "lacasitamx.py" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy8 ]] && pid_kill $pidproxy8
+		pidproxy8=$(ps x | grep "netfree.py" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy8 ]] && pid_kill $pidproxy8
 
 		rm /etc/VPS-MX/PortPD.log &>/dev/null
 		echo "" >/etc/VPS-MX/PortPD.log
@@ -6003,7 +5986,7 @@ CPM
 		msg -bar
 		msg -verd "	espere un momento"
 
-		wget -O /bin/ws-epro https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPTMOD/Reiniciar/reboot &>/dev/null
+		wget -O /bin/ws-epro https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SCRIPTMOD/Reiniciar/reboot &>/dev/null
 		chmod +x /bin/ws-epro
 
 		sleep 1
@@ -6262,7 +6245,7 @@ funshadow() {
 	1)
 		clear
 		msg -bar
-		wget -O Instalador-libev.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
+		wget -O Instalador-libev.sh https://raw.githubusercontent.com/robertfenyiner/Netfree/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
 		chmod +x Instalador-libev.sh
 		./Instalador-libev.sh 2>&1 | tee Instalador-libev.log
 		value=$(ps ax | grep ss-server | grep -v grep)
@@ -6277,7 +6260,7 @@ funshadow() {
 		echo -e "\033[1;93m  Desinstalar  ..."
 		del_shadowsocks
 		msg -bar
-		wget -O Instalador-libev.sh https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
+		wget -O Instalador-libev.sh https://raw.githubusercontent.com/robertfenyiner/Netfree/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
 		chmod +x Instalador-libev.sh
 		./Instalador-libev.sh uninstall &>/dev/null
 		rm -rf Instalador-libev.sh Instalador-libev.log shadowsocks_libev_qr.png &>/dev/null
@@ -6377,7 +6360,7 @@ funbadvpn() {
 			fi
 
 			cd $HOME
-			if wget https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPTMOD/test/badvpn-master.zip &>/dev/null; then
+			if wget https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SCRIPTMOD/test/badvpn-master.zip &>/dev/null; then
 				msg -verd "	DESCARGA CORRECTA"
 			else
 				msg -verm2 "	DESCARGA FALLIDA"
@@ -6435,18 +6418,18 @@ WantedBy=multi-user.target" >/etc/systemd/system/badvpn.service
 	elif [[ ${portasx} = 2 ]]; then
 		if [[ -z $pid_badvpn ]]; then
 			if [[ ! -e /bin/badvpn-udpgw ]]; then
-				wget -O /bin/badvpn-udpgw https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ArchivosUtilitarios/badvpn-udpgw &>/dev/null
+				wget -O /bin/badvpn-udpgw https://raw.githubusercontent.com/robertfenyiner/Netfree/main/ArchivosUtilitarios/badvpn-udpgw &>/dev/null
 				chmod 777 /bin/badvpn-udpgw
 			fi
-			echo -ne " \e[93mLIMITE DE CADA CONEXION POR USUARIO > 10\n SI DESEAS ALTERAR EL LIMITE SERÁ BAJO SU RESPONSABILIDAD: \033[1;37m" && read casitaport
+			echo -ne " \e[93mLIMITE DE CADA CONEXION POR USUARIO > 10\n SI DESEAS ALTERAR EL LIMITE SERÁ BAJO SU RESPONSABILIDAD: \033[1;37m" && read netfree_max_connections
 			tput cuu1 && tput dl1
-			if [[ -z $casitaport ]]; then
-				casitaport="10"
-				echo -e "	\e[31mLimite Default:\033[1;32m ${casitaport} POR USUARIO"
+			if [[ -z $netfree_max_connections ]]; then
+				netfree_max_connections="10"
+				echo -e "	\e[31mLimite Default:\033[1;32m ${netfree_max_connections} POR USUARIO"
 			else
-				echo -e "	\e[31mLimite Alterado:\033[1;32m ${casitaport} POR USUARIO"
+				echo -e "	\e[31mLimite Alterado:\033[1;32m ${netfree_max_connections} POR USUARIO"
 			fi
-			#screen -dmS badvpn $(which badvpn-udpgw) --listen-addr 127.0.0.1:7300 --max-clients 10000 --max-connections-for-client $casitaport
+			#screen -dmS badvpn $(which badvpn-udpgw) --listen-addr 127.0.0.1:7300 --max-clients 10000 --max-connections-for-client $netfree_max_connections
 			echo -e "[Unit]
 Description=BadVPN UDPGW Service
 After=network.target
@@ -6456,7 +6439,7 @@ StartLimitIntervalSec=0
 Type=simple
 User=root
 WorkingDirectory=/root
-ExecStart=/bin/badvpn-udpgw --listen-addr 127.0.0.1:7300 --max-clients 10000 --max-connections-for-client $casitaport
+ExecStart=/bin/badvpn-udpgw --listen-addr 127.0.0.1:7300 --max-clients 10000 --max-connections-for-client $netfree_max_connections
 Restart=always
 RestartSec=3s
 
@@ -6472,7 +6455,7 @@ WantedBy=multi-user.target" >/etc/systemd/system/badvpn.service
 		fi
 	elif [[ ${portasx} = 3 ]]; then
 		if [[ ! -e /bin/badvpn-udpgw ]]; then
-			wget -O /bin/badvpn-udpgw https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/ArchivosUtilitarios/badvpn-udpgw &>/dev/null
+			wget -O /bin/badvpn-udpgw https://raw.githubusercontent.com/robertfenyiner/Netfree/main/ArchivosUtilitarios/badvpn-udpgw &>/dev/null
 			chmod 777 /bin/badvpn-udpgw
 		fi
 		read -p " Digite El Puerto Para Badvpn: " ud
@@ -6506,7 +6489,7 @@ WantedBy=multi-user.target" >/etc/systemd/system/badvpn.service
 		./configure &>/dev/null
 		sudo make install &>/dev/null
 		cd $HOME
-		if wget https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPTMOD/test/badvpn-master.zip &>/dev/null; then
+		if wget https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SCRIPTMOD/test/badvpn-master.zip &>/dev/null; then
 			msg -verd "	DESCARGA CORRECTA"
 		else
 			msg -verm2 "	DESCARGA FALLIDA"
@@ -6700,7 +6683,7 @@ v2ra() {
 	}
 	intallv2ray() {
 		apt install python3-pip -y
-		source <(curl -sL https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/install-v2ray.sh)
+		source <(curl -sL https://raw.githubusercontent.com/robertfenyiner/Netfree/main/install-v2ray.sh)
 		msg -ama "$(fun_trans "Intalado con Exito")!"
 		USRdatabase="/etc/VPS-MX/RegV2ray"
 		[[ ! -e ${USRdatabase} ]] && touch ${USRdatabase}
@@ -6783,7 +6766,7 @@ v2ra() {
 		v2ra
 	}
 	unistallv2() {
-		source <(curl -sL https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/install-v2ray.sh) --remove >/dev/null 2>&1
+		source <(curl -sL https://raw.githubusercontent.com/robertfenyiner/Netfree/main/install-v2ray.sh) --remove >/dev/null 2>&1
 		rm -rf /etc/VPS-MX/RegV2ray >/dev/null 2>&1
 		echo -e "\033[1;92m                  V2RAY REMOVIDO OK "
 		msg -bar
@@ -7169,7 +7152,7 @@ v2ra() {
 		unset PIDGEN
 		PIDGEN=$(ps aux | grep -v grep | grep "limv2ray")
 		if [[ ! $PIDGEN ]]; then
-			wget -O /usr/bin/limv2ray https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/limv2ray &>/dev/null
+			wget -O /usr/bin/limv2ray https://raw.githubusercontent.com/robertfenyiner/Netfree/main/limv2ray &>/dev/null
 			chmod 777 /usr/bin/limv2ray
 			screen -dmS limv2ray watch -n 21600 limv2ray
 		else
@@ -7278,7 +7261,7 @@ os_system() {
 	system=$(echo $(cat -n /etc/issue | grep 1 | cut -d' ' -f6,7,8 | sed 's/1//' | sed 's/      //'))
 	echo $system | awk '{print $1, $2}'
 }
-lacasita() {
+netfree() {
 	unset puertos
 	declare -A port
 	local portasVAR=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" | grep -v "COMMAND" | grep "LISTEN")
@@ -7512,7 +7495,7 @@ onlineapp() {
 	msg -bar
 	echo -e "\033[1;92m                ACTIVANDO SERVICIO"
 	msg -bar
-	wget -O /etc/VPS-MX/herramientas/.onapp https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/onapp &>/dev/null
+	wget -O /etc/VPS-MX/herramientas/.onapp https://raw.githubusercontent.com/robertfenyiner/Netfree/main/onapp &>/dev/null
 	chmod 777 /etc/VPS-MX/herramientas/.onapp &>/dev/null
 	apt install apache2 -y >/dev/null 2>&1
 	sed -i "s/Listen 81/Listen 8888/g" /etc/apache2/ports.conf >/dev/null 2>&1
@@ -7521,7 +7504,7 @@ onlineapp() {
 	rm -rf /var/www/html/server >/dev/null 2>&1
 	mkdir /var/www/html/server >/dev/null 2>&1
 	echo -e "[Unit]
-Description=.onapp Service by @lacasitamx
+Description=.onapp Service by @netfree
 After=network.target
 StartLimitIntervalSec=0
 
@@ -7730,7 +7713,7 @@ menu3() {
 	clear
 	valuest=$(ps ax | grep /etc/shadowsocks-r | grep -v grep)
 	[[ $valuest != "" ]] && valuest="\033[1;32m[ON] " || valuest="\033[1;31m[OFF]"
-	pidproxy=$(ps x | grep -w "lacasitamx.py" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy ]] && plox="\e[1;32m[ON] " || plox="\e[1;31m[OFF]"
+	pidproxy=$(ps x | grep -w "netfree.py" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy ]] && plox="\e[1;32m[ON] " || plox="\e[1;31m[OFF]"
 	[[ $(ps x | grep DIOS | grep -v grep) ]] && P9="\033[1;32m[ON] " || P9="\e[1;31m[OFF]"
 	Bot=$(ps x | grep -v grep | grep "ADMbot.sh")
 	[[ ! $Bot ]] && AD="\033[1;31m[OFF]" || AD="\033[1;32m[ON] "
@@ -7740,8 +7723,8 @@ menu3() {
 	export -f fun_eth
 	export -f fun_bar
 	#echo -e "\e[1;37mTotal Ram: ${null}$(($totalram / 1024)) \e[1;37mUSO: ${null}$(($usedram / 1024)) \e[1;37mLIBRE: ${null}$(($freeram / 1024)) \e[37mSwap:${null}$(($swapram / 1024))MB"
-	export -f lacasita
-	lacasita
+	export -f netfree
+	netfree
 	msg -bar
 	msg -bar
 	if [[ ! -e /etc/noty ]]; then
@@ -7910,7 +7893,7 @@ read select
 			#screen -dmS psiserver ./psiphond run
 			cat <<EOF >/etc/systemd/system/psiserver.service
 [Unit]
-Description=psiserver by lacasitamx
+Description=psiserver by netfree
 
 [Service]
 User=root
@@ -7965,7 +7948,7 @@ EOF
 				[[ ! -d /root/psi ]] && mkdir /root/psi
 				cd /root/psi
 				myip=$IP
-				wget 'https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/docs.google/psiphond' -O 'psiphond' 2>/dev/null
+				wget 'https://raw.githubusercontent.com/robertfenyiner/Netfree/main/docs.google/psiphond' -O 'psiphond' 2>/dev/null
 				chmod 775 psiphond
 				#1
 				while true; do
@@ -8005,7 +7988,7 @@ EOF
 				cat server-entry.dat >/root/psi/psi.txt
 				cat <<EOF >/etc/systemd/system/psiserver.service
 [Unit]
-Description=psiserver by lacasitamx
+Description=psiserver by netfree
 
 [Service]
 User=root
@@ -8191,11 +8174,11 @@ EOF
 			puertoantla="$(mportas | grep $PORTLOC | awk '{print $2}' | head -1)"
 			msg -bar
 
-			wget -O /bin/DIOS https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/SCRIPTMOD/jesus &>/dev/null
+			wget -O /bin/DIOS https://raw.githubusercontent.com/robertfenyiner/Netfree/main/SCRIPTMOD/jesus &>/dev/null
 
 			chmod 777 /bin/DIOS
 			echo -e "[Unit]
-Description=ws-lacasitamx  Service
+Description=ws-netfree  Service
 After=network.target
 StartLimitIntervalSec=0
 
@@ -8208,19 +8191,19 @@ Restart=always
 RestartSec=3s
 
 [Install]
-WantedBy=multi-user.target" >/etc/systemd/system/ws-lacasitamx.service
+WantedBy=multi-user.target" >/etc/systemd/system/ws-netfree.service
 
-			systemctl enable ws-lacasitamx &>/dev/null
-			systemctl start ws-lacasitamx &>/dev/null
-			systemctl restart ws-lacasitamx &>/dev/null
+			systemctl enable ws-netfree &>/dev/null
+			systemctl start ws-netfree &>/dev/null
+			systemctl restart ws-netfree &>/dev/null
 			msg -verd "    >> SERVICIO-WS~PRO INSTALADO CON EXITO <<"
 		}
 		unla() {
-			#pkill -f ws-lacasitamx
+			#pkill -f ws-netfree
 			rm /bin/DIOS &>/dev/null
-			systemctl stop ws-lacasitamx &>/dev/null
-			systemctl disable ws-lacasitamx &>/dev/null
-			rm /etc/systemd/system/ws-lacasitamx.service &>/dev/null
+			systemctl stop ws-netfree &>/dev/null
+			systemctl disable ws-netfree &>/dev/null
+			rm /etc/systemd/system/ws-netfree.service &>/dev/null
 			msg -ama "    >> SERVICIO-WS~PRO DETENIDO CON EXITO <<"
 		}
 
@@ -8268,9 +8251,9 @@ WantedBy=multi-user.target" >/etc/systemd/system/ws-lacasitamx.service
 				local _enviorement="ExecStart=/bin/ZipVPN -config ${_config} server"
 				local _enviorementPATCH='Environment="PATH=/etc/zivpn:/usr/bin:/bin"'
 
-				local _linkB='https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/BIN/BINARIOS/UDP/ZipVPN/udp-x64_v1.bin'
+				local _linkB='https://raw.githubusercontent.com/robertfenyiner/Netfree/main/BIN/BINARIOS/UDP/ZipVPN/udp-x64_v1.bin'
 				msg -nama '     COMPILANDO BINARIO DE AUTENTIFICACION SSH V2'
-				if wget -O /bin/authSSH https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/UDP/autSSH &>/dev/null; then
+				if wget -O /bin/authSSH https://raw.githubusercontent.com/robertfenyiner/Netfree/main/UDP/autSSH &>/dev/null; then
 					chmod +x /bin/authSSH
 
 					msg -verd ' OK'
@@ -8293,7 +8276,7 @@ WantedBy=multi-user.target" >/etc/systemd/system/ws-lacasitamx.service
 				echo " Usuarios SSH del sistema !!" >>/etc/zivpn/data
 				echo " PUERTO : 5667" >>/etc/zivpn/data
 				echo " RANGO DE PUERTO: 6000:19999" >>/etc/zivpn/data
-				echo " OBFS: lacasita" >>/etc/zivpn/data
+				echo " OBFS: netfree" >>/etc/zivpn/data
 				echo " RECUERDA UTILIZAR USUARIO Y CLAVE SSH" >>/etc/zivpn/data
 				echo " FORMATO SSH EN APP : miusuario" >>/etc/zivpn/data
 				echo -e " \n 	Zipvpn" >>/etc/zivpn/data
@@ -8304,7 +8287,7 @@ WantedBy=multi-user.target" >/etc/systemd/system/ws-lacasitamx.service
   "listen": ":5667",
    "cert": "/etc/zivpn/zivpn.crt",
    "key": "/etc/zivpn/zivpn.key",
-   "obfs":"lacasita",
+   "obfs":"netfree",
 	"auth": {
     "mode": "external",
     "config": {
@@ -8570,11 +8553,11 @@ EOF
 				#
 				# install udp-custom
 				#msg -verd "descargando binario udp-custom"
-				#wget -O /root/udp/udp-custom raw.github.com/lacasitamx/UDPcustom/master/udp-custom &>/dev/null
+				#wget -O /root/udp/udp-custom raw.github.com/netfree/UDPcustom/master/udp-custom &>/dev/null
 				#chmod +x /root/udp/udp-custom
 				#
 				[[ $(uname -m 2>/dev/null) != x86_64 ]] && {
-					if wget -O /bin/udp-custom 'https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/BIN/BINARIOS/udp-arm64.bin' &>/dev/null; then
+					if wget -O /bin/udp-custom 'https://raw.githubusercontent.com/robertfenyiner/Netfree/main/BIN/BINARIOS/udp-arm64.bin' &>/dev/null; then
 						chmod +x /bin/udp-custom
 						msg -verd ' ARM64 - OK'
 					else
@@ -8582,7 +8565,7 @@ EOF
 						rm -rf /bin/udp-custom*
 					fi
 				} || {
-					if wget -O /bin/udp-custom 'https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/BIN/BINARIOS/udp-amd64.bin' &>/dev/null; then
+					if wget -O /bin/udp-custom 'https://raw.githubusercontent.com/robertfenyiner/Netfree/main/BIN/BINARIOS/udp-amd64.bin' &>/dev/null; then
 						chmod +x /bin/udp-custom
 						msg -verd ' AMD64 OK'
 					else
@@ -8591,7 +8574,7 @@ EOF
 					fi
 				}
 				msg -verd "descargando configuracion"
-				#wget -O /root/udp/config.json raw.github.com/lacasitamx/UDPcustom/master/config.json &>/dev/null
+				#wget -O /root/udp/config.json raw.github.com/netfree/UDPcustom/master/config.json &>/dev/null
 				cat <<ud >/etc/udpc/config.json
 {
 "listen": ":36712",
@@ -8871,7 +8854,7 @@ adminbot() {
 		echo -ne "\033[1;96m #Digite una contraseña para su Usuario\033[0;92m \nCONTRASEÑA: \033[0;97m" && read PASSLIB
 		#msg -bar
 		echo -e "[Unit]
-Description=ADMbot.sh Service by @lacasitamx
+Description=ADMbot.sh Service by @netfree
 After=network.target
 StartLimitIntervalSec=0
 
@@ -9557,7 +9540,7 @@ export -f fun_trans
 export -f menu_func
 export -f meu_ip
 export -f fun_ip
-export -f lacasita
+export -f netfree
 clear
 #echo 3 > /proc/sys/vm/drop_caches &>/dev/null
 #sysctl -w vm.drop_caches=3 &>/dev/null

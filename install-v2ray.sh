@@ -19,7 +19,7 @@ REMOVE=0
 CHINESE=0
 
 #BASE_SOURCE_PATH="https://multi.netlify.app"
-BASE_SOURCE_PATH="https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/multi-v2ray-x"
+BASE_SOURCE_PATH="https://raw.githubusercontent.com/robertfenyiner/Netfree/main/multi-v2ray-x"
 UTIL_PATH="/etc/v2ray_util/util.cfg"
 
 UTIL_CFG="$BASE_SOURCE_PATH/v2ray_util/util_core/util.cfg"
@@ -83,13 +83,13 @@ help(){
 removeV2Ray() {
     #卸载V2ray脚本
  #   bash <(curl -L -s https://multi.netlify.app/go.sh) --remove >/dev/null 2>&1
- bash <(curl -L -s https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/go.sh) --remove >/dev/null 2>&1
+ bash <(curl -L -s https://raw.githubusercontent.com/robertfenyiner/Netfree/main/go.sh) --remove >/dev/null 2>&1
     rm -rf /etc/v2ray >/dev/null 2>&1
     rm -rf /var/log/v2ray >/dev/null 2>&1
 
     #卸载Xray脚本
  #   bash <(curl -L -s https://multi.netlify.app/go.sh) --remove -x >/dev/null 2>&1
- bash <(curl -L -s https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/go.sh) --remove -x >/dev/null 2>&1
+ bash <(curl -L -s https://raw.githubusercontent.com/robertfenyiner/Netfree/main/go.sh) --remove -x >/dev/null 2>&1
     rm -rf /etc/xray >/dev/null 2>&1
     rm -rf /var/log/xray >/dev/null 2>&1
 
@@ -169,7 +169,7 @@ installDependent(){
     # AUDIT: no se hace pipe de curl a shell. Se descarga a un archivo temporal,
     # se valida que no este vacio y luego se ejecuta.
     _py3tmp="/tmp/.python3-install.$$.sh"
-    if wget -q -O "$_py3tmp" https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/python3-install.sh && [ -s "$_py3tmp" ]; then
+    if wget -q -O "$_py3tmp" https://raw.githubusercontent.com/robertfenyiner/Netfree/main/python3-install.sh && [ -s "$_py3tmp" ]; then
         source "$_py3tmp"
     fi
     rm -f "$_py3tmp"
@@ -235,7 +235,7 @@ EOF
     fi
     
     #安装V2ray主程序
-    [[ ${INSTALL_WAY} == 0 ]] && bash <(curl -L -s https://raw.githubusercontent.com/robertfenyiner/LACASITANULLED/main/go.sh)
+    [[ ${INSTALL_WAY} == 0 ]] && bash <(curl -L -s https://raw.githubusercontent.com/robertfenyiner/Netfree/main/go.sh)
 }
 
 #时间同步
