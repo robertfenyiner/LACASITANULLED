@@ -115,7 +115,7 @@ download_package(){
 update_openssl(){
     cd $origin_path
     local version=$1
-    wget --no-check-certificate https://www.openssl.org/source/openssl-$version.tar.gz
+    wget https://www.openssl.org/source/openssl-$version.tar.gz
     tar xzvf openssl-$version.tar.gz
     cd openssl-$version
     ./config --prefix=/usr/local/openssl shared zlib

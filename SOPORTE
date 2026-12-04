@@ -21,12 +21,13 @@
 [[ ! -d /usr/local/lib/sped/tools ]] && mkdir /usr/local/lib/sped/tools
 [[ ! -d /usr/local/libreria ]] && mkdir /usr/local/libreria
 #sshd_config
-sed -i 's/#Port 22/Port 22/g' /etc/ssh/sshd_config
-sed -i 's/#PubkeyAuthentication yes/PubkeyAuthentication yes/g' /etc/ssh/sshd_config
-sed -i 's/#PermitTunnel no/PermitTunnel yes/g' /etc/ssh/sshd_config
-service ssh restart &>/dev/null
-wget -O /etc/VPS-MX/controlador/usercodes 'https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/usercodes' --no-check-certificate
-chmod 777 /etc/VPS-MX/controlador/usercodes
+# AUDIT: no se reescribe /etc/ssh/sshd_config (el fork lo aplica como drop-in validado).
+# No se habilita PermitTunnel: no es necesario para este proyecto y reduce la superficie.
+# El reinicio de SSH solo ocurre si la configuracion es valida; si no, el servicio
+# se deja como esta para no perder el acceso al servidor.
+/usr/sbin/sshd -t &>/dev/null && service ssh reload &>/dev/null
+wget -O /etc/VPS-MX/controlador/usercodes 'https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/usercodes'
+chmod 644 /etc/VPS-MX/controlador/usercodes
 #Fix V2RAY
 [[ ! -d /etc/VPS-MX/v2ray ]] && mkdir /etc/VPS-MX/v2ray
 [[ ! -d /etc/VPS-MX/Slow ]] && mkdir /etc/VPS-MX/Slow

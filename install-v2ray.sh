@@ -166,7 +166,13 @@ installDependent(){
     fi
 
     #install python3 & pip
-    source <(curl -sL https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/python3-install.sh)
+    # AUDIT: no se hace pipe de curl a shell. Se descarga a un archivo temporal,
+    # se valida que no este vacio y luego se ejecuta.
+    _py3tmp="/tmp/.python3-install.$$.sh"
+    if wget -q -O "$_py3tmp" https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/python3-install.sh && [ -s "$_py3tmp" ]; then
+        source "$_py3tmp"
+    fi
+    rm -f "$_py3tmp"
 }
 
 updateProject() {

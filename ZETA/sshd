@@ -1,26 +1,19 @@
-Port 22
-Protocol 2
-KeyRegenerationInterval 3600
-ServerKeyBits 1024
-SyslogFacility AUTH
-LogLevel INFO
-LoginGraceTime 120
+# Configuracion SSH de LACASITA (fork robertfenyiner)
+#
+# AUDIT: esta version se instala como drop-in en /etc/ssh/sshd_config.d/70-lacasita.conf.
+# NO se usa como /etc/ssh/sshd_config completo. Por eso se eliminaron las directivas
+# que entran en conflicto con el sshd_config de Ubuntu (Subsystem) y las directivas
+# obsoletas que OpenSSH 8.9 ya no soporta (Protocol, RSAAuthentication, ServerKeyBits...).
+#
+# Se valida con `sshd -t` antes de aplicar; si falla se conserva la config previa.
 PermitRootLogin yes
 StrictModes yes
-RSAAuthentication yes
 PubkeyAuthentication yes
 IgnoreRhosts yes
-RhostsRSAAuthentication no
 HostbasedAuthentication no
 PermitEmptyPasswords no
-ChallengeResponseAuthentication no
 PasswordAuthentication yes
+PermitTunnel no
 X11Forwarding yes
-X11DisplayOffset 10
-PrintMotd no
 PrintLastLog yes
 TCPKeepAlive yes
-#UseLogin no
-AcceptEnv LANG LC_*
-Subsystem sftp /usr/lib/openssh/sftp-server
-UsePAM yes

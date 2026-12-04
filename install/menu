@@ -228,7 +228,7 @@ atualiza_fun() {
 		stopping="Configurando Directorios"
 		for arqx in $(cat $HOME/lista-arq); do
 			msg -verm "${stopping}${pontos}"
-			wget --no-check-certificate -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/install/${arqx} >/dev/null 2>&1 && verificar_arq "${arqx}" || error_fun
+			wget -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/install/${arqx} >/dev/null 2>&1 && verificar_arq "${arqx}" || error_fun
 			tput cuu1 && tput dl1
 			pontos+="."
 		done
@@ -3824,7 +3824,7 @@ XLLiveUD"
 		echo -e "Ingrese la dirección del archivo de red de palabras clave que se prohibirá / desbloqueará (por ejemplo, http: //xxx.xx/key_word.txt)" && echo
 		read -e -p "(Intro se cancela por defecto):" key_word
 		[[ -z "${key_word}" ]] && echo "Cancelado ..." && View_ALL && exit 0
-		key_word=$(wget --no-check-certificate -t3 -T5 -qO- "${key_word}")
+		key_word=$(wget -t3 -T5 -qO- "${key_word}")
 		[[ -z ${key_word} ]] && echo -e "${Error} El contenido del archivo de red está vacío o se agotó el tiempo de acceso !" && View_ALL && exit 0
 	}
 	ENTER_UnBan_KEY_WORDS() {
@@ -3928,7 +3928,7 @@ Debian / Ubuntu Sistema： apt-get install iptables -y"
 		fi
 	}
 	Update_Shell() {
-		sh_new_ver=$(wget --no-check-certificate -qO- -t1 -T3 "https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/blockBT.sh" | grep 'sh_ver="' | awk -F "=" '{print $NF}' | sed 's/\"//g' | head -1)
+		sh_new_ver=$(wget -qO- -t1 -T3 "https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/blockBT.sh" | grep 'sh_ver="' | awk -F "=" '{print $NF}' | sed 's/\"//g' | head -1)
 		[[ -z ${sh_new_ver} ]] && echo -e "${Error} No se puede vincular a Github !" && exit 0
 		wget https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/blockBT.sh -O /etc/ger-frm/blockBT.sh &>/dev/null
 		chmod +x /etc/ger-frm/blockBT.sh
@@ -6250,7 +6250,7 @@ funshadow() {
 	1)
 		clear
 		msg -bar
-		wget --no-check-certificate -O Instalador-libev.sh https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
+		wget -O Instalador-libev.sh https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
 		chmod +x Instalador-libev.sh
 		./Instalador-libev.sh 2>&1 | tee Instalador-libev.log
 		value=$(ps ax | grep ss-server | grep -v grep)
@@ -6265,7 +6265,7 @@ funshadow() {
 		echo -e "\033[1;93m  Desinstalar  ..."
 		del_shadowsocks
 		msg -bar
-		wget --no-check-certificate -O Instalador-libev.sh https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
+		wget -O Instalador-libev.sh https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ZETA/sha/Instalador-libev.sh >/dev/null 2>&1
 		chmod +x Instalador-libev.sh
 		./Instalador-libev.sh uninstall &>/dev/null
 		rm -rf Instalador-libev.sh Instalador-libev.log shadowsocks_libev_qr.png &>/dev/null
@@ -7776,7 +7776,7 @@ menu3() {
 	T | t)
 		if [[ ! -e /usr/bin/trjan.sh ]]; then
 			fun_bar 'cargando'
-			wget --no-check-certificate -O /usr/bin/trjan.sh 'https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/trojann.sh' &>/dev/null && chmod 777 /usr/bin/trjan.sh
+			wget -O /usr/bin/trjan.sh 'https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/trojann.sh' &>/dev/null && chmod 777 /usr/bin/trjan.sh
 			trjan.sh
 			msg -ne "Enter Para Continuar" && read enter
 			menu3

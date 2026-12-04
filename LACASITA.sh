@@ -2,17 +2,68 @@
 clear
 
 CTRL_C() {
-	rm -rf LACASITA.sh
 	exit
 }
 
 if [ $(whoami) != 'root' ]; then
 	echo -e "\e[1;31mPARA PODER USAR EL INSTALADOR ES NECESARIO SER ROOT\nAUN NO SABES COMO INICAR COMO ROOT?\nDIJITA ESTE COMANDO EN TU TERMINAL ( sudo -i )\e[0m"
-	rm *
 	exit
 fi
 
-trap "CTRL_C" INT TERM EXIT
+trap "CTRL_C" INT TERM
+
+### AUDIT: helpers de seguridad (no borran nada del disco del usuario)
+safe_apt_sources() {
+	# Descarga una lista de repositorios, la valida y solo entonces la aplica.
+	# Si la descarga falla o no parece una lista de repositorios, conserva la actual.
+	local link="$1"
+	local tmp="/tmp/.apt_sources.$$"
+	[[ ! -e /etc/apt/sources.list.back ]] && cp /etc/apt/sources.list /etc/apt/sources.list.back
+	if ! wget -q -O "$tmp" "$link" &>/dev/null; then
+		rm -f "$tmp"
+		echo -e "\033[33m  No se pudo descargar la lista de repositorios; se conserva la actual\033[0m"
+		return 1
+	fi
+	if ! grep -qE '^deb ' "$tmp" &>/dev/null || [[ $(stat -c%s "$tmp" 2>/dev/null || echo 0) -lt 100 ]]; then
+		rm -f "$tmp"
+		echo -e "\033[33m  Lista de repositorios invalida; se conserva la actual\033[0m"
+		return 1
+	fi
+	# Fuerza HTTPS: la lista upstream usa http://
+	sed -i 's|http://us.archive.ubuntu.com|https://archive.ubuntu.com|g; s|http://archive.ubuntu.com|https://archive.ubuntu.com|g; s|http://security.ubuntu.com|https://security.ubuntu.com|g' "$tmp"
+	cat "$tmp" >/etc/apt/sources.list
+	rm -f "$tmp"
+	echo -e "\033[32m  Repositorios actualizados (https)\033[0m"
+}
+
+safe_sshd_apply() {
+	# Aplica la configuracion SSH como drop-in, valida y recarga.
+	# NUNCA sobrescribe /etc/ssh/sshd_config ni deja el archivo con permisos laxos.
+	local src="$1"
+	local dropin="/etc/ssh/sshd_config.d/70-lacasita.conf"
+	[[ ! -e /etc/ssh/sshd_config.back ]] && cp /etc/ssh/sshd_config /etc/ssh/sshd_config.back
+	if ! wget -q -O "$dropin.new" "$src" &>/dev/null; then
+		rm -f "$dropin.new"
+		echo -e "\033[33m  No se pudo descargar la configuracion SSH; se conserva la actual\033[0m"
+		return 1
+	fi
+	if ! /usr/sbin/sshd -t -f "$dropin.new" &>/dev/null; then
+		rm -f "$dropin.new"
+		echo -e "\033[31m  Configuracion SSH invalida; se conserva la actual\033[0m"
+		return 1
+	fi
+	mv -f "$dropin.new" "$dropin"
+	chmod 644 "$dropin"
+	chmod 600 /etc/ssh/sshd_config
+	if /usr/sbin/sshd -t &>/dev/null; then
+		systemctl reload ssh &>/dev/null || service ssh reload &>/dev/null
+		echo -e "\033[32m  Configuracion SSH aplicada y recargada\033[0m"
+	else
+		rm -f "$dropin"
+		echo -e "\033[31m  sshd -t fallo tras aplicar; revertido\033[0m"
+		return 1
+	fi
+}
 
 time_reboot() {
 
@@ -74,16 +125,16 @@ os_system() {
 	link="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/Repositorios/${vercion}.list"
 
 	case $vercion in
-	8 | 9 | 10 | 11 | 16.04 | 18.04 | 20.04 | 20.10 | 21.04 | 21.10 | 22.04) wget -O /etc/apt/sources.list ${link} &>/dev/null ;;
+	8 | 9 | 10 | 11 | 16.04 | 18.04 | 20.04 | 20.10 | 21.04 | 21.10 | 22.04) safe_apt_sources "${link}" ;;
 	esac
 }
 
 repo_install() {
-	link="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/Repositorios/$VERSION_ID.list"
-	case $VERSION_ID in
+	[[ -z "$vercion" ]] && os_system
+	link="https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/Repositorios/${vercion}.list"
+	case $vercion in
 	8* | 9* | 10* | 11* | 16.04* | 18.04* | 20.04* | 20.10* | 21.04* | 21.10* | 22.04*)
-		[[ ! -e /etc/apt/sources.list.back ]] && cp /etc/apt/sources.list /etc/apt/sources.list.back
-		wget -O /etc/apt/sources.list ${link} &>/dev/null
+		safe_apt_sources "${link}"
 		;;
 	esac
 }
@@ -108,14 +159,10 @@ del() {
 
 rootvps() {
 	msg -tit
-	echo -e "\033[31m     OPTENIENDO ACCESO ROOT    "
-	wget https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SR/root.sh -O /usr/bin/rootlx &>/dev/null &>/dev/null
-	chmod 775 /usr/bin/rootlx &>/dev/null
-	rootlx
-	clear
-	echo -e "\033[31m     ACCESO ROOT CON ÉXITO    "
+	echo -e "\033[32m     ACCESO ROOT: ya se ejecuta como root; no se requiere el binario externo    "
+	# AUDIT: SR/root.sh no es un script, es un binario ELF compilado sin firma ni checksum.
+	# Ejecutarlo como root seria ejecucion de codigo arbitrario no verificado. Se omite.
 	sleep 1
-	rm -rf /usr/bin/rootlx
 }
 
 msg -bar
@@ -234,7 +281,7 @@ install_continue() {
 clear
 cd $HOME
 
-rm $(pwd)/$0 &>/dev/null
+# AUDIT: el instalador ya no se borra a si mismo (permite re-ejecutarlo y mantiene el repo limpio)
 SCPdir="/etc/VPS-MX"
 SCPinstal="$HOME/install"
 SCPidioma="${SCPdir}/idioma"
@@ -243,7 +290,7 @@ SCPfrm="${SCPdir}/herramientas"
 SCPinst="${SCPdir}/protocolos"
 
 rm -rf /etc/localtime &>/dev/null
-ln -s /usr/share/zoneinfo/America/Chihuahua /etc/localtime &>/dev/null
+ln -s /usr/share/zoneinfo/America/Bogota /etc/localtime &>/dev/null
 rm -rf /usr/local/lib/systemubu1 &>/dev/null
 ### COLORES Y BARRA
 clear
@@ -298,8 +345,9 @@ install_fim() {
 	wget -O /bin/resetsshdrop https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/SCRIPT-8.4/Utilidad/resetsshdrop &>/dev/null
 	chmod +x /bin/resetsshdrop
 	wget -O /etc/versin_script_new https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/vercion &>/dev/null
-	wget -O /etc/ssh/sshd_config https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ZETA/sshd &>/dev/null
-	chmod 777 /etc/ssh/sshd_config
+	# AUDIT: la configuracion SSH se aplica como drop-in validado; no se sobrescribe
+	# /etc/ssh/sshd_config ni se deja con permisos 777 (escalada de privilegios local).
+	safe_sshd_apply "https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/ZETA/sshd"
 	#
 
 	msg -bar2
@@ -492,7 +540,7 @@ ingresar_key() {
 		stopping="Descargando Archivos"
 		for arqx in $(cat $HOME/lista-arq); do
 			msg -verm "${stopping}${pontos}"
-			wget --no-check-certificate -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/install/${arqx} &>/dev/null && verificar_arq "${arqx}" || {
+			wget -O ${SCPinstal}/${arqx} https://raw.githubusercontent.com/pedrazadixon/LACASITANULLED/main/install/${arqx} &>/dev/null && verificar_arq "${arqx}" || {
 				error_fun
 			}
 			#
