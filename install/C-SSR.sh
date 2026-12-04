@@ -38,7 +38,7 @@ Tip="${Green_font_prefix}[ NOTA ]${Font_color_suffix}"
 Separator_1="\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224\342\200\224"
 
 check_root() {
-	[[ $EUID != 0 ]] && echo -e "${Error} La cuenta actual no es ROOT (no tiene permiso ROOT), no puede continuar la operacion, por favor ${Green_background_prefix} sudo su ${Font_color_suffix} Venga a ROOT (le pedire que ingrese la contrase\303\261a de la cuenta actual despues de la ejecucion)" && exit 1
+	[[ $EUID != 0 ]] && echo -e "${Error} La cuenta actual no es ROOT (no tiene permiso ROOT), no puede continuar la operacion, por favor ${Green_background_prefix} sudo su ${Font_color_suffix} Venga a ROOT (le pedire que ingrese la contraseña de la cuenta actual despues de la ejecucion)" && exit 1
 }
 check_sys() {
 	if [[ -f /etc/redhat-release ]]; then
@@ -357,7 +357,7 @@ View_User_info() {
 
 	echo -e " Puerto : ${Green_font_prefix}${port}${Font_color_suffix}"
 
-	echo -e " Contrase\303\261a : ${Green_font_prefix}${password}${Font_color_suffix}"
+	echo -e " Contraseña : ${Green_font_prefix}${password}${Font_color_suffix}"
 
 	echo -e " Encriptacion : ${Green_font_prefix}${method}${Font_color_suffix}"
 
@@ -796,7 +796,7 @@ Modify_config_protocol() {
 	if [[ -z "${match_edit}" ]]; then
 		echo -e "${Error} Fallo la modificacion del protocolo de usuario ${Green_font_prefix}[Port: ${ssr_port}]${Font_color_suffix} " && exit 1
 	else
-		echo -e "${Info} Acuerdo de usuario modificacion exito ${Green_font_prefix}[Port: ${ssr_port}]${Font_color_suffix} (Nota: la configuracion m\357\277\275s reciente puede demorar unos 10 segundos)"
+		echo -e "${Info} Acuerdo de usuario modificacion exito ${Green_font_prefix}[Port: ${ssr_port}]${Font_color_suffix} (Nota: la configuracion m�s reciente puede demorar unos 10 segundos)"
 	fi
 }
 Modify_config_obfs() {
@@ -812,7 +812,7 @@ Modify_config_protocol_param() {
 	if [[ -z "${match_edit}" ]]; then
 		echo -e "${Error} Fallo la modificacion del parametro del protocolo del usuario (numero de dispositivos limite) ${Green_font_prefix}[Port: ${ssr_port}]${Font_color_suffix} " && exit 1
 	else
-		echo -e "${Info} Parametros de negociaci\357\277\275n del usuario (numero de dispositivos limite) modificados correctamente ${Green_font_prefix}[Port: ${ssr_port}]${Font_color_suffix} (Nota: puede tomar aproximadamente 10 segundos aplicar la ultima configuracion)"
+		echo -e "${Info} Parametros de negociaci�n del usuario (numero de dispositivos limite) modificados correctamente ${Green_font_prefix}[Port: ${ssr_port}]${Font_color_suffix} (Nota: puede tomar aproximadamente 10 segundos aplicar la ultima configuracion)"
 	fi
 }
 Modify_config_speed_limit_per_con() {
@@ -826,7 +826,7 @@ Modify_config_speed_limit_per_con() {
 Modify_config_speed_limit_per_user() {
 	match_edit=$(python mujson_mgr.py -e -p "${ssr_port}" -S "${ssr_speed_limit_per_user}" | grep -w "edit user ")
 	if [[ -z "${match_edit}" ]]; then
-		echo -e "${Error} Usuario Puerto la modificaci\357\277\275n del limite de velocidad total fallo ${Green_font_prefix}[Port: ${ssr_port}]${Font_color_suffix} " && exit 1
+		echo -e "${Error} Usuario Puerto la modificaci�n del limite de velocidad total fallo ${Green_font_prefix}[Port: ${ssr_port}]${Font_color_suffix} " && exit 1
 	else
 		echo -e "${Info} Usuario Puerto limite de velocidad total modificado con exito ${Green_font_prefix}[Port: ${ssr_port}]${Font_color_suffix} (Nota: la configuracion mas reciente puede demorar unos 10 segundos)"
 	fi
@@ -900,7 +900,7 @@ Download_SSR() {
 	[[ ! -e ${ssr_folder} ]] && echo -e "${Error} Fallo la descarga del servidor ShadowsocksR!" && exit 1
 	# [[ ! -e "manyuser.zip" ]] && echo -e "${Error} Fallo la descarga del paquete de compresion lateral ShadowsocksR !" && rm -rf manyuser.zip && exit 1
 	# unzip "manyuser.zip"
-	# [[ ! -e "/usr/local/shadowsocksr-manyuser/" ]] && echo -e "${Error} Fallo la descompresi\357\277\275n del servidor ShadowsocksR !" && rm -rf manyuser.zip && exit 1
+	# [[ ! -e "/usr/local/shadowsocksr-manyuser/" ]] && echo -e "${Error} Fallo la descompresi�n del servidor ShadowsocksR !" && rm -rf manyuser.zip && exit 1
 	# mv "/usr/local/shadowsocksr-manyuser/" "/usr/local/shadowsocksr/"
 	# [[ ! -e "/usr/local/shadowsocksr/" ]] && echo -e "${Error} Fallo el cambio de nombre del servidor ShadowsocksR!" && rm -rf manyuser.zip && rm -rf "/usr/local/shadowsocksr-manyuser/" && exit 1
 	# rm -rf manyuser.zip
@@ -1002,7 +1002,7 @@ Install_SSR() {
 }
 Update_SSR() {
 	SSR_installation_status
-	# echo -e "Debido a que el beb\357\277\275 roto actualiza el servidor ShadowsocksR, entonces."
+	# echo -e "Debido a que el beb� roto actualiza el servidor ShadowsocksR, entonces."
 	cd ${ssr_folder} || exit 1
 	git pull
 	Restart_SSR
@@ -1210,7 +1210,7 @@ Modify_port() {
 Modify_Config() {
 	clear
 	SSR_installation_status
-	echo && echo -e "    ###\302\277Que desea realizar?###
+	echo && echo -e "    ###¿Que desea realizar?###
 $(msg -bar)
  ${Green_font_prefix}1.${Font_color_suffix}  Agregar y Configurar Usuario
  ${Green_font_prefix}2.${Font_color_suffix}  Eliminar la Configuracion del Usuario
@@ -1348,7 +1348,7 @@ Del_port_user() {
 			port=${del_user_port}
 			match_del=$(python mujson_mgr.py -d -p "${del_user_port}" | grep -w "delete user ")
 			if [[ -z "${match_del}" ]]; then
-				echo -e "${Error} La eliminaci\303\263n del usuario fall\303\263 ${Green_font_prefix}[Puerto: ${del_user_port}]${Font_color_suffix} "
+				echo -e "${Error} La eliminación del usuario falló ${Green_font_prefix}[Puerto: ${del_user_port}]${Font_color_suffix} "
 			else
 				Del_iptables
 				Save_iptables
@@ -1421,16 +1421,16 @@ Clear_transfer_one() {
 	List_port_user
 	while true; do
 		msg -bar
-		echo -e "Por favor ingrese el puerto de usuario para borrar el tr\303\241fico usado"
+		echo -e "Por favor ingrese el puerto de usuario para borrar el tráfico usado"
 		stty erase '^H' && read -p "(Predeterminado: Cancelar):" Clear_transfer_user_port
 		[[ -z "${Clear_transfer_user_port}" ]] && echo -e "Cancelado...\\n$(msg -bar)" && exit 1
 		Clear_transfer_user=$(cat "${config_user_mudb_file}" | grep '"port": '"${Clear_transfer_user_port}"',')
 		if [[ ! -z ${Clear_transfer_user} ]]; then
 			match_clear=$(python mujson_mgr.py -c -p "${Clear_transfer_user_port}" | grep -w "clear user ")
 			if [[ -z "${match_clear}" ]]; then
-				echo -e "${Error} El usuario no ha podido utilizar la compensaci\303\263n de tr\303\241fico ${Green_font_prefix}[Puerto: ${Clear_transfer_user_port}]${Font_color_suffix} "
+				echo -e "${Error} El usuario no ha podido utilizar la compensación de tráfico ${Green_font_prefix}[Puerto: ${Clear_transfer_user_port}]${Font_color_suffix} "
 			else
-				echo -e "${Info} El usuario ha eliminado con \303\251xito el tr\303\241fico utilizando cero. ${Green_font_prefix}[Puerto: ${Clear_transfer_user_port}]${Font_color_suffix} "
+				echo -e "${Info} El usuario ha eliminado con éxito el tráfico utilizando cero. ${Green_font_prefix}[Puerto: ${Clear_transfer_user_port}]${Font_color_suffix} "
 			fi
 			break
 		else
@@ -1753,10 +1753,10 @@ RestaurarBackUp_ssrr() {
 	msg -bar
 	msg -azu "Recuerde tener minimo una cuenta ya creada"
 	msg -azu "Copie el archivo mudb.json en la carpeta /root"
-	read -p "     \342\226\272\342\226\272 Presione enter para continuar \342\227\204\342\227\204"
+	read -p "     ►► Presione enter para continuar ◄◄"
 	msg -bar
 	msg -azu "$(fun_trans "Procedimiento Hecho con Exito")"
-	read -p "  \342\226\272\342\226\272 Presione enter para Reiniciar Panel SSRR \342\227\204\342\227\204"
+	read -p "  ►► Presione enter para Reiniciar Panel SSRR ◄◄"
 	msg -bar
 	mv /root/mudb.json /usr/local/shadowsocksr/mudb.json
 	Restart_SSR
@@ -1833,7 +1833,7 @@ Set_config_connect_verbose_info() {
 	if [[ ${connect_verbose_info} = "0" ]]; then
 		echo && echo -e "Modo de registro actual: ${Green_font_prefix}Registro de errores en modo simple${Font_color_suffix}"
 		msg -bar
-		echo -e "yes para cambiar a ${Green_font_prefix}Modo detallado (registro de conexi\357\277\275n + registro de errores)${Font_color_suffix}\357\274\237[y/N]"
+		echo -e "yes para cambiar a ${Green_font_prefix}Modo detallado (registro de conexi�n + registro de errores)${Font_color_suffix}？[y/N]"
 		msg -bar
 		stty erase '^H' && read -p "(Predeterminado: n):" connect_verbose_info_ny
 		[[ -z "${connect_verbose_info_ny}" ]] && connect_verbose_info_ny="n"

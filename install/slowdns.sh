@@ -4,8 +4,8 @@ l="/usr/local/lib/sped" && [[ ! -d ${l} ]] && exit
 #by @rufu99
 [[ ! -d /etc/VPS-MX ]] && exit
 [[ ! -d /etc/VPS-MX/protocolos ]] && exit
-ADM_inst="/etc/VPS-MX/Slow/install" && [[ ! -d ${ADM_inst} ]] && exit
-ADM_slow="/etc/VPS-MX/Slow/Key" && [[ ! -d ${ADM_slow} ]] && exit
+ADM_inst="/etc/VPS-MX/Slow/install"
+ADM_slow="/etc/VPS-MX/Slow/Key"
 info() {
 	clear
 	nodata() {
@@ -66,6 +66,8 @@ drop_port() {
 }
 
 ini_slow() {
+    mkdir -p -- "$ADM_inst" "$ADM_slow" || return 1
+    chmod 700 "$ADM_slow"
 	clear
 	msg -bar
 	msg -ama "    INSTALADOR SLOWDNS"
@@ -165,7 +167,7 @@ ini_slow() {
 		echo -e " $(msg -ama "Tu clave:") $(msg -verd "$(cat ${ADM_slow}/server.pub)")"
 	fi
 	msg -bar
-	msg -ama "    INSTALANDO SERVICIO \360\235\231\216\360\235\231\207\360\235\231\212\360\235\231\222\360\235\230\277\360\235\231\211\360\235\231\216   ..."
+	msg -ama "    INSTALANDO SERVICIO 𝙎𝙇𝙊𝙒𝘿𝙉𝙎   ..."
 	apt install ncurses-utils -y &>/dev/null
 	apt-get install iptables -y &>/dev/null
 
@@ -204,7 +206,7 @@ WantedBy=multi-user.target" >/etc/systemd/system/slowserver.service
 reset_slow() {
 	clear
 	msg -bar
-	msg -verd "    Reiniciando \360\235\231\216\360\235\231\207\360\235\231\212\360\235\231\222\360\235\230\277\360\235\231\211\360\235\231\216...."
+	msg -verd "    Reiniciando 𝙎𝙇𝙊𝙒𝘿𝙉𝙎...."
 
 	NS=$(cat ${ADM_slow}/domain_ns)
 	PORT=$(cat ${ADM_slow}/puerto)
@@ -222,7 +224,7 @@ reset_slow() {
 start_slow() {
 	clear
 	msg -bar
-	msg -verd "    INICIANDO NUEVAMEMTE EL SERVICIO \360\235\231\216\360\235\231\207\360\235\231\212\360\235\231\222\360\235\230\277\360\235\231\211\360\235\231\216...."
+	msg -verd "    INICIANDO NUEVAMEMTE EL SERVICIO 𝙎𝙇𝙊𝙒𝘿𝙉𝙎...."
 
 	NS=$(cat ${ADM_slow}/domain_ns)
 	PORT=$(cat ${ADM_slow}/puerto)
@@ -271,17 +273,13 @@ unis_slow() {
 	exit 0
 }
 portdns() {
-	proto="dns-serve"
-	portas=$(lsof -V -i -P -n | grep -v "ESTABLISHED" | grep -v "COMMAND")
-	for list in $proto; do
-		case $list in
-		dns-serve)
-			portas2=$(echo $portas | grep -w "$list")
-			[[ $(echo "${portas2}" | grep "$list") ]] && inst[$list]="\\033[1;33m[\\e[1;92mActivo\\e[33m] " || inst[$list]="\\033[1;33m[\\e[1;91mDesactivado\\e[1;33m]"
-			;;
-		esac
-	done
+    if systemctl --quiet is-active slowserver; then
+        SLOWDNS_STATUS='[ON]'
+    else
+        SLOWDNS_STATUS='[OFF]'
+    fi
 }
+
 while :; do
 	clear
 	portdns
@@ -290,18 +288,18 @@ while :; do
     if [[ -e ${ADM_slow}/puertoloc ]]; then LOC=$(cut -d' ' -f1 "${ADM_slow}/puertoloc"); else LOC="XX"; fi
     if [[ -e ${ADM_slow}/puerto ]]; then PT=$(cut -d' ' -f1 "${ADM_slow}/puerto"); else PT="XX"; fi
 	msg -bar
-	msg -ama "    \\e[91m\\e[43mMEN\303\232 DE INSTALACION \360\235\231\216\360\235\231\207\360\235\231\212\360\235\231\222\360\235\230\277\360\235\231\211\360\235\231\216   \\e[0m"
+	msg -ama "    \\e[91m\\e[43mMENÚ DE INSTALACION 𝙎𝙇𝙊𝙒𝘿𝙉𝙎   \\e[0m"
 	echo ""
 
-	echo -e "     \\e[91mSlowDNS\\e[93m + \\e[92m${LOC} \\e[97m\302\273\302\273 \\e[91m${PT} \\e[1;97mSERVICIO: ${inst[dns - serv]}\\e[0m"
+	echo -e "     \\e[91mSlowDNS\\e[93m + \\e[92m${LOC} \\e[97m»» \\e[91m${PT} \\e[1;97mSERVICIO: ${SLOWDNS_STATUS}\\e[0m"
 	msg -bar
 
-	echo -e "  $(msg -verd "[1]")$(msg -verm2 "\342\236\233 ")$(msg -azu "\\e[1;92mINSTALAR \360\235\231\216\360\235\231\207\360\235\231\212\360\235\231\222\360\235\230\277\360\235\231\211\360\235\231\216  ")"
-	echo -e "  $(msg -verd "[2]")$(msg -verm2 "\342\236\233 ")$(msg -azu "\\e[91mDETENER \360\235\231\216\360\235\231\207\360\235\231\212\360\235\231\222\360\235\230\277\360\235\231\211\360\235\231\216  ")"
-	echo -e "  $(msg -verd "[3]")$(msg -verm2 "\342\236\233 ")$(msg -azu "\\e[1;92mINICIAR \360\235\231\216\360\235\231\207\360\235\231\212\360\235\231\222\360\235\230\277\360\235\231\211\360\235\231\216  ")"
-	echo -e "  $(msg -verd "[4]")$(msg -verm2 "\342\236\233 ")$(msg -azu "DATOS DE LA CUENTA")"
-	echo -e "  $(msg -verd "[5]")$(msg -verm2 "\342\236\233 ")$(msg -azu "\\e[1;91mDESINSTALAR \360\235\231\216\360\235\231\207\360\235\231\212\360\235\231\222\360\235\230\277\360\235\231\211\360\235\231\216  ")"
-	echo -e "  $(msg -verd "[0]")$(msg -verm2 "\342\236\233 ")$(msg -azu "VOLVER")"
+	echo -e "  $(msg -verd "[1]")$(msg -verm2 "➛ ")$(msg -azu "\\e[1;92mINSTALAR 𝙎𝙇𝙊𝙒𝘿𝙉𝙎  ")"
+	echo -e "  $(msg -verd "[2]")$(msg -verm2 "➛ ")$(msg -azu "\\e[91mDETENER 𝙎𝙇𝙊𝙒𝘿𝙉𝙎  ")"
+	echo -e "  $(msg -verd "[3]")$(msg -verm2 "➛ ")$(msg -azu "\\e[1;92mINICIAR 𝙎𝙇𝙊𝙒𝘿𝙉𝙎  ")"
+	echo -e "  $(msg -verd "[4]")$(msg -verm2 "➛ ")$(msg -azu "DATOS DE LA CUENTA")"
+	echo -e "  $(msg -verd "[5]")$(msg -verm2 "➛ ")$(msg -azu "\\e[1;91mDESINSTALAR 𝙎𝙇𝙊𝙒𝘿𝙉𝙎  ")"
+	echo -e "  $(msg -verd "[0]")$(msg -verm2 "➛ ")$(msg -azu "VOLVER")"
 	msg -bar
 	echo -ne "  \\033[1;37mSelecione Una Opcion : "
 	read opc

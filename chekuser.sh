@@ -47,7 +47,7 @@ selection_fun() {
 	local range
 	for ((i = 0; i <= $1; i++)); do range[$i]="$i "; done
 	while [[ ! $(echo ${range[*]} | grep -w "$selection") ]]; do
-		echo -ne "\\033[1;37m$(fun_trans " \342\226\272 Selecione una Opcion"): " >&2
+		echo -ne "\\033[1;37m$(fun_trans " ► Selecione una Opcion"): " >&2
 		read selection
 		tput cuu1 >&2 && tput dl1 >&2
 	done
@@ -118,7 +118,7 @@ start() {
 		read -p " INGRESE UN PUERTO: " chekuser
 		echo ""
 		[[ $(mportas | grep -w "$chekuser") ]] || break
-		echo -e "\\033[1;33m Este puerto est\303\241 en uso"
+		echo -e "\\033[1;33m Este puerto está en uso"
 		unset chekuser
 	done
 	echo " $(msg -ama "Puerto") $(msg -verd "$chekuser")"
@@ -210,7 +210,7 @@ mod_port() {
 		read -p " INGRESE UN PUERTO: " chekuser
 		echo ""
 		[[ $(mportas | grep -w "$chekuser") ]] || break
-		echo -e "\\033[1;33m Este puerto est\303\241 en uso"
+		echo -e "\\033[1;33m Este puerto está en uso"
 		unset chekuser
 	done
 	echo " $(msg -ama "Puerto") $(msg -verd "$chekuser")"
@@ -281,7 +281,7 @@ menu_chekuser() {
 		port_chek=$(ps x | grep -v grep | grep chekuser.py | awk '{print $7}')
 		msg -ama "\\e[93mURL: http://$chk_ip:$port_chek/checkUser"
 		port_chek=$(printf '%8s' "$port_chek")
-		\t
+
 		echo " $(msg -verd '[1]') $(msg -verm2 '>') $(msg -verm2 'DESACTIVAR') $(msg -azu 'CHEKUSER')"
 		echo " $(msg -verd '[2]') $(msg -verm2 '>') $(msg -azu 'MODIFICAR PUERTO') $(msg -verd "$port_chek")"
 		echo " $(msg -verd '[3]') $(msg -verm2 '>') $(msg -azu 'MODIFICAR FORMATO') $(msg -verd "$fecha_data")"

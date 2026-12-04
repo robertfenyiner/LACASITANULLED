@@ -16,25 +16,27 @@ clear
 clear
 msg -bar
 msg -tit
-echo -e "\e[93m         --   Fail2ban Protection v0.11.2 -- "
-echo -e "\e[97m          Anti ataques DDOS y spoofing SPAM"
+echo -e "\e[93m         --   Netfree | Fail2ban -- "
+echo -e "\e[97m          Proteccion contra intentos de acceso fallidos"
 msg -bar
 if [[ ! -z "$pid_fail" ]]; then
- echo -e "${cor[2]} [1] >${cor[5]} $(fun_trans "Desinstalar Fail2ban")"
+ echo -e "${cor[2]} [1] >${cor[0]} $(fun_trans "Desinstalar Fail2ban")"
  echo -e "${cor[2]} [2] >\e[92m $(fun_trans "Mirar el registro")"
+ echo -e "${cor[2]} [0] >${cor[0]} $(fun_trans "Volver")"
  msg -bar
-  while [[ -z ${logxyz} || ${logxyz} != @(1|2) ]]; do
+  while [[ -z ${logxyz} || ${logxyz} != @(0|1|2) ]]; do
    echo -ne "\033[1;37m$(fun_trans "Seleccione una Opcion"): " && read logxyz
    tput cuu1 && tput dl1
   done
  case ${logxyz} in
+  0) exit 0 ;;
   1)apt-get remove fail2ban -y &> /dev/null;;
   2)cat /var/log/fail2ban.log 
     msg -bar;;
  esac
 exit 0
 fi
-echo -e "${cor[5]}        Desea Instalar  Fail2ban?"
+echo -e "${cor[0]}        Desea Instalar  Fail2ban?"
 msg -bar
   while [[ -z ${fail2ban} || ${fail2ban} != @(s|S|n|N|y|Y) ]]; do
    echo -ne "\033[1;37m$(fun_trans "Seleccione una Opcion") [S/N]: " && read fail2ban
@@ -82,7 +84,7 @@ action_blocklist_de  = blocklist_de[email="%(sender)s", service=%(filter)s, apik
 action_badips = badips.py[category="%(__name__)s", banaction="%(banaction)s", agent="%(fail2ban_agent)s"]
 action_badips_report = badips[category="%(__name__)s", agent="%(fail2ban_agent)s"]
 action = %(action_)s' > /etc/fail2ban/jail.local
-echo -ne "${cor[5]} $(fun_trans "Fail2ban sera activo en los Siguientes\n Puertos y Servicos"):"
+echo -ne "${cor[0]} $(fun_trans "Fail2ban sera activo en los Siguientes\n Puertos y Servicos"):"
 echo ""
 msg -bar
 echo -ne "\n"

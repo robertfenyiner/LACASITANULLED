@@ -1186,7 +1186,7 @@ menu_crearuser() {
 	msg -tit
 	msg -ama " \e[1;33m[1] \e[37mCREAR CUENTA NORMAL \e[0m \n \e[1;33m[2] \e[37mCREAR CUENTA HWID \e[0m\n \e[1;33m[3] \e[37mCREAR CUENTA TOKEN \e[0m\n \e[1;31m[0] \e[1;37m<- VOLVER"
 	msg -bar
-	read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [1/3]:\e[1;33m") " cuen
+	read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [0-3]:\e[1;33m") " cuen
 	case $cuen in
 	1) new_user ;;
 	2) new_hwid ;;
@@ -1399,7 +1399,7 @@ menudel() {
 	msg -tit
 	msg -ama " \e[1;33m[1] \e[1;37mREMOVER CUENTAS SSH  \n \e[1;33m[2] \e[1;37mREMOVER CUENTAS HWID\n \e[1;33m[3] \e[1;37mREMOVER CUENTAS TOKEN\n \e[1;31m[0] \e[1;37m<- VOLVER"
 	msg -bar
-	read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [1/3]:\e[1;33m") " cuen
+	read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [0-3]:\e[1;33m") " cuen
 	case $cuen in
 	1) remove_user ;;
 	2) remove_hwid ;;
@@ -1624,7 +1624,7 @@ menu_renova() {
 	msg -tit
 	msg -ama " \e[1;33m[1] \e[1;37mRENOVAR CUENTAS SSH  \n \e[1;33m[2] \e[1;37mRENOVAR CUENTAS HWID\n \e[1;33m[3] \e[1;37mRENOVAR CUENTAS TOKEN\n \e[1;31m[0] \e[1;37m<- VOLVER"
 	msg -bar
-	read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [1/3]:\e[1;33m") " cuen
+	read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [0-3]:\e[1;33m") " cuen
 	case $cuen in
 	1) renew_user ;;
 	2) renew_hwid ;;
@@ -1931,7 +1931,7 @@ menudata() {
 	msg -tit
 	msg -ama " \e[1;33m[1] \e[37mDETALLES DE CUENTAS SSH \e[0m\n \e[1;33m[2] \e[37mDETALLES DE CUENTAS HWID \e[0m\n \e[1;33m[3] \e[37mDETALLES DE CUENTAS TOKEN \e[0m\n \e[1;31m[0] \e[1;37m<- VOLVER"
 	msg -bar
-	read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [1/3]:\e[1;33m") " cuen
+	read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [0-3]:\e[1;33m") " cuen
 	case $cuen in
 	1)
 		data_user && msg -ne " Enter Para Continuar" && read enter
@@ -1986,7 +1986,7 @@ menumoni() {
 	msg -tit
 	msg -ama " \e[1;33m[1] \e[37mMONITOR DE CUENTAS SSH\e[0m\n \e[1;33m[2] \e[37mMONITOR DE CUENTAS HWID\e[0m\n \e[1;33m[3] \e[37mMONITOR DE CUENTAS TOKEN\e[0m\n \e[1;31m[0] \e[1;37m<- VOLVER"
 	msg -bar
-	read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [1/3]:\e[1;33m") " cuen
+	read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [0-3]:\e[1;33m") " cuen
 	case $cuen in
 	1) monit_ssh ;;
 	2) monit_hwid ;;
@@ -2919,7 +2919,7 @@ msg -bar3
 
 #menuusercodes
 echo -e " \e[1;93m[\e[92m1\e[93m] $(msg -verm2 "➛ ") $(msg -azu "CREAR NUEVO USUARIO [\e[93m\e[5;100mSSH/HWID/TOKEN \e[0m\e[37m]")"
-echo -e " \e[1;93m[\e[92m2\e[93m] $(msg -verm2 "➛ ") $(msg -azu "CREAR USUARIO TEMPORAL")"
+echo -e " \e[1;93m[\e[92m2\e[93m] $(msg -verm2 "➛ ") $(msg -azu "CREAR USUARIO TEMPORAL $( [[ -x "${SCPdir2}/Crear-Demo.sh" ]] || printf '[NO DISPONIBLE]' )")"
 echo -e " \e[1;93m[\e[92m3\e[93m] $(msg -verm2 "➛ ") $(msg -azu "REMOVER USUARIO [\e[93m\e[5;100mSSH/HWID/TOKEN \e[0m\e[37m]")"
 echo -e " \e[1;93m[\e[92m4\e[93m] $(msg -verm2 "➛ ") $(msg -azu "BLOQUEAR |DESBLOQUEAR USUARIO")"
 echo -e " \e[1;93m[\e[92m5\e[93m] $(msg -verm2 "➛ ") $(msg -azu "REINICIAR CONTADOR DE BLOQUEADOS |EXPIRADOS")"
@@ -2942,7 +2942,7 @@ msg -bar
 selection=$(selection_fun 19)
 case ${selection} in
 1) menu_crearuser ;;
-2) ${SCPdir2}/Crear-Demo.sh ;;
+2) if [[ -x "${SCPdir2}/Crear-Demo.sh" ]]; then "${SCPdir2}/Crear-Demo.sh"; else msg -ama "Usuarios temporales: modulo opcional no instalado"; fi ;;
 3) menudel ;;
 4) block_user ;;
 5) reset_contador ;;

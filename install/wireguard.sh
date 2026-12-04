@@ -32,7 +32,7 @@ read -N 999999 -t 0.001
 
 # Detect OpenVZ 6
 if [[ $(uname -r | cut -d "." -f 1) -eq 2 ]]; then
-	echo "El sistema est\303\241 ejecutando un kernel antiguo, que es incompatible con este instalador"
+	echo "El sistema está ejecutando un kernel antiguo, que es incompatible con este instalador"
 	exit
 fi
 
@@ -51,17 +51,17 @@ elif [[ -e /etc/fedora-release ]]; then
 	os="fedora"
 	os_version=$(grep -oE '[0-9]+' /etc/fedora-release | head -1)
 else
-	echo "Este instalador parece estar ejecut\303\241ndose en una distribuci\303\263n no compatible. Las distribuciones compatibles son Ubuntu, Debian, CentOS y Fedora"
+	echo "Este instalador parece estar ejecutándose en una distribución no compatible. Las distribuciones compatibles son Ubuntu, Debian, CentOS y Fedora"
 	exit
 fi
 
 if [[ "$os" == "ubuntu" && "$os_version" -lt 1804 ]]; then
-	echo "Se requiere Ubuntu 18.04 o superior para usar este instalador. Esta versi\303\263n de Ubuntu es demasiado antigua y no es compatible"
+	echo "Se requiere Ubuntu 18.04 o superior para usar este instalador. Esta versión de Ubuntu es demasiado antigua y no es compatible"
 	exit
 fi
 
 if [[ "$os" == "debian" && "$os_version" -lt 9 ]]; then
-	echo "Se requiere Debian 9+ o superior para usar este instalador. Esta versi\303\263n de Debian es demasiado antigua y no tiene soporte"
+	echo "Se requiere Debian 9+ o superior para usar este instalador. Esta versión de Debian es demasiado antigua y no tiene soporte"
 	exit
 fi
 
@@ -242,7 +242,7 @@ install() {
 		number_of_ip=$(ip -4 addr | grep inet | grep -vEc '127(\\.[0-9]{1,3}){3}')
 		echo
 		echo -e -n "${lightgreen}"
-		echo "\302\277Qu\303\251 direcci\303\263n IPv4 se debe usar?"
+		echo "¿Qué dirección IPv4 se debe usar?"
 		ip -4 addr | grep inet | grep -vE '127(\\.[0-9]{1,3}){3}' | cut -d '/' -f 1 | grep -oE '[0-9]{1,3}(\\.[0-9]{1,3}){3}' | nl -s ') '
 		read -p "IPv4 address [1]: " ip_number
 		until [[ -z "$ip_number" || "$ip_number" =~ ^[0-9]+$ && "$ip_number" -le "$number_of_ip" ]]; do
@@ -258,7 +258,7 @@ install() {
 	if echo "$ip" | grep -qE '^(10\\.|172\\.1[6789]\\.|172\\.2[0-9]\\.|172\\.3[01]\\.|192\\.168)'; then
 		echo
 		echo -e -n "${lightgreen}"
-		echo "Este servidor est\303\241 detr\303\241s de NAT. \302\277Cu\303\241l es la direcci\303\263n IPv4 p\303\272blica o el nombre de host?"
+		echo "Este servidor está detrás de NAT. ¿Cuál es la dirección IPv4 pública o el nombre de host?"
 		# Get public IP and sanitize with grep
 		get_public_ip=$(grep -m 1 -oE '^[0-9]{1,3}(\\.[0-9]{1,3}){3}$' <<<"$(wget -T 10 -t 1 -4qO- "http://ip1.dynupdate.no-ip.com/" || curl -m 10 -4Ls "http://ip1.dynupdate.no-ip.com/")")
 		read -p "Public IPv4 address / hostname [$get_public_ip]: " public_ip
@@ -308,7 +308,7 @@ install() {
 		read -p " Puerto [51820]: " port
 		echo ""
 		[[ $(mportas | grep -w "$port") ]] || break
-		echo -e "\\033[1;33m Esta puerta est\303\241 en uso"
+		echo -e "\\033[1;33m Esta puerta está en uso"
 		unset port
 	done
 	[[ -z "$port" ]] && port="51820"
@@ -326,8 +326,8 @@ install() {
 	if [[ "$is_container" -eq 0 ]]; then
 		echo
 		echo -e -n "${lightgreen}"
-		echo "Se instalar\303\241 BoringTun para configurar WireGuard en el sistema"
-		read -p "\302\277Deber\303\255an habilitarse las actualizaciones autom\303\241ticas para ello? [Y/n]: " boringtun_updates
+		echo "Se instalará BoringTun para configurar WireGuard en el sistema"
+		read -p "¿Deberían habilitarse las actualizaciones automáticas para ello? [Y/n]: " boringtun_updates
 		until [[ "$boringtun_updates" =~ ^[yYnN]*$ ]]; do
 			echo "$remove: invalid selection."
 			read -p "Should automatic updates be enabled for it? [Y/n]: " boringtun_updates
@@ -343,7 +343,7 @@ install() {
 	fi
 	echo
 	echo -e -n "${lightgreen}"
-	echo "La instalaci\303\263n de WireGuard est\303\241 lista para comenzar"
+	echo "La instalación de WireGuard está lista para comenzar"
 	echo -e -n "${nocolor}"
 	# Install a firewall in the rare case where one is not already available
 	if ! systemctl is-active --quiet firewalld.service && ! hash iptables 2>/dev/null; then
@@ -351,7 +351,7 @@ install() {
 			firewall="firewalld"
 			# We don't want to silently enable firewalld, so we give a subtle warning
 			# If the user continues, firewalld will be installed and enabled during setup
-			echo "Tambi\303\251n se instalar\303\241 firewalld, que es necesario para administrar las tablas de enrutamiento"
+			echo "También se instalará firewalld, que es necesario para administrar las tablas de enrutamiento"
 		elif [[ "$os" == "debian" || "$os" == "ubuntu" ]]; then
 			# iptables is way less invasive than firewalld so no warning is given
 			firewall="iptables"
@@ -562,7 +562,7 @@ WantedBy=multi-user.target" >>/etc/systemd/system/wg-iptables.service
 latest=$(wget -qO- https://wg.nyr.be/1/latest 2>/dev/null || curl -sL https://wg.nyr.be/1/latest 2>/dev/null)
 # If server did not provide an appropriate response, exit
 if ! head -1 <<< "$latest" | grep -qiE "^boringtun.+[0-9]+\\.[0-9]+.*$"; then
-    echo "Servidor de actualizaci\303\263n no disponible"
+    echo "Servidor de actualización no disponible"
     exit
 fi
 current=$(boringtun -V)
@@ -597,7 +597,7 @@ EOF
 	code() {
 		echo
 		qrencode -t UTF8 </etc/VPS-MX/wireguard/"$client.conf"
-		echo -e '\\xE2\\x86\\x91 Ese es un c\303\263digo QR que contiene la configuraci\303\263n del cliente.'
+		echo -e '\\xE2\\x86\\x91 Ese es un código QR que contiene la configuración del cliente.'
 		echo
 	}
 	msg -ama " DESEA VER EL QR [s/n]"
@@ -607,8 +607,8 @@ EOF
 	# We'll try to help, but will not will not force a kernel upgrade upon the user
 	if [[ ! "$is_container" -eq 0 ]] && ! modprobe -nq wireguard; then
 		echo -e -n "${red}"
-		echo "\302\241Advertencia!"
-		echo "La instalaci\303\263n finaliz\303\263, pero el m\303\263dulo kernel de WireGuard no pudo cargarse"
+		echo "¡Advertencia!"
+		echo "La instalación finalizó, pero el módulo kernel de WireGuard no pudo cargarse"
 		if [[ "$os" == "ubuntu" && "$os_version" -eq 1804 ]]; then
 			echo 'Upgrade the kernel and headers with "apt-get install linux-generic" and restart.'
 		#elif [[ "$os" == "debian" && "$os_version" -eq 9 ]]; then
@@ -626,7 +626,7 @@ EOF
 	fi
 	echo
 	echo -e -n "${lightgreen}"
-	echo "La configuraci\303\263n del cliente est\303\241 disponible en la opcion 4" #: /etc/VPS-MX/wireguard/$client.conf"
+	echo "La configuración del cliente está disponible en la opcion 4" #: /etc/VPS-MX/wireguard/$client.conf"
 	echo "Se pueden agregar nuevos clientes ejecutando este script nuevamente"
 	echo -e -n "${nocolor}"
 	#else
@@ -636,7 +636,7 @@ selection_fun() {
 	local range
 	for ((i = 0; i <= $1; i++)); do range[$i]="$i "; done
 	while [[ ! $(echo ${range[*]} | grep -w "$selection") ]]; do
-		echo -ne " \342\226\272 Selecione una Opcion: " >&2
+		echo -ne " ► Selecione una Opcion: " >&2
 		read selection
 		tput cuu1 >&2 && tput dl1 >&2
 	done
@@ -647,7 +647,7 @@ menufun() {
 	#msg -bar
 	msg -tit
 	msg -bar
-	echo -e "   \\e[1;100mMEN\303\232 WIREGUARD\\e[0m"
+	echo -e "   \\e[1;100mMENÚ WIREGUARD\\e[0m"
 	msg -bar
 	#echo "Select an option:"
 	echo -e "\\e[1;91m   1) \\e[92mAGREGAR NUEVO USUARIO"
@@ -686,7 +686,7 @@ menufun() {
 		code() {
 			echo
 			qrencode -t UTF8 </etc/VPS-MX/wireguard/"$client.conf"
-			echo -e '\\xE2\\x86\\x91 Ese es un c\303\263digo QR que contiene la configuraci\303\263n de su cliente.'
+			echo -e '\\xE2\\x86\\x91 Ese es un código QR que contiene la configuración de su cliente.'
 			echo
 		}
 		msg -ama " DESEA VER EL QR [s/n]"
@@ -704,7 +704,7 @@ menufun() {
 		if [[ "$number_of_clients" = 0 ]]; then
 			echo
 			echo -e -n "${red}"
-			echo "\302\241No hay clientes existentes!"
+			echo "¡No hay clientes existentes!"
 			echo -e -n "${nocolor}"
 			exit
 		fi
@@ -917,7 +917,7 @@ if [[ ! -e /etc/wireguard/wg0.conf ]]; then
 	#msg -bar
 	msg -tit
 	msg -bar
-	echo -e "   \\e[1;100mMEN\303\232 WIREGUARD\\e[0m"
+	echo -e "   \\e[1;100mMENÚ WIREGUARD\\e[0m"
 	msg -bar
 	#echo "Select an option:"
 	echo -e "\\e[1;91m   1) \\e[92mINSTALAR WIREGUARD"
