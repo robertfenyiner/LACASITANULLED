@@ -37,6 +37,18 @@ elif [[ -e /etc/bash.bashrc ]]; then
 	AutoRun="\033[1;31m[OFF]"
 fi
 # Funcoes Globais
+
+# Netfree presentation helpers. Option dispatch and status detection stay below.
+nf_section() { printf '\n\033[1;36m  %s\033[0m\n\n' "$1"; }
+nf_cell() {
+    local state='' color='\033[90m'
+    if [[ "$3" == *'[ON]'* ]]; then state='[ON]'; color='\033[32m';
+    elif [[ "$3" == *'[OFF]'* ]]; then state='[OFF]'; fi
+    printf '\033[36m %2s\033[0m  %-24s%b%-5s\033[0m' "$1" "$2" "$color" "$state"
+}
+nf_pair() { nf_cell "$1" "$2" "$3"; printf '   '; nf_cell "$4" "$5" "$6"; printf '\n'; }
+nf_row() { nf_cell "$1" "$2" "$3"; printf '\n'; }
+
 msg() {
 	#ACTULIZADOR
 	[[ ! -d /usr/local/lib/rm ]] && exit
@@ -7731,7 +7743,6 @@ menu3() {
 	export -f lacasita
 	lacasita
 	msg -bar
-	echo -e "  	\e[97m\e[1;100mPROTOCOLOS\e[0m  		  \e[97m\e[41mHERRAMIENTAS\e[0m"
 	msg -bar
 	if [[ ! -e /etc/noty ]]; then
 		noty="\e[1;91m[OFF]"
@@ -7750,27 +7761,65 @@ menu3() {
 	else
 		chek="\e[1;91m[OFF]"
 	fi
-	#menu de protocolos
-	echo -e "\e[1;93m[\e[92m1\e[93m]$(msg -verm2 "➛ ")$(msg -azu "BADVPN        ${inst[badvpn]}")  \e[1;93m[\e[92m19\e[93m]$(msg -verm2 "➛ ")$(msg -azu "ARCHIVO ONLINE")"
-	echo -e "\e[1;93m[\e[92m2\e[93m]$(msg -verm2 "➛ ")$(msg -azu "SOCKS LIBEV   ${inst[ss - server]}")  \e[1;93m[\e[92m20\e[93m]$(msg -verm2 "➛ ")$(msg -azu "FIREWALL")"
-	echo -e "\e[1;93m[\e[92m3\e[93m]$(msg -verm2 "➛ ")$(msg -azu "SOCKS PYTHON  ${inst[python]}")  \e[1;93m[\e[92m21\e[93m]$(msg -verm2 "➛ ")$(msg -azu "FAIL2BAN PROTECION")"
-	echo -e "\e[1;93m[\e[92m4\e[93m]$(msg -verm2 "➛ ")$(msg -azu "V2RAY         ${inst[v2ray]}")  \e[1;93m[\e[92m22\e[93m]$(msg -verm2 "➛ ")$(msg -azu "DETALLES DE SISTEMA")"
-	echo -e "\e[1;93m[\e[92m5\e[93m]$(msg -verm2 "➛ ")$(msg -azu "SSL/TLS       ${inst[stunnel4]}")  \e[1;93m[\e[92m23\e[93m]$(msg -verm2 "➛ ")$(msg -azu "TCP (BBR|BBR-Plus)")"
-	echo -e "\e[1;93m[\e[92m6\e[93m]$(msg -verm2 "➛ ")$(msg -azu "DROPBEAR      ${inst[dropbear]}")  \e[1;93m[\e[92m24\e[93m]$(msg -verm2 "➛ ")$(msg -azu "DNS NETFLIX")"
-	echo -e "\e[1;93m[\e[92m7\e[93m]$(msg -verm2 "➛ ")$(msg -azu "SQUID         ${inst[squid]}")  \e[1;93m[\e[92m25\e[93m]$(msg -verm2 "➛ ")$(msg -azu "LIBERAR RAM")"
-	echo -e "\e[1;93m[\e[92m8\e[93m]$(msg -verm2 "➛ ")$(msg -azu "OPENVPN       ${inst[openvpn]}")  \e[1;93m[\e[92m26\e[93m]$(msg -verm2 "➛ ")$(msg -azu "SCANNER SUBDOMINIO")"
-	echo -e "\e[1;93m[\e[92m9\e[93m]$(msg -verm2 "➛ ")$(msg -azu "SLOWDNS       ${inst[dns - serve]}")  \e[1;93m[\e[92m27\e[93m]$(msg -verm2 "➛ ")$(msg -azu "PRUEBA DE VELOCIDAD")"
-	echo -e "\e[1;93m[\e[92m10\e[93m]$(msg -verm2 "➛ ")$(msg -azu "MONITOR APP  $app")  \e[1;93m[\e[92m28\e[93m]$(msg -verm2 "➛ ")$(msg -azu "FIX ORACLE/AWS/AZR")"
-	echo -e "\e[1;93m[\e[92m11\e[93m]$(msg -verm2 "➛ ")$(msg -azu "BOT TELEGRAM $AD")  \e[1;93m[\e[92m29\e[93m]$(msg -verm2 "➛ ")$(msg -azu "\e[91m\e[43mHERRAMIENTAS BASICOS\e[0m")"
-	echo -e "\e[1;93m[\e[92m12\e[93m]$(msg -verm2 "➛ ")$(msg -azu "WIREGUARD    ${inst[wg]}")  $(msg -verd "[0] ")$(msg -verm2 "➛ ")$(msg -azu "⇚ VOLVER  ")"
-	msg -bar
-	echo -e "\e[1;93m[\e[92m13\e[93m]$(msg -verm2 "➛ ")$(msg -azu "NOTI-BOT     $noty")  \e[1;93m[\e[92m16\e[93m]$(msg -verm2 "➛ ")$(msg -azu "UDP-ZIVPN    $ziv")"
-	echo -e "\e[1;93m[\e[92m14\e[93m]$(msg -verm2 "➛ ")$(msg -azu "CHECK-USER   $chek")  \e[1;93m[\e[92m17\e[93m]$(msg -verm2 "➛ ")$(msg -azu "UDPs Request $uds")"
-	echo -e "\e[1;93m[\e[92m15\e[93m]$(msg -verm2 "➛ ")$(msg -azu "PSIPHON      $psh")  \e[1;93m[\e[92m18\e[93m]$(msg -verm2 "➛ ")$(msg -azu "UDP-CUSTOM   $udpc")"
-	echo -e "\e[1;93m[\e[92mE\e[93m] $(msg -verm2 "➛ ")$(msg -azu "WS~PRO       $P9")  \e[1;93m[\e[92mL\e[93m] $(msg -verm2 "➛ ")$(msg -azu "HYSTERIA-UDP $hy")"
-	echo -e "\e[1;93m[\e[92mT\e[93m] $(msg -verm2 "➛ ")$(msg -azu "TROJAN-GO    ${inst[trojan]}")  "
-	msg -bar
-	echo -ne " ►\e[1;37m Selecione Una Opcion: \e[33m " && read select
+if [[ ${COLUMNS:-80} -ge 80 ]]; then
+nf_section 'Protocolos                         Herramientas'
+nf_pair 1 'BadVPN' "${inst[badvpn]}" 19 'Archivo online' ''
+nf_pair 2 'SOCKS Libev' "${inst[ss - server]}" 20 'Firewall' ''
+nf_pair 3 'SOCKS Python' "${inst[python]}" 21 'Fail2ban' ''
+nf_pair 4 'V2Ray' "${inst[v2ray]}" 22 'Detalles del sistema' ''
+nf_pair 5 'SSL / TLS' "${inst[stunnel4]}" 23 'TCP BBR / BBR-Plus' ''
+nf_pair 6 'Dropbear' "${inst[dropbear]}" 24 'DNS Netflix' ''
+nf_pair 7 'Squid' "${inst[squid]}" 25 'Liberar RAM' ''
+nf_pair 8 'OpenVPN' "${inst[openvpn]}" 26 'Scanner de subdominios' ''
+nf_pair 9 'SlowDNS' "${inst[dns - serve]}" 27 'Prueba de velocidad' ''
+nf_pair 10 'Monitor app' "$app" 28 'Fix Oracle / AWS / AZR' ''
+nf_pair 11 'Bot Telegram' "$AD" 29 'Herramientas basicas' ''
+nf_pair 12 'WireGuard' "${inst[wg]}" 0 'Volver' ''
+nf_section 'Otros protocolos'
+nf_pair 13 'Noti-Bot' "$noty" 16 'UDP-ZIVPN' "$ziv"
+nf_pair 14 'Check-user' "$chek" 17 'UDPs Request' "$uds"
+nf_pair 15 'Psiphon' "$psh" 18 'UDP-Custom' "$udpc"
+nf_pair E 'WS-Pro' "$P9" L 'Hysteria-UDP' "$hy"
+nf_row T 'Trojan-Go' "${inst[trojan]}"
+else
+nf_section 'Protocolos'
+nf_row 1 'BadVPN' "${inst[badvpn]}"
+nf_row 2 'SOCKS Libev' "${inst[ss - server]}"
+nf_row 3 'SOCKS Python' "${inst[python]}"
+nf_row 4 'V2Ray' "${inst[v2ray]}"
+nf_row 5 'SSL / TLS' "${inst[stunnel4]}"
+nf_row 6 'Dropbear' "${inst[dropbear]}"
+nf_row 7 'Squid' "${inst[squid]}"
+nf_row 8 'OpenVPN' "${inst[openvpn]}"
+nf_row 9 'SlowDNS' "${inst[dns - serve]}"
+nf_row 10 'Monitor app' "$app"
+nf_row 11 'Bot Telegram' "$AD"
+nf_row 12 'WireGuard' "${inst[wg]}"
+nf_row 13 'Noti-Bot' "$noty"
+nf_row 16 'UDP-ZIVPN' "$ziv"
+nf_row 14 'Check-user' "$chek"
+nf_row 17 'UDPs Request' "$uds"
+nf_row 15 'Psiphon' "$psh"
+nf_row 18 'UDP-Custom' "$udpc"
+nf_row E 'WS-Pro' "$P9"
+nf_row L 'Hysteria-UDP' "$hy"
+nf_row T 'Trojan-Go' "${inst[trojan]}"
+nf_section 'Herramientas'
+nf_row 19 'Archivo online' ''
+nf_row 20 'Firewall' ''
+nf_row 21 'Fail2ban' ''
+nf_row 22 'Detalles del sistema' ''
+nf_row 23 'TCP BBR / BBR-Plus' ''
+nf_row 24 'DNS Netflix' ''
+nf_row 25 'Liberar RAM' ''
+nf_row 26 'Scanner de subdominios' ''
+nf_row 27 'Prueba de velocidad' ''
+nf_row 28 'Fix Oracle / AWS / AZR' ''
+nf_row 29 'Herramientas basicas' ''
+nf_row 0 'Volver' ''
+fi
+printf '\n  Selecciona una opcion > '
+read select
 	case $select in
 	0) return 0 ;;
 	T | t)
@@ -9908,16 +9957,20 @@ oni="\033[1;32m[ON]" && offi="\033[1;31m[OFF]"
 msg -bar
 msg -bar3
 on="\e[1;32m[ON]" && off="\e[1;31m[OFF]"
-echo -e " \e[1;93m[\e[92m1\e[93m] $(msg -verm2 "➛ ") $(msg -azu "ADMINISTRAR CUENTAS | SSH/HWID/TOKEN")"
-echo -e " \e[1;93m[\e[92m2\e[93m] $(msg -verm2 "➛ ") $(msg -azu "ADMINISTRAR CUENTAS | SS/SSRR")"
-echo -e " \e[1;93m[\e[92m3\e[93m] $(msg -verm2 "➛ ") $(msg -azu "ADMINISTRAR CUENTAS | V2RAY --> $vra")"
-echo -e " \e[1;93m[\e[92m4\e[93m] $(msg -verm2 "➛ ") \e[1;31m\033[47mPROTOCOLOS\e[0m  \e[93m||  \e[1;37m\e[41mHERRAMIENTAS\e[0m"
-echo -e " \e[1;93m[\e[92m5\e[93m] $(msg -verm2 "➛ ") $(msg -azu "MONITOR DE PROTOCOLOS --------> ${monitorserv}")"
-echo -e " \e[1;93m[\e[92m6\e[93m] $(msg -verm2 "➛ ") $(msg -azu "AUTO INICIAR SCRIPT ----------> $AutoRun ")"
-echo -e " \e[1;93m[\e[92m7\e[93m] $(msg -verm2 "➛ ") $(msg -azu "TCP SPEED BBR        ---------> $tcp")"
-msg -bar
-echo -e " \e[1;93m[\e[92m8\e[93m] \e[97m$(msg -verm2 "➛ ") $(msg -verd "ACTUALIZAR") \e[1;93m [\e[92m9\e[93m]\e[97m$(msg -verm2 "➛ ")\033[1;31mDESINSTALAR  \e[1;93m[\e[92m0\e[93m]$(msg -verm2 "➛ ") $(msg -bra "\e[97m\033[1;41mSALIR")"
-msg -bar
+nf_section 'Cuentas'
+nf_row 1 'SSH / HWID / Token'
+nf_row 2 'Shadowsocks / SSR'
+nf_row 3 'V2Ray' "$vra"
+nf_section 'Administracion'
+nf_row 4 'Protocolos y herramientas'
+nf_row 5 'Monitor de protocolos' "$monitorserv"
+nf_row 6 'Inicio automatico' "$AutoRun"
+nf_row 7 'TCP Speed / BBR' "$tcp"
+nf_section 'Sistema'
+nf_row 8 'Actualizar'
+nf_row 9 'Desinstalar'
+nf_row 0 'Salir'
+printf '\n'
 
 selection=$(selection_fun 13)
 case ${selection} in
