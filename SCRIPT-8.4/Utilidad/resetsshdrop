@@ -5,3 +5,4 @@ sleep 5s
 # servicio se deja intacto para no dejar el servidor sin acceso.
 /usr/sbin/sshd -t &>/dev/null && service ssh restart &>/dev/null
 [[ -x /etc/init.d/dropbear ]] && service dropbear restart &>/dev/null
+exit 0
