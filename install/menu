@@ -7730,7 +7730,7 @@ nf_pair 3 'SOCKS Python' "${inst[python]}" 21 'Fail2ban' ''
 nf_pair 4 'V2Ray' "${inst[v2ray]}" 22 'Detalles del sistema' ''
 nf_pair 5 'SSL / TLS' "${inst[stunnel4]}" 23 'TCP BBR / BBR-Plus' ''
 nf_pair 6 'Dropbear' "${inst[dropbear]}" 24 'DNS Netflix' ''
-nf_pair 7 'Squid' "${inst[squid]}" 0 'Volver' ''
+nf_row 7 'Squid' "${inst[squid]}"
 nf_pair 8 'OpenVPN' "${inst[openvpn]}" 26 'Scanner de subdominios' ''
 nf_pair 9 'SlowDNS' "${inst[dns-server]}" 27 'Prueba de velocidad' ''
 nf_pair 10 'Monitor app' "$app" 28 'Fix Oracle / AWS / AZR' ''
