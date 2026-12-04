@@ -200,6 +200,16 @@ downloadV2Ray(){
         colorEcho ${RED} "Failed to download! Please check your network or try again."
         return 3
     fi
+    # AUDIT: verifica la integridad del binario antes de instalarlo.
+    # Sin esto, un binario alterado en el repo o un MITM ejecutaria como servicio root.
+    local EXPECTED_SHA256="5530c1ce251f1f668db8e315afb18dc204c768231780a4b1e5fbfbc3fe20a749"
+    local REAL_SHA256=$(sha256sum ${ZIPFILE} 2>/dev/null | awk '{print $1}')
+    if [ "$REAL_SHA256" != "$EXPECTED_SHA256" ];then
+        colorEcho ${RED} "Checksum mismatch: esperado $EXPECTED_SHA256, obtenido $REAL_SHA256"
+        rm -f ${ZIPFILE}
+        return 4
+    fi
+    colorEcho ${GREEN} "Checksum verificado." &>/dev/null
     return 0
 }
 
