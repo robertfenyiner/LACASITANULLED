@@ -2601,7 +2601,7 @@ baner_personalizado() {
 	nano /tmp/bannerssh
 	cat /tmp/bannerssh >/etc/VPS-MX/bannerssh
 	rm -rf /tmp/bannerssh
-	#echo '<p style="text-align: center;"><span style="color: #9ffff;"><strong>'$credi'</strong></span><br /><em><span style="color: #ff0000;"><strong>By LACASITA&bull;MX</strong></span></em></p>' >> $local
+	#echo '<p style="text-align: center;"><span style="color: #9ffff;"><strong>'$credi'</strong></span><br /><em><span style="color: #ff0000;"><strong>By Netfree</strong></span></em></p>' >> $local
 	[[ -d /etc/dropbear ]] && {
 		[[ -e /etc/VPS-MX/bannerssh ]] && cat /etc/VPS-MX/bannerssh >/etc/dropbear/banner
 	} || men="NO EXISTE DROPBEAR"
@@ -2647,7 +2647,7 @@ baner_fun() {
 		msg -bar
 		credi="$(less /etc/VPS-MX/message.txt)"
 		echo "$ban_ner" >>$local
-		echo '<p style="text-align: center;"><span style="color: #9ffff;"><strong>'$credi'</strong></span><br /><em><span style="color: #ff0000;"><strong>By LACASITA&bull;MX</strong></span></em></p>' >>$local
+		echo '<p style="text-align: center;"><span style="color: #9ffff;"><strong>'$credi'</strong></span><br /><em><span style="color: #ff0000;"><strong>By Netfree</strong></span></em></p>' >>$local
 		if [[ -e "$local2" ]]; then
 			rm $local2 >/dev/null 2>&1
 			cat $local >$local2

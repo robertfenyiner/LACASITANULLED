@@ -15,9 +15,9 @@ EstadoServicio() {
 
 	systemctl --quiet is-active $1
 	if [ $? -eq 0 ]; then
-		echo "<p>Estado del servicio $1 est\303\241 || <span class='encendido'> ACTIVO</span>.</p>" >>$DIR/$ARCHIVO
+		echo "<p>Estado del servicio $1 | <span class='encendido'> ACTIVO</span>.</p>" >>$DIR/$ARCHIVO
 	else
-		echo "<p>Estado del servicio $1 est\303\241 || <span class='detenido'> DESACTIVADO | REINICIANDO</span>.</p>" >>$DIR/$ARCHIVO
+		echo "<p>Estado del servicio $1 | <span class='detenido'> DESACTIVADO | REINICIANDO</span>.</p>" >>$DIR/$ARCHIVO
 		service $1 restart &
 		NOM=$(less /etc/VPS-MX/controlador/nombre.log) >/dev/null 2>&1
 		NOM1=$(echo $NOM) >/dev/null 2>&1
@@ -34,17 +34,17 @@ EstadoServicio() {
 # Esta primera parte constitute el esqueleto b\303\241sico del mismo.
 echo "
 <!DOCTYPE html>
-<html lang='en'>
+<html lang='es'>
 <head>
   <meta charset='UTF-8'>
   <meta name='viewport' content='width=device-width, initial-scale=1.0'>
   <meta http-equiv='X-UA-Compatible' content='ie=edge'>
-  <title>Monitor de Servicios LACASITAMX</title>
+  <title>Monitor de Servicios Netfree</title>
   <link rel='stylesheet' href='estilos.css'>
 </head>
 <body>
-<h1>Monitor de Servicios @LaCasitaMx_Noty_Bot</h1>
-<p id='ultact'>\303\232ltima actualizaci\303\263n: $FECHA</p>
+<h1>Monitor de Servicios Netfree</h1>
+<p id='ultact'>Ultima actualizacion: $FECHA</p>
 <hr>
 " >$DIR/$ARCHIVO
 # Servicios a chequear (podemos agregar todos los que deseemos
@@ -63,7 +63,7 @@ EstadoServicio stunnel4
 EstadoServicio apache2
 on="<span class='encendido'> ACTIVO " && off="<span class='detenido'> DESACTIVADO | REINICIANDO "
 [[ $(ps x | grep badvpn | grep -v grep | awk '{print $1}') ]] && badvpn=$on || badvpn=$off
-echo "<p>Estado del servicio badvpn est\303\241 ||  $badvpn </span>.</p> " >>$DIR/$ARCHIVO
+echo "<p>Estado del servicio badvpn |  $badvpn </span>.</p> " >>$DIR/$ARCHIVO
 
 #SERVICE BADVPN
 PIDVRF3="$(ps aux | grep badvpn | grep -v grep | awk '{print $2}')"
@@ -132,7 +132,7 @@ ureset_python
 ureset_pyssl
 
 pidproxy3=$(ps x | grep -w "python.py" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy3 ]] && P3="<span class='encendido'> ACTIVO " || P3="<span class='detenido'> DESACTIVADO | REINICIANDO "
-echo "<p>Estado del servicio PythonPort est\303\241 ||  $P3 </span>.</p> " >>$DIR/$ARCHIVO
+echo "<p>Estado del servicio PythonPort |  $P3 </span>.</p> " >>$DIR/$ARCHIVO
 #LIBERAR RAM,CACHE
 #sync ; echo 3 > /proc/sys/vm/drop_caches ; echo "RAM Liberada"
 # Finalmente, terminamos de escribir el archivo

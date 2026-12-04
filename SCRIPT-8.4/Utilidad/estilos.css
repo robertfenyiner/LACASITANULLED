@@ -1,26 +1,11 @@
-/* Estilo para el cuerpo de página */
-body {
-  padding: 20px;
-}
-
-/* Estilo para el encabezado h1 */
-h1 {
-  color: royalblue;
-}
-
-/* Estilo para indicar la fecha y hora de última actualización */
-#ultact {
-  font-style: italic;
-}
-
-/* Estilo para un servicio que se encuentra corriendo */
-.encendido {
-  color: forestgreen;
-  font-weight: bold;
-}
-
-/* Estilo para un servicio que se encuentra detenido */
-.detenido {
-  color: firebrick;
-  font-weight: bold;
-}
+/* Netfree service monitor */
+:root { color-scheme: light; font-family: "Segoe UI", sans-serif; color: #153542; background: #edf4f6; }
+* { box-sizing: border-box; }
+body { margin: 48px auto; max-width: 900px; padding: 0 24px 36px; }
+h1 { margin: 0 0 12px; font-size: clamp(26px,4vw,40px); font-weight: 650; color: #087e8b; }
+#ultact { color: #526a74; font-size: 14px; margin-bottom: 28px; }
+hr { border: 0; border-top: 2px solid #087e8b; margin: 24px 0; }
+body > p:not(#ultact) { background: #fff; padding: 16px 18px; margin: 0; border-bottom: 1px solid #d9e6eb; line-height: 1.6; overflow-wrap: anywhere; }
+.encendido { color: #176342; font-weight: 650; }
+.detenido { color: #a12b32; font-weight: 650; }
+@media (max-width: 550px) { body { margin-top: 24px; padding-inline: 16px; } }
