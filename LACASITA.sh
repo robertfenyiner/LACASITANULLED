@@ -356,7 +356,8 @@ install_fim() {
 	echo "sudo rebootnb" >>/etc/rc.local
 	echo "sudo resetsshdrop" >>/etc/rc.local
 	echo "sleep 2s" >>/etc/rc.local
-	echo "exit 0" >>/etc/rc.local
+	# AUDIT: no se escribe "exit 0" aqui. multi-v2ray anade despues su linea de
+	# restauracion de iptables; con "exit 0" antes, esa linea nunca se ejecutaba.
 	/bin/cp /etc/skel/.bashrc ~/
 
 	echo 'export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games/' >>/etc/profile
