@@ -126,7 +126,7 @@ declare -A return
 declare -i _BOT_RULES_INDEX_
 declare _VAR_INIT_
 
-Json() { local obj=$(jq -Mc "$1" <<< "${*:2}"); obj=${obj#\"}; echo "${obj%\"}"; }
+Json() { local obj; obj=$(jq -Mc "$1" <<< "${*:2}") || return $?; obj=${obj#\"}; echo "${obj%\"}"; }
 
 SetDelmValues(){ 
 	local obj
@@ -4381,7 +4381,7 @@ _EOF
 
 		local -n __input=$__input
 		
-    	__input=${__input:+$__input,}{\"type\":\"$__type\",
+		__input=${__input:+$__input,}'{'\"type\":\"$__type\",
 		__input+=\"media\":\"$__media\"
 		__input+=${__caption:+,\"caption\":\"$__caption\"}
 		__input+=${__parse_mode:+,\"parse_mode\":\"$__parse_mode\"}
@@ -4391,7 +4391,7 @@ _EOF
 		__input+=${__duration:+,\"duration\":$__duration}
 		__input+=${__supports_streaming:+,\"supports_streaming\":$__supports_streaming}
 		__input+=${__performer:+,\"performer\":\"$__performer\"}
-		__input+=${__title:+,\"title\":\"$__title\"}}
+		__input+=${__title:+,\"title\":\"$__title\"}'}'
 
 		return $?
 	}
@@ -4701,7 +4701,8 @@ _EOF
 		local __video_duration __video_file_id __video_height __video_url
 		local __video_width __voice_duration __voice_file_id __voice_url
 
-        local __param=$(getopt	--name "${FUNCNAME[0]}" \
+        local __param
+        __param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'i:t:l:c:k:p:r:d:m:b:s:x:w:v:z:y:q:a:f:u:g:o:n:h:j:e:
 											N:R:D:A:X:G:C:Q:L:Y:E:V:H:Z:T:F:U:M:S:O:I:K:B:P:J:W:' \
 								--longoptions 'input:,
@@ -4758,7 +4759,7 @@ _EOF
 												voice_file_id:,
 												voice_url:,
 												phone_number:' \
-								-- "$@")
+								-- "$@") || return $?
 
 		eval set -- "$__param"
 
@@ -4828,7 +4829,7 @@ _EOF
 
 		local -n __input=$__input
 
-    	__input=${__input:+$__input,}{\"type\":\"$__type\"
+		__input=${__input:+$__input,}'{'\"type\":\"$__type\"
 		__input+=${__title:+,\"title\":\"$__title\"}
 		__input+=${__caption:+,\"caption\":\"$__caption\"}
 		__input+=${__reply_markup:+,\"reply_markup\":\"$__reply_markup\"}
@@ -4880,7 +4881,7 @@ _EOF
 		__input+=${__voice_duration:+,\"voice_duration\":$__voice_duration}
 		__input+=${__voice_file_id:+,\"voice_file_id\":\"$__voice_file_id\"}
 		__input+=${__voice_url:+,\"voice_url\":\"$__voice_url\"}
-		__input+=${__phone_number:+,\"phone_number\":\"$__phone_number\"}}
+		__input+=${__phone_number:+,\"phone_number\":\"$__phone_number\"}'}'
 
 		return $?
 	}
@@ -5578,7 +5579,7 @@ _EOF
 	ShellBot.manageRules()
 	{
 		local uid rule botcmd err tm stime etime ctime mime_type weekday
-		local dt sdate edate cdate mem ent type args status out fwid
+		local dt sdate edate cdate mem ent type args status out member_response fwid
 	   	local stdout i re match file user line
 
 		local u_message_text u_message_id u_message_from_is_bot 
@@ -5849,18 +5850,18 @@ _EOF
 			if [[ ${_BOT_RULES_[$i:user_status]} ]]; then
 				case $_BOT_TYPE_RETURN_ in
 					value)
-						out=$(ShellBot.getChatMember 	--chat_id $u_message_chat_id \
+						member_response=$(ShellBot.getChatMember 	--chat_id $u_message_chat_id \
 														--user_id $u_message_from_id 2>/dev/null)
 							
-						IFS=$_BOT_DELM_ read -a out <<< $out
+						IFS=$_BOT_DELM_ read -r -a out <<< "$member_response"
 						[[ ${out[2]} == true ]]
 						status=${out[$(($? ? 6 : 5))]}
 						;;
 					json)
-						out=$(ShellBot.getChatMember 	--chat_id $u_message_chat_id \
+						member_response=$(ShellBot.getChatMember 	--chat_id $u_message_chat_id \
 														--user_id $u_message_from_id 2>/dev/null)
 							
-						status=$(Json '.result.status' $out)
+						status=$(Json '.result.status' "$member_response")
 						;;
 					map)	
 						ShellBot.getChatMember 	--chat_id $u_message_chat_id \

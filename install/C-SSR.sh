@@ -880,7 +880,7 @@ Check_python() {
 }
 Centos_yum() {
 	yum update
-	cat /etc/redhat-release | grep 7\\..* | grep -i centos >/dev/null
+	cat /etc/redhat-release | grep '7\..*' | grep -i centos >/dev/null
 	if [[ $? = 0 ]]; then
 		yum install -y vim unzip crond net-tools git
 	else
@@ -1106,10 +1106,10 @@ debian_View_user_connection_info() {
 				user_IP=$(echo -e "\n${user_IP_1}")
 			fi
 		fi
-		user_list_all=${user_list_all}"Puerto: ${Green_font_prefix}"${user_port}"${Font_color_suffix}, El numero total de IPs vinculadas: ${Green_font_prefix}"${user_IP_total}"${Font_color_suffix}, Current linked IP: ${Green_font_prefix}${user_IP}${Font_color_suffix}\\n"
+		user_list_all=${user_list_all}"Puerto: ${Green_font_prefix}${user_port}${Font_color_suffix}, El numero total de IPs vinculadas: ${Green_font_prefix}${user_IP_total}${Font_color_suffix}, Current linked IP: ${Green_font_prefix}${user_IP}${Font_color_suffix}\\n"
 		user_IP=""
 	done
-	echo -e "Numero total de usuarios: ${Green_background_prefix} "${user_total}" ${Font_color_suffix} Numero total de IPs vinculadas: ${Green_background_prefix} "${IP_total}" ${Font_color_suffix}\\n"
+	echo -e "Numero total de usuarios: ${Green_background_prefix} ${user_total} ${Font_color_suffix} Numero total de IPs vinculadas: ${Green_background_prefix} ${IP_total} ${Font_color_suffix}\\n"
 	echo -e "${user_list_all}"
 	msg -bar
 }
@@ -1133,10 +1133,10 @@ centos_View_user_connection_info() {
 				user_IP=$(echo -e "\n${user_IP_1}")
 			fi
 		fi
-		user_list_all=${user_list_all}"Puerto: ${Green_font_prefix}"${user_port}"${Font_color_suffix}, El numero total de IPs vinculadas: ${Green_font_prefix}"${user_IP_total}"${Font_color_suffix}, Current linked IP: ${Green_font_prefix}${user_IP}${Font_color_suffix}\\n"
+		user_list_all=${user_list_all}"Puerto: ${Green_font_prefix}${user_port}${Font_color_suffix}, El numero total de IPs vinculadas: ${Green_font_prefix}${user_IP_total}${Font_color_suffix}, Current linked IP: ${Green_font_prefix}${user_IP}${Font_color_suffix}\\n"
 		user_IP=""
 	done
-	echo -e "El numero total de usuarios: ${Green_background_prefix} "${user_total}" ${Font_color_suffix} El numero total de IPs vinculadas: ${Green_background_prefix} "${IP_total}" ${Font_color_suffix} "
+	echo -e "El numero total de usuarios: ${Green_background_prefix} ${user_total} ${Font_color_suffix} El numero total de IPs vinculadas: ${Green_background_prefix} ${IP_total} ${Font_color_suffix} "
 	echo -e "${user_list_all}"
 }
 View_user_connection_info() {
@@ -1165,7 +1165,7 @@ $(msg -bar)
 View_user_connection_info_1() {
 	format=$1
 	if [[ ${release} = "centos" ]]; then
-		cat /etc/redhat-release | grep 7\\..* | grep -i centos >/dev/null
+		cat /etc/redhat-release | grep '7\..*' | grep -i centos >/dev/null
 		if [[ $? = 0 ]]; then
 			debian_View_user_connection_info "$format"
 		else
@@ -1294,9 +1294,9 @@ List_port_user() {
 		user_username=$(echo "${user_info}" | sed -n "${integer}p" | awk '{print $2}' | sed 's/\\[//g;s/\\]//g')
 		Get_User_transfer "${user_port}"
 
-		user_list_all=${user_list_all}"Nombre de usuario: ${Green_font_prefix} "${user_username}"${Font_color_suffix}\\nPort: ${Green_font_prefix}"${user_port}"${Font_color_suffix}\\nUso del trafico (Usado + Restante = Total):\\n ${Green_font_prefix}${transfer_enable_Used_2}${Font_color_suffix} + ${Green_font_prefix}${transfer_enable_Used}${Font_color_suffix} = ${Green_font_prefix}${transfer_enable}${Font_color_suffix}\\n--------------------------------------------\\n "
+		user_list_all=${user_list_all}"Nombre de usuario: ${Green_font_prefix} ${user_username}${Font_color_suffix}\\nPort: ${Green_font_prefix}${user_port}${Font_color_suffix}\\nUso del trafico (Usado + Restante = Total):\\n ${Green_font_prefix}${transfer_enable_Used_2}${Font_color_suffix} + ${Green_font_prefix}${transfer_enable_Used}${Font_color_suffix} = ${Green_font_prefix}${transfer_enable}${Font_color_suffix}\\n--------------------------------------------\\n "
 	done
-	echo && echo -e "===== El numero total de usuarios ===== ${Green_background_prefix} "${user_total}" ${Font_color_suffix}\\n--------------------------------------------"
+	echo && echo -e "===== El numero total de usuarios ===== ${Green_background_prefix} ${user_total} ${Font_color_suffix}\\n--------------------------------------------"
 	echo -e ${user_list_all}
 }
 Add_port_user() {

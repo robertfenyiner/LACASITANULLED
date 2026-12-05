@@ -101,7 +101,7 @@ msg -bar
 local CONF="/etc/openvpn/server.conf"
 local CONF2="/etc/openvpn/client-common.txt"
 local NEWCONF
-NEWCONF="$(cat ${CONF}|grep -v [Pp]ort)"
+NEWCONF="$(cat ${CONF}|grep -v '[Pp]ort')"
 local NEWCONF2
 NEWCONF2="$(cat ${CONF2})"
 msg -ne "$(fun_trans "Nuevos puertos"): "

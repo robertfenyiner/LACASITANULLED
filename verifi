@@ -200,15 +200,15 @@ unset RECIVED; unset SEND; unset HOUR
   HOUR+="${HOR}h:${MIN}m:${SEC}s\n"
   let i++
  done <<< "$(sed -n "/^${user},/p" /etc/openvpn/openvpn-status.log)"
-RECIVED=$(echo $(echo ${RECIVED}0|bc)|byte)
-SEND=$(echo $(echo ${SEND}0|bc)|byte)
+RECIVED=$(echo "$(echo "${RECIVED}0"|bc)"|byte)
+SEND=$(echo "$(echo "${SEND}0"|bc)"|byte)
 HOUR=$(echo -e $HOUR|sort -n|tail -1)
 echo -e "$user|$i|$RECIVED|$SEND|$HOUR" 
 done
 }
 ##LIMITADOR 
 verif_fun () {
-usuarios_activos=($(mostrar_usuarios))
+mapfile -t usuarios_activos < <(mostrar_usuarios)
  # DECLARANDO VARIAVEIS PRIMARIAS
     local conexao
     local limite
@@ -223,7 +223,7 @@ usuarios_activos=($(mostrar_usuarios))
     [[ $(dpkg --get-selections|grep -w "openvpn"|head -1) ]] && [[ -e /etc/openvpn/openvpn-status.log ]] && local OPEN=ON || local OPEN=OFF
     while true; do
     unset EXPIRED
-    unset ONLINES
+    local ONLINES=""
 	unset BLOQUEADO
     #[[ -e ${MyTIME} ]] && source ${MyTIME}
     local TimeNOW
@@ -260,18 +260,18 @@ pkill -u $user
            [[ $SSH = ON  ]] && PID+="$(ps aux|grep -v grep|grep sshd|grep -w "$user"|grep -v root|wc -l 2>/dev/null)+"
            [[ $DROP = ON  ]] && PID+="$(dropbear_pids|grep -w "$user"|wc -l)+"
            [[ $OPEN = ON  ]] && [[ $(openvpn_pids|grep -w "$user"|cut -d'|' -f2) ]] && PID+="$(openvpn_pids|grep -w "$user"|cut -d'|' -f2)+"
-            local ONLINES+="$(echo ${PID}0|bc)+"
-            local conexao[$user]="$(echo ${PID}0|bc)"
+            ONLINES+="$(echo ${PID}0|bc)+"
+            conexao["$user"]="$(echo ${PID}0|bc)"
            if [[ ${conexao[$user]} -gt '0' ]]; then #CONTADOR DE TEMPO ONLINE
-              [[ -z "${TIMEUS[$user]}" ]] && local TIMEUS[$user]=0
-              [[ "${TIMEUS[$user]}" != +([0-9]) ]] && local TIMEUS[$user]=0
-              local TIMEUS[$user]="$((300+${TIMEUS[$user]}))"
+              [[ -z "${TIMEUS[$user]}" ]] && TIMEUS["$user"]=0
+              [[ "${TIMEUS[$user]}" != +([0-9]) ]] && TIMEUS["$user"]=0
+              TIMEUS["$user"]="$((300+${TIMEUS[$user]}))"
               local VARS
               VARS="$(cat ${MyTIME}|grep -w -v "$user")"
               echo "TIMEUS[$user]='${TIMEUS[$user]}'" > ${MyTIME}
              for variavel in $(echo ${VARS}); do echo "${variavel}" >> ${MyTIME}; done
             fi           
-           local limite[$user]="$(cat ${USRdatabase}|grep -w "${user}"|cut -d' ' -f3)"
+           limite["$user"]="$(cat ${USRdatabase}|grep -w "${user}"|cut -d' ' -f3)"
            [[ -z "${limite[$user]}" ]] && continue
            [[ "${limite[$user]}" != +([0-9]) ]] && continue
            if [[ "${conexao[$user]}" -gt "${limite[$user]}" ]]; then
@@ -304,7 +304,7 @@ pkill -u $user
 	echo "${BLOQUEADO2}${BLOQUEADO3}"|bc > ${SCPdir}/USRbloqueados
 	limseg="$(less /etc/VPS-MX/controlador/tiemlim.log)"
 	
-	sleep $limseg# TEMPO DE ESPERA DO LOOP
+	sleep "$limseg" # TEMPO DE ESPERA DO LOOP
     clear
     done
  }

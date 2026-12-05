@@ -55,3 +55,48 @@ Stunnel o BadVPN. Los modulos opcionales no se instalan ni se activan para ejecu
 
 Referencias: skill bash-script-validator, `docs/shellcheck-reference.md` (SC2155, SC2046)
 y `docs/common-mistakes.md` (variables sin comillas y estado de salida de comandos).
+
+## Segunda ronda: pruebas aisladas de las 245 pendientes
+
+Resultado actual: **0 errores, 190 advertencias, 2465 informativos y 1210 de estilo**
+en las mismas 56 fuentes Bash. Se corrigieron 55 advertencias adicionales sin
+desactivar reglas. La suite pasa de 30 a **46 pruebas**. Estos contadores no
+significan que todos los modulos opcionales hayan sido auditados o probados en uso.
+
+Cambios comprobados:
+
+- Las listas de puertos/reglas usan `read -a` y no expanden comodines del disco.
+  La validacion IPv4 de HAProxy mantiene el separador IFS del llamador.
+- Las expresiones de CentOS y puertos se pasan literalmente a grep. Se corrigieron
+  las comillas de las pantallas SSR y el formato de los contadores numericos.
+- La desactivacion de BadVPN tenia `awk '{print $1'}`; ahora usa un vector de PID,
+  igual que otras tres rutas de detencion. El helper rechaza valores no numericos,
+  PID 0/1 y el shell actual, y no llama a kill si la lista esta vacia. Las pruebas
+  sustituyen kill por una funcion local: no se senalizan procesos reales.
+- ShellBot diferencia la respuesta escalar de los campos en array. Sus constructores
+  JSON conservan los campos opcionales y la concatenacion. La lectura JSON y el
+  parser largo getopt propagan errores en vez de ocultarlos con `local`.
+- Squid ya no intenta borrar cuatro rutas `_tmp*` nunca definidas ni ejecutar un
+  traductor para pintar el estado. Se retiraron referencias a etiquetas inexistentes.
+- El arranque futuro del bot usa `install/bot_config.py`: configuracion JSON privada
+  root 0600 en directorio 0700 y unidad sin credenciales. El lanzador pasa datos por
+  entorno y un adaptador inicial mantiene la interfaz antigua del script, sin
+  incluir secretos en los argumentos del proceso. Se probaron permisos, caracteres
+  especiales, datos invalidos, argumentos antiguos y la unidad con systemd-analyze.
+  Las pruebas usan datos ficticios y directorios temporales, nunca configuracion real.
+- En el controlador `verifi` se separaron acumuladores y asignaciones asociativas;
+  tambien se corrigio el `#` pegado a la duracion de sleep. Esta fuente queda solo
+  versionada: no se reemplaza el controlador activo ni se ejecuta su bucle en pruebas.
+
+Las 190 pendientes siguen necesitando revision de consumidores dinamicos y modulos
+opcionales: 123 son variables que el analizador considera sin uso, 18 corresponden
+a source dinamico y las demas a expansiones, referencias y argumentos heredados.
+No se borran variables compartidas ni se silencian avisos para forzar el cero.
+
+Despliegue limitado a ocho archivos administrativos, comparados byte a byte con la
+version previa antes de reemplazarlos atomicamente y con copia privada de respaldo.
+Sin cambios de configuracion, kernel, firewall, puertos ni reinicios/recargas de
+servicios. SSH, Stunnel y BadVPN conservan su funcionamiento. V2Ray y Hysteria siguen
+deshabilitados; no se inicia el bot. La biblioteca y modulos opcionales se publican
+en el repositorio sin activar sus instaladores. Los controladores activos siguen
+en su version instalada para preservar las sesiones.

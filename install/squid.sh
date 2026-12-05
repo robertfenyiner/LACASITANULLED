@@ -108,7 +108,7 @@ fun_squid() {
 	echo -ne " Digite losPuertos:\\033[1;32m "
 	read portasx
 	msg -bar
-	totalporta=($portasx)
+	read -r -a totalporta <<< "${portasx//$'\n'/ }"
 	unset PORT
 	for ((i = 0; i < ${#totalporta[@]}; i++)); do
 		[[ $(mportas | grep "${totalporta[$i]}") = "" ]] && {

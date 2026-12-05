@@ -143,7 +143,7 @@ msg -tit
 msg -ama "            AUTENTIFICAR PROXY SQUID "
 msg -bar
 unset squid_log1
-[[ -e /usr/bin/squid_log1 ]] && squid_log1="\033[1;32m$(source trans -b pt:${id} "ACTIVO")"
+[[ -e /usr/bin/squid_log1 ]] && squid_log1='\033[1;32mACTIVO'
 echo -e "${cor[2]} [1] > ${cor[3]}AUTENTIFICAR O DESAUTENTIFICAR PROXY $squid_log1"
 echo -e "${cor[2]} [0] > ${cor[4]}VOLVER"
 msg -bar
@@ -162,7 +162,3 @@ esac
 #REINICIANDO VPS-MX (SQUID)
 [[ "$1" = "1" ]] && squidpass
 ####_Eliminar_Tmps_####
-[[ -e $_tmp ]] && rm $_tmp
-[[ -e $_tmp2 ]] && rm $_tmp2
-[[ -e $_tmp3 ]] && rm $_tmp3
-[[ -e $_tmp4 ]] && rm $_tmp4

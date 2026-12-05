@@ -8,7 +8,7 @@ clean_iptables(){
     fi
     echo "$RESULT" | while read LINE
     do
-        LINE_ARRAY=($LINE)
+        read -r -a LINE_ARRAY <<< "$LINE"
         if [[ ${LINE_ARRAY[1]} && -z $(netstat -tunlp|grep -w ${LINE_ARRAY[1]}) ]];then
             [[ $NETWORK == 1 ]] && ip6tables -D $TYPE ${LINE_ARRAY[0]} || iptables -D $TYPE ${LINE_ARRAY[0]}
         fi

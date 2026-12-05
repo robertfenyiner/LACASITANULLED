@@ -1,4 +1,13 @@
 #!/bin/bash
+# Netfree systemd launcher: consume private environment, preserve legacy calls.
+if [[ ${1:-} == id && $# -eq 1 ]]; then
+    if [[ -z ${NETFREE_BOT_TOKEN:-} || -z ${NETFREE_BOT_USER:-} || -z ${NETFREE_BOT_PASSWORD:-} ]]; then
+        printf '%s\n' 'Netfree: falta la configuracion privada del bot.' >&2
+        exit 1
+    fi
+    set -- id "$NETFREE_BOT_TOKEN" "$NETFREE_BOT_USER" "$NETFREE_BOT_PASSWORD"
+    unset NETFREE_BOT_TOKEN NETFREE_BOT_USER NETFREE_BOT_PASSWORD
+fi
 #26/01/2021
 clear
 clear

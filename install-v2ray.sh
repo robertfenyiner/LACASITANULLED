@@ -223,7 +223,7 @@ timeSync() {
         fi
 
         if [[ $? -eq 0 ]];then 
-            echo -e "${OK} Time Sync Success ${Font}"
+            printf '%s\n' 'Time Sync Success'
             echo -e "${OK} now: `date -R`${Font}"
         fi
     fi

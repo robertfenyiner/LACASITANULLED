@@ -937,8 +937,8 @@ openvpn_pids() {
 			HOUR+="${HOR}h:${MIN}m:${SEC}s\n"
 			let i++
 		done <<<"$(sed -n "/^${user},/p" /etc/openvpn/openvpn-status.log)"
-		RECIVED=$(echo $(echo ${RECIVED}0 | bc) | byte)
-		SEND=$(echo $(echo ${SEND}0 | bc) | byte)
+		RECIVED=$(echo "$(echo "${RECIVED}0" | bc)" | byte)
+		SEND=$(echo "$(echo "${SEND}0" | bc)" | byte)
 		HOUR=$(echo -e $HOUR | sort -n | tail -1)
 		echo -e "$user|$i|$RECIVED|$SEND|$HOUR"
 	done
@@ -2705,7 +2705,7 @@ baner_fun() {
 	msg -tit
 	msg -ama "         AGREGAR BANNER SSH/SSL/DROPBEAR"
 	msg -bar
-	echo -e "${cor[1]}            Escoja la opcion deseada."
+	msg -ama "            Escoja la opcion deseada."
 	msg -bar
 	echo -e "\033[1;92m 1).- \033[1;37m AGREGAR BANNER SSH/SSL/DROPBEAR "
 	echo -e "\033[1;92m 2).- \033[1;37m AGREGAR BANNER PERSONALIZADO "
