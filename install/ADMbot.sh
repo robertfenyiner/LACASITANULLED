@@ -16,7 +16,8 @@ clear
 SCPdir="/etc/VPS-MX" && [[ ! -d ${SCPdir} ]] && exit 1
 SCPusr="${SCPdir}/controlador" && [[ ! -d ${SCPusr} ]] && mkdir ${SCPusr}
 SCPfrm="${SCPdir}/herramientas" && [[ ! -d ${SCPfrm} ]] && mkdir ${SCPfrm}
-SCPinst="${SCPdir}/protocolos" && [[ ! -d ${SCPfrm} ]] && mkdir ${SCPfrm}
+SCPinst="${SCPdir}/protocolos"
+[[ -d "$SCPinst" ]] || mkdir -p -- "$SCPinst" || exit 1
 SCPidioma="${SCPdir}/idioma" && [[ ! -e ${SCPidioma} ]] && touch ${SCPidioma}
 mkdir -p /etc/BOT &>/dev/null
 mkdir -p /etc/BOT-C &>/dev/null
@@ -405,7 +406,7 @@ online_fun() {
 	MyTIME="${SCPusr}/time-vps-mx"
 	nf_load_time_state "${MyTIME}"
 	local bot_retorno="$LINE\n"
-	bot_retorno+="$* Monitor de Usuarios* \n"
+	bot_retorno+="* Monitor de Usuarios* \n"
 	bot_retorno+="$LINE\n"
 	while read user; do
 		PID="0+"

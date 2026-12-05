@@ -200,10 +200,14 @@ zipRoot() {
 }
 
 downloadV2Ray(){
+    # The mirrored archive/checksum is V2Ray for amd64 only.
+    # Reject incompatible requests before staging or downloading any artifact.
+    if [[ ${MACHINE:-} != 64 || ${KEY:-} != V2Ray ]]; then
+        printf '%s\n' 'Netfree: este archivo solo admite V2Ray para amd64; use el instalador correspondiente.' >&2
+        return 2
+    fi
     rm -rf /tmp/$KEY_LOWER
     mkdir -p /tmp/$KEY_LOWER
-    local PACK_NAME=$KEY_LOWER
-    [[ $KEY == "Xray" ]] && PACK_NAME=$KEY
     DOWNLOAD_LINK="https://raw.githubusercontent.com/robertfenyiner/Netfree/main/assets/v2ray/v2ray-linux-64.zip"
     colorEcho ${BLUE} "Downloading $KEY: ${DOWNLOAD_LINK}" &>/dev/null
   

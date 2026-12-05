@@ -207,7 +207,7 @@ eliminar_all() {
 	rm -rf /etc/VPS-MX/controlador/Limiter.log &>/dev/null
 	unlockall2
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 
@@ -229,7 +229,7 @@ reset_contador() {
 	msg -bar
 	echo -e "\033[1;92m           ¡¡CONTADORES REINICIADOS!!"
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 SPR &
@@ -387,7 +387,7 @@ block_user() {
 	msg -ne "$(fun_trans "Usuario Seleccionado"): " && echo -ne "$usuario_del "
 	block_userfun "$usuario_del" && msg -verm "[$(fun_trans "Bloqueado")]" || msg -verd "[$(fun_trans "Desbloqueado")]"
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 msg -bar3
@@ -423,7 +423,6 @@ add_user() {
 
 		if [[ ! -e /etc/VPS-MX/.pssl.txt ]]; then ssl="OFF"; else ssl=$(cat /etc/VPS-MX/.pssl.txt); fi
 		if [[ ! -e /etc/VPS-MX/.pdrop.txt ]]; then pdrop="OFF"; else pdrop=$(cat /etc/VPS-MX/.pdrop.txt); fi
-		if [[ ! -e /etc/VPS-MX/.ppython.txt ]]; then ppython="OFF"; else ppython=$(cat /etc/VPS-MX/.ppython.txt); fi
 
 		echo -e " Dropbear       : $pdrop\e[0m"
 		echo -e " SSL/TLS        : $ssl\e[0m"
@@ -486,7 +485,6 @@ add_hwid() {
 
 		if [[ ! -e /etc/VPS-MX/.pssl.txt ]]; then ssl="OFF"; else ssl=$(cat /etc/VPS-MX/.pssl.txt); fi
 		if [[ ! -e /etc/VPS-MX/.pdrop.txt ]]; then pdrop="OFF"; else pdrop=$(cat /etc/VPS-MX/.pdrop.txt); fi
-		if [[ ! -e /etc/VPS-MX/.ppython.txt ]]; then ppython="OFF"; else ppython=$(cat /etc/VPS-MX/.ppython.txt); fi
 
 		echo -e " Dropbear       : $pdrop\e[0m"
 		echo -e " SSL/TLS        : $ssl\e[0m"
@@ -552,7 +550,6 @@ add_token() {
 
 		if [[ ! -e /etc/VPS-MX/.pssl.txt ]]; then ssl="OFF"; else ssl=$(cat /etc/VPS-MX/.pssl.txt); fi
 		if [[ ! -e /etc/VPS-MX/.pdrop.txt ]]; then pdrop="OFF"; else pdrop=$(cat /etc/VPS-MX/.pdrop.txt); fi
-		if [[ ! -e /etc/VPS-MX/.ppython.txt ]]; then ppython="OFF"; else ppython=$(cat /etc/VPS-MX/.ppython.txt); fi
 
 		echo -e " Dropbear       : $pdrop\e[0m"
 		echo -e " SSL/TLS        : $ssl\e[0m"
@@ -677,7 +674,7 @@ new_hwid() {
 	msg -bar
 	add_hwid "${hwid}" "${usuario}" "${diasuser}"
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 new_token() {
@@ -753,7 +750,7 @@ new_token() {
 	add_token "${toke}" "${usuario}" "${diasuser}"
 
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 
@@ -1199,7 +1196,7 @@ new_user() {
 	add_user "${nomeuser}" "${senhauser}" "${diasuser}" "${limiteuser}" #&& msg -ama "$(fun_trans "            Usuario Creado con Exito")" || msg -verm "$(fun_trans "         Error, Usuario no creado")"
 
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 
@@ -1284,7 +1281,7 @@ remove_user() {
 	rm -rf /etc/VPS-MX/controlador/Limiter.log
 	unlockall2 &>/dev/null
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 
@@ -1350,7 +1347,7 @@ remove_hwid() {
 	kill -9 $droplim &>/dev/null
 	rm_hwid "$usuario_del"
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 remove_token() {
@@ -1412,7 +1409,7 @@ remove_token() {
 	kill -9 $droplim &>/dev/null
 	rm_token "$usuario_del"
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 
@@ -1493,7 +1490,7 @@ renew_user() {
 	msg -bar
 	renew_user_fun "${useredit}" "${diasuser}" #&& msg -ama "$(fun_trans "Usuario Modificado Con Exito")" || msg -verm "$(fun_trans "Error, Usuario no Modificado")"
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 renew_hwid() {
@@ -1566,7 +1563,7 @@ renew_hwid() {
 	msg -bar
 	renovar_hwid "${useredit}" "${diasuser}"
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 renew_token() {
@@ -1638,7 +1635,7 @@ renew_token() {
 	msg -bar
 	renovar_token "${useredit}" "${diasuser}"
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 menu_renova() {
@@ -1747,7 +1744,7 @@ edit_user() {
 	msg -ne "$(fun_trans " >> Limite de Conexion"): " && echo -e "$limiteuser"
 	msg -bar
 
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 data_hwid() {
@@ -1957,15 +1954,15 @@ menudata() {
 	read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [0-3]:\e[1;33m") " cuen
 	case $cuen in
 	1)
-		data_user && msg -ne " Enter Para Continuar" && read enter
+		data_user && msg -ne " Enter Para Continuar" && read -r
 		${SCPusr}/usercodes
 		;;
 	2)
-		data_hwid && msg -ne " Enter Para Continuar" && read enter
+		data_hwid && msg -ne " Enter Para Continuar" && read -r
 		${SCPusr}/usercodes
 		;;
 	3)
-		data_token && msg -ne " Enter Para Continuar" && read enter
+		data_token && msg -ne " Enter Para Continuar" && read -r
 		${SCPusr}/usercodes
 		;;
 	0) ${SCPusr}/usercodes ;;
@@ -2382,7 +2379,7 @@ rm_vencidos() {
 	rm -rf /etc/VPS-MX/controlador/Limiter.log
 	unlockall2
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 
@@ -2455,7 +2452,7 @@ backup_ssh() {
 	esac
 	echo ""
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 backup_hwid() {
@@ -2524,7 +2521,7 @@ backup_hwid() {
 	esac
 	echo ""
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 backup_token() {
@@ -2593,7 +2590,7 @@ backup_token() {
 	esac
 	echo ""
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 
@@ -2761,7 +2758,7 @@ baner_fun() {
 		banner_off
 		;;
 	esac
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 
@@ -2793,7 +2790,7 @@ rec_total() {
 		msg -ama " NO HAY REGISTRO"
 	fi
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 
@@ -2834,7 +2831,7 @@ verif_funx() {
 	[[ -z ${VERY} ]] && verificar="\033[1;32m ACTIVADO " || verificar="\033[1;31m DESACTIVADO "
 	echo -e "            $verificar  --  CON EXITO"
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 
@@ -2878,7 +2875,7 @@ verif2_funx() {
 	[[ -z ${VERY2} ]] && desbloqueo="\033[1;32m ACTIVADO " || desbloqueo="\033[1;31m DESACTIVADO "
 	echo -e "            $desbloqueo  --  CON EXITO"
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 }
 tokenpass() {
@@ -2984,7 +2981,7 @@ case ${selection} in
 	rm -rf ${SCPusr}/Limiter2.log
 	echo -e "\033[1;32m  LOG ELIMINADO CON EXITO"
 	msg -bar
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 	;;
 18)
@@ -2998,13 +2995,13 @@ case ${selection} in
 		cat ${SCPusr}/Limiter2.log
 		msg -bar
 	}
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 	;;
 19)
 	clear
 	tokenpass
-	msg -ne " Enter Para Continuar" && read enter
+	msg -ne " Enter Para Continuar" && read -r
 	${SCPusr}/usercodes
 	;;
 esac

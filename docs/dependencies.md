@@ -56,7 +56,7 @@ Los controladores de sesiones instalados no se sustituyen en caliente.
 
 ## Limites de la revision
 
-Quedan 66 advertencias ShellCheck; 57 son variables aparentemente sin uso. Algunas
+Quedan 53 advertencias ShellCheck; 45 son variables aparentemente sin uso. Algunas
 son API compartida o referencias generadas de ShellBot; otras necesitan pruebas del
 modulo correspondiente. Tambien quedan rutas antiguas de instalacion y avisos del
 bot que no se han reescrito sin comprobar su contrato. No se silencian reglas y no

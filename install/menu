@@ -659,7 +659,7 @@ usercodes() {
 		rm -rf /etc/VPS-MX/controlador/Limiter.log &>/dev/null
 		unlockall2
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -681,7 +681,7 @@ usercodes() {
 		msg -bar
 		echo -e "\033[1;92m           ¡¡CONTADORES REINICIADOS!!"
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -840,7 +840,7 @@ usercodes() {
 		msg -ne "$(fun_trans "Usuario Seleccionado"): " && echo -ne "$usuario_del "
 		block_userfun "$usuario_del" && msg -verm "[$(fun_trans "Bloqueado")]" || msg -verd "[$(fun_trans "Desbloqueado")]"
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -956,8 +956,6 @@ usercodes() {
 			msg -bar
 			local_ip=$IP
 
-			if [[ ! -e /etc/VPS-MX/.pssl.txt ]]; then ssl="\033[1;31m[OFF]"; else ssl="\e[92m$(cat /etc/VPS-MX/.pssl.txt)"; fi
-			if [[ ! -e /etc/VPS-MX/.pdrop.txt ]]; then pdrop="\033[1;31m[OFF]"; else pdrop="\e[92m$(cat /etc/VPS-MX/.pdrop.txt)"; fi
 
 			msg -verd " $local_ip:22@$1:$1"
 			ADM_slow="/etc/VPS-MX/Slow/Key"
@@ -1149,7 +1147,7 @@ usercodes() {
 		msg -bar
 		add_hwid "${hwid}" "${usuario}" "${diasuser}"
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 	new_token() {
@@ -1225,7 +1223,7 @@ usercodes() {
 		add_token "${toke}" "${usuario}" "${diasuser}"
 
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -1671,7 +1669,7 @@ usercodes() {
 		add_user "${nomeuser}" "${senhauser}" "${diasuser}" "${limiteuser}" #&& msg -ama "$(fun_trans "            Usuario Creado con Exito")" || msg -verm "$(fun_trans "         Error, Usuario no creado")"
 
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -1756,7 +1754,7 @@ usercodes() {
 		rm -rf /etc/VPS-MX/controlador/Limiter.log
 		unlockall2 &>/dev/null
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -1822,7 +1820,7 @@ usercodes() {
 		kill -9 $droplim &>/dev/null
 		rm_hwid "$usuario_del"
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 	remove_token() {
@@ -1884,7 +1882,7 @@ usercodes() {
 		kill -9 $droplim &>/dev/null
 		rm_token "$usuario_del"
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -1965,7 +1963,7 @@ usercodes() {
 		msg -bar
 		renew_user_fun "${useredit}" "${diasuser}" #&& msg -ama "$(fun_trans "Usuario Modificado Con Exito")" || msg -verm "$(fun_trans "Error, Usuario no Modificado")"
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 	renew_hwid() {
@@ -2038,7 +2036,7 @@ usercodes() {
 		msg -bar
 		renovar_hwid "${useredit}" "${diasuser}"
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 	renew_token() {
@@ -2110,7 +2108,7 @@ usercodes() {
 		msg -bar
 		renovar_token "${useredit}" "${diasuser}"
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 	menu_renova() {
@@ -2219,7 +2217,7 @@ usercodes() {
 		msg -ne "$(fun_trans " >> Limite de Conexion"): " && echo -e "$limiteuser"
 		msg -bar
 
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 	data_hwid() {
@@ -2429,15 +2427,15 @@ usercodes() {
 		read -p " $(echo -e "\e[1;37mSeleccione Una Opcion [0-3]:\e[1;33m") " cuen
 		case $cuen in
 		1)
-			data_user && msg -ne " Enter Para Continuar" && read enter
+			data_user && msg -ne " Enter Para Continuar" && read -r
 			usercodes
 			;;
 		2)
-			data_hwid && msg -ne " Enter Para Continuar" && read enter
+			data_hwid && msg -ne " Enter Para Continuar" && read -r
 			usercodes
 			;;
 		3)
-			data_token && msg -ne " Enter Para Continuar" && read enter
+			data_token && msg -ne " Enter Para Continuar" && read -r
 			usercodes
 			;;
 		0) usercodes ;;
@@ -2854,7 +2852,7 @@ usercodes() {
 		rm -rf /etc/VPS-MX/controlador/Limiter.log
 		unlockall2
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -2927,7 +2925,7 @@ usercodes() {
 		esac
 		echo ""
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 	backup_hwid() {
@@ -2996,7 +2994,7 @@ usercodes() {
 		esac
 		echo ""
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 	backup_token() {
@@ -3065,7 +3063,7 @@ usercodes() {
 		esac
 		echo ""
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -3233,7 +3231,7 @@ usercodes() {
 			banner_off
 			;;
 		esac
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -3265,7 +3263,7 @@ usercodes() {
 			msg -ama " NO HAY REGISTRO"
 		fi
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -3306,7 +3304,7 @@ usercodes() {
 		[[ -z ${VERY} ]] && verificar="\033[1;32m ACTIVADO " || verificar="\033[1;31m DESACTIVADO "
 		echo -e "            $verificar  --  CON EXITO"
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 
@@ -3350,7 +3348,7 @@ usercodes() {
 		[[ -z ${VERY2} ]] && desbloqueo="\033[1;32m ACTIVADO " || desbloqueo="\033[1;31m DESACTIVADO "
 		echo -e "            $desbloqueo  --  CON EXITO"
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 	}
 	tokenpass() {
@@ -3458,7 +3456,7 @@ usercodes() {
 		rm -rf ${SCPusr}/Limiter2.log
 		echo -e "\033[1;32m  LOG ELIMINADO CON EXITO"
 		msg -bar
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 		;;
 	17)
@@ -3472,13 +3470,13 @@ usercodes() {
 			cat ${SCPusr}/Limiter2.log
 			msg -bar
 		}
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 		;;
 	18)
 		clear
 		tokenpass
-		msg -ne " Enter Para Continuar" && read enter
+		msg -ne " Enter Para Continuar" && read -r
 		usercodes
 		;;
 	d | 19)
@@ -3502,7 +3500,7 @@ usercodes() {
 			rm /var/www/html/${nom}.zip &>/dev/null
 			msg -bar
 			msg -verd " Usuario: ${nom}.zip eliminado"
-			msg -ne " Enter Para Continuar" && read enter
+			msg -ne " Enter Para Continuar" && read -r
 			usercodes
 		}
 		clear
@@ -4918,7 +4916,6 @@ EOF
 			service dropbear start &>/dev/null
 			service dropbear restart &>/dev/null
 			for port in $(cat /etc/VPS-MX/PortPD.log | grep -v "nobody" | cut -d' ' -f1); do
-				PIDVRF3="$(ps aux | grep pid-"$port" | grep -v grep | awk '{print $2}')"
 				Portd="$(cat /etc/VPS-MX/PortPD.log | grep -v "nobody" | cut -d' ' -f1)"
 				if [[ -z ${Portd} ]]; then
 					# systemctl start python.PD &>/dev/null
@@ -6725,7 +6722,7 @@ v2ra() {
 		mv -f ${USRdatabase}tmp ${USRdatabase}
 		msg -bar
 		service v2ray restart
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 
 	}
@@ -6771,7 +6768,7 @@ v2ra() {
 		msg -bar
 		v2ray stream
 		msg -bar
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 	}
 	dirapache="/usr/local/lib/ubuntn/apache/ver" && [[ ! -d ${dirapache} ]] && exit
@@ -6780,7 +6777,7 @@ v2ra() {
 		msg -bar
 		v2ray tls
 		msg -bar
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 	}
 	portv() {
@@ -6788,7 +6785,7 @@ v2ra() {
 		msg -bar
 		v2ray port
 		msg -bar
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 	}
 	stats() {
@@ -6796,7 +6793,7 @@ v2ra() {
 		msg -bar
 		v2ray stats
 		msg -bar
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 	}
 	unistallv2() {
@@ -6804,13 +6801,13 @@ v2ra() {
 		rm -rf /etc/VPS-MX/RegV2ray >/dev/null 2>&1
 		echo -e "\033[1;92m                  V2RAY REMOVIDO OK "
 		msg -bar
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 	}
 	infocuenta() {
 		v2ray info
 		msg -bar
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 	}
 
@@ -6878,7 +6875,7 @@ v2ra() {
 		msg -bar
 		echo -e "\e[92m           UUID AGREGADO CON EXITO "
 		msg -bar
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 	}
 
@@ -6934,7 +6931,7 @@ v2ra() {
 		echo -e "\e[92m           USUARIO RENOVADO CON EXITO "
 		msg -verd "  $uid | $nombre | $datexp "
 		msg -bar
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 	}
 
@@ -6944,7 +6941,7 @@ v2ra() {
 		invaliduuid() {
 			msg -bar
 			echo -e "\e[91m                    UUID INVALIDO \n$(msg -bar)"
-			msg -ne "Enter Para Continuar" && read enter
+			msg -ne "Enter Para Continuar" && read -r
 			v2ra
 		}
 		msg -bar
@@ -6968,7 +6965,7 @@ v2ra() {
 		sed -i "${resta}d" /etc/v2ray/config.json
 		v2ray restart >/dev/null 2>&1
 		msg -bar
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 	}
 
@@ -6989,7 +6986,7 @@ v2ra() {
 		IDEUUID="$(cat $HOST | cut -d'|' -f1)"
 		if [[ -z $RETURN ]]; then
 			echo -e "----- NINGUN USER REGISTRADO -----"
-			msg -ne "Enter Para Continuar" && read enter
+			msg -ne "Enter Para Continuar" && read -r
 			v2ra
 
 		else
@@ -7020,7 +7017,7 @@ v2ra() {
 			}
 		fi
 		msg -bar
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 	}
 	lim_port() {
@@ -7040,7 +7037,7 @@ v2ra() {
 			IDEUUID="$(cat $HOST | cut -d'|' -f1)"
 			if [[ -z $RETURN ]]; then
 				echo -e "----- NINGUN PUERTO REGISTRADO -----"
-				msg -ne "Enter Para Continuar" && read enter
+				msg -ne "Enter Para Continuar" && read -r
 				v2ra
 			else
 				i=1
@@ -7063,7 +7060,7 @@ v2ra() {
 				}
 			fi
 			msg -bar
-			msg -ne "Enter Para Continuar" && read enter
+			msg -ne "Enter Para Continuar" && read -r
 			v2ra
 		}
 		###LIM
@@ -7101,7 +7098,7 @@ v2ra() {
 			echo ""
 			echo " $portbg | $gbuser | $multiplicacion " >>/etc/VPS-MX/v2ray/lisportt.log
 			msg -bar
-			msg -ne "Enter Para Continuar" && read enter
+			msg -ne "Enter Para Continuar" && read -r
 			v2ra
 		}
 		#monitor
@@ -7154,7 +7151,7 @@ v2ra() {
 			invaliduuid() {
 				msg -bar
 				echo -e "\e[91m                PUERTO INVALIDO \n$(msg -bar)"
-				msg -ne "Enter Para Continuar" && read enter
+				msg -ne "Enter Para Continuar" && read -r
 				v2ra
 			}
 			[[ $(sed -n '/'${portbg}'/=' /etc/VPS-MX/v2ray/lisportt.log | head -1) ]] || invaliduuid
@@ -7165,7 +7162,7 @@ v2ra() {
 			lineP=$(sed -n '/'${portbg}'/=' /etc/VPS-MX/v2ray/lisportt.log)
 			sed -i "${linePre}d" /etc/VPS-MX/v2ray/lisportt.log
 			msg -bar
-			msg -ne "Enter Para Continuar" && read enter
+			msg -ne "Enter Para Continuar" && read -r
 			v2ra
 		}
 		## MENU
@@ -7210,7 +7207,7 @@ v2ra() {
 		echo -e "                    $statgen "
 		echo ""
 		msg -bar
-		msg -ne "Enter Para Continuar" && read enter
+		msg -ne "Enter Para Continuar" && read -r
 		v2ra
 
 	}
@@ -7596,11 +7593,11 @@ menuapp() {
 	case $select in
 	0) menu3 ;;
 	1)
-		onlineapp && msg -ne "Enter Para Continuar" && read enter
+		onlineapp && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	2)
-		killapp && msg -ne "Enter Para Continuar" && read enter
+		killapp && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	esac
@@ -7833,55 +7830,55 @@ read select
 	0) return 0 ;;
 
 	1)
-		funbadvpn && msg -ne "Enter Para Continuar" && read enter
+		funbadvpn && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	2)
-		funshadow && msg -ne "Enter Para Continuar" && read enter
+		funshadow && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	3)
-		funpython && msg -ne "Enter Para Continuar" && read enter
+		funpython && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	4)
-		v2ra && msg -ne "Enter Para Continuar" && read enter
+		v2ra && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	5)
-		funssl && msg -ne "Enter Para Continuar" && read enter
+		funssl && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	6)
-		fundrop && msg -ne "Enter Para Continuar" && read enter
+		fundrop && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	7)
-		${SCPinst}/squid.sh && msg -ne "Enter Para Continuar" && read enter
+		${SCPinst}/squid.sh && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	8)
-		${SCPinst}/openvpn.sh && msg -ne "Enter Para Continuar" && read enter
+		${SCPinst}/openvpn.sh && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	9)
-		${SCPinst}/slowdns.sh && msg -ne "Enter Para Continuar" && read enter
+		${SCPinst}/slowdns.sh && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	#
 	#herramientas
 	10)
-		menuapp && msg -ne "Enter Para Continuar" && read enter
+		menuapp && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	11) adminbot ;;
 	12)
-		${SCPinst}/wireguard.sh && msg -ne "Enter Para Continuar" && read enter
+		${SCPinst}/wireguard.sh && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	13) noti ;;
 	14)
-		${SCPinst}/chekuser.sh && msg -ne "Enter Para Continuar" && read enter
+		${SCPinst}/chekuser.sh && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	15)
@@ -7956,7 +7953,7 @@ EOF
 			msg -bar
 			[[ "$(ps aux | grep psiphond | grep -v grep)" ]] && msg -verd "    >> SERVIDOR-PSIPHON INSTALADO CON EXITO <<" || msg -ama "                  ERROR VERIFIQUE"
 			msg -bar
-			msg -ne "Enter Para Continuar" && read enter
+			msg -ne "Enter Para Continuar" && read -r
 			menu3
 		}
 		instalador_psiphon() {
@@ -8059,7 +8056,7 @@ EOF
 					msg -bar
 					[[ "$(ps aux | grep psiphond | grep -v grep)" ]] && msg -verd "    >> SERVIDOR-PSIPHON INSTALADO CON EXITO <<" || msg -ama "                  ERROR VERIFIQUE"
 					msg -bar
-					msg -ne "Enter Para Continuar" && read enter
+					msg -ne "Enter Para Continuar" && read -r
 					menu3
 				}
 			fi
@@ -8078,7 +8075,7 @@ EOF
 			rm /bin/psiphond &>/dev/null
 			rm /var/www/html/psi.txt &>/dev/null
 			[[ "$(ps aux | grep psiphond | grep -v grep)" ]] && echo -e "\033[1;32m        >> PSIPHON-SERVER DESINSTALADO CON EXITO << "
-			msg -ne "Enter Para Continuar" && read enter
+			msg -ne "Enter Para Continuar" && read -r
 			menu3
 		}
 
@@ -8251,11 +8248,11 @@ WantedBy=multi-user.target" >/etc/systemd/system/ws-netfree.service
 		read portproxy
 		case $portproxy in
 		1)
-			dios && msg -ne "Enter Para Continuar" && read enter
+			dios && msg -ne "Enter Para Continuar" && read -r
 			menu3
 			;;
 		2)
-			unla && msg -ne "Enter Para Continuar" && read enter
+			unla && msg -ne "Enter Para Continuar" && read -r
 			menu3
 			;;
 		0) menu3 ;;
@@ -8372,7 +8369,6 @@ EOF
 		}
 		clear
 		msg -tit
-		[[ $(ps x | grep zivpn | grep -v grep) ]] && zi="\033[1;32m[ON] " || zi="\033[1;31m[OFF]"
 		if [[ $(ps x | grep zivpn | grep -v grep) ]]; then
 
 			o=$(sed -n '5 p' /etc/zivpn/data | cut -d':' -f2)
@@ -8779,7 +8775,7 @@ EOF
 		;;
 	L | l)
         python3 /etc/VPS-MX/protocolos/hysteria2.py
-        msg -ne "Enter para continuar" && read enter
+        msg -ne "Enter para continuar" && read -r
         menu3
         ;;
 
@@ -8827,18 +8823,7 @@ NOTIFY() {
 	msg -bar
 	echo -e "\033[1;32m              ID AGREGADO CON EXITO"
 	msg -bar
-	wget -qO- ifconfig.me >/etc/VPS-MX/IP.log
-	ipt=$(less /etc/VPS-MX/IP.log) >/dev/null 2>&1
-	Nip="$(echo $ipt)"
-	NOM="$(less /etc/VPS-MX/controlador/nombre.log)"
-	NOM1="$(echo $NOM)"
-	IDB1=$(less /etc/VPS-MX/controlador/IDT.log) >/dev/null 2>&1
-	IDB2=$(echo $IDB1) >/dev/null 2>&1
-	KEY="xxxxxx"
-	URL="https://api.telegram.org/bot$KEY/sendMessage"
-	MSG="⚠️ ►► AVISO DE VPS: $NOM1 ⚠ 👉 ►► IP: $Nip 👉 ►► Usuario: $(cat /etc/VPS-MX/message.txt) 👉 ►► MENSAJE DE PRUEBA 🔰 ►► NOTI-BOT ACTIVADO CORRECTAMENTE"
-	# curl -s --max-time 10 -d "chat_id=$IDB2&disable_web_page_preview=1&text=$MSG" $URL &>/dev/null
-	echo -e "\033[1;34m            SE ENVIO MENSAJE DE PRUEBA "
+	printf '%s\n' 'Netfree: configuracion guardada; el envio de prueba no esta implementado.'
 	touch /etc/noty
 }
 
@@ -8855,7 +8840,7 @@ noti() {
 	case $selectos in
 	0) menu3 ;;
 	1)
-		NOTIFY && msg -ne "Enter Para Continuar" && read enter
+		NOTIFY && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	2)
@@ -8915,11 +8900,11 @@ adminbot() {
 	case $select in
 	0) menu3 ;;
 	1)
-		activar && msg -ne "Enter Para Continuar" && read enter
+		activar && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	2)
-		killbot && msg -ne "Enter Para Continuar" && read enter
+		killbot && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	esac
@@ -8960,7 +8945,7 @@ extra() {
 	1) horas ;;
 	2) monhtop ;;
 	3)
-		${SCPfrm}/ports.sh && msg -ne "Enter Para Continuar" && read enter
+		${SCPfrm}/ports.sh && msg -ne "Enter Para Continuar" && read -r
 		menu3
 		;;
 	4) if [[ -x "${SCPfrm}/paysnd.sh" ]]; then "${SCPfrm}/paysnd.sh"; else msg -ama "Modulo opcional no instalado"; fi ;;
@@ -9668,5 +9653,5 @@ case ${selection} in
 9) remove_script ;;
 0) cd $HOME && exit 0 ;;
 esac
-msg -ne "Enter Para Continuar" && read enter
+msg -ne "Enter Para Continuar" && read -r
 ${SCPdir}/menu

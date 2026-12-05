@@ -8,7 +8,8 @@ export PATH
 SCPdir="/etc/VPS-MX" && [[ ! -d ${SCPdir} ]] && exit 1
 SCPusr="${SCPdir}/controlador" && [[ ! -d ${SCPusr} ]] && mkdir ${SCPusr}
 SCPfrm="${SCPdir}/herramientas" && [[ ! -d ${SCPfrm} ]] && mkdir ${SCPfrm}
-SCPinst="${SCPdir}/protocolos" && [[ ! -d ${SCPfrm} ]] && mkdir ${SCPfrm}
+SCPinst="${SCPdir}/protocolos"
+[[ -d "$SCPinst" ]] || mkdir -p -- "$SCPinst" || exit 1
 
 BARRA1="\\e[0;31m--------------------------------------------------------------------\\e[0m"
 

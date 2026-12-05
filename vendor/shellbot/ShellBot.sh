@@ -1967,7 +1967,7 @@ ShellBot.init()
     ShellBot.forwardMessage()
     {
     	# Variáveis locais
-    	local chat_id form_chat_id disable_notification message_id jq_obj
+		local chat_id from_chat_id disable_notification message_id jq_obj
     	
     	# Lê os parâmetros da função
         local param

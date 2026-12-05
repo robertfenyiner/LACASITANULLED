@@ -186,3 +186,52 @@ Referencias: `docs/common-mistakes.md` -> `1. Unquoted Variables` -> `Solution`;
 `docs/shellcheck-reference.md` -> `SC2046: Quote Command Substitutions`.
 Para SC2053/SC2206/SC2124 se aplican las mismas pautas de comillas/arrays y pruebas
 de contrato; la skill instalada no incluye una subseccion especifica para cada codigo.
+
+
+## Quinta ronda: 66 advertencias pendientes
+
+Resultado: **53 advertencias, cero errores**, en 56 fuentes Bash; antes habia 66.
+Se mantienen visibles los avisos: no se han deshabilitado reglas ni agregado usos
+ficticios para reducir el contador. Quedan 45 SC2034, cinco SC2120 y tres SC2154.
+
+- Cuatro modulos comprobaban/creaban herramientas al preparar protocolos.
+  Ahora crean la carpeta correcta, citan su ruta y se detienen si falla mkdir.
+- ShellBot.forwardMessage declaraba form_chat_id pero asignaba from_chat_id:
+  la llamada filtraba su origen a una variable global y podia reutilizarlo despues.
+  La variable correcta es local; las pruebas rechazan origen ausente aun cuando
+  exista un valor global residual. La biblioteca se publica sin activar el bot.
+- El instalador heredado go.sh identificaba arquitectura pero siempre descargaba
+  el mismo archivo V2Ray amd64, incluso para Xray. Ahora rechaza esas peticiones
+  incompatibles antes de tocar staging o red; mantiene la ruta de archivo local.
+  El actualizador moderno sigue siendo la ruta normal sin argumentos.
+- NOTIFY conserva nombre/ID/configuracion, pero no anuncia un mensaje enviado:
+  su curl estaba comentado. Se retiran el payload sin consumidor y una consulta
+  externa de IP que no intervenia en ninguna operacion activa.
+- Retiradas lecturas/sondeos de estados sin salida ni consumidor en el resumen
+  de cuentas y en dos ramas opcionales. Las pausas Enter usan read -r sin guardar
+  una variable inutil; no consumen una segunda linea por una barra invertida.
+
+Pruebas: 91 unittest aislados, bash -n y verificacion de manifiesto/rutas. Las
+nuevas pruebas usan directorios temporales y curl/mkdir/errores simulados. No
+ejecutan instaladores, Telegram, cuentas reales ni cambios de red.
+
+Despliegue limitado a seis archivos administrativos con comparacion exacta
+contra codex/before-warnings66-20261204 y respaldo fechado. No se reemplazan
+controladores en ejecucion, no se instala la biblioteca ShellBot ausente y no
+se reinician/recargan SSH, Stunnel, BadVPN, Fail2ban ni modulos opcionales.
+
+Los restantes SC2034 incluyen namerefs/TIMEUS, campos descartados de parsers,
+declaraciones antiguas del SDK y estados compartidos. SC2154 incluye arrays que
+genera ShellBot al recibir actualizaciones. SC2120 incluye interfaces con
+argumentos opcionales y funciones anidadas. No se consideran todos inocuos ni
+imposibles de corregir: cambiar su contrato requiere pruebas de sus consumidores
+dinamicos. No se borraron locales del SDK que pueden proteger el ambito de una
+llamada sin haber comprobado ese contrato. Este recuento tampoco cubre las
+2294 recomendaciones informativas y 1153 de estilo.
+
+Referencias de la habilidad bash-script-validator:
+- docs/common-mistakes.md -> 1. Unquoted Variables -> Solution (rutas citadas).
+- docs/common-mistakes.md -> 2. Not Checking Command Success -> Solution
+  (fallos de creacion y arquitectura incompatibles; aplicacion contextual).
+Para SC2034/SC2120/SC2154 no hay subseccion especifica en esa referencia local;
+se validaron consumidores y comportamiento mediante los fixtures descritos.
