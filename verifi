@@ -17,13 +17,14 @@ for u in `cat /etc/passwd|grep 'home'|grep 'false'|grep -v 'syslog'|awk -F ':' '
 droppids () {
 local pids
 
-local portasVAR=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" |grep -v "COMMAND" | grep "LISTEN")
+local portasVAR
+portasVAR=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" |grep -v "COMMAND" | grep "LISTEN")
 local NOREPEAT
 local reQ
 local Port
 while read port; do
 reQ=$(echo ${port}|awk '{print $1}')
-Port=$(echo {$port} | awk '{print $9}' | awk -F ":" '{print $2}')
+Port=$(printf '%s\n' "$port" | awk '{print $9}' | awk -F ":" '{print $2}')
 [[ $(echo -e $NOREPEAT|grep -w "$Port") ]] && continue
 NOREPEAT+="$Port\n"
 case ${reQ} in
@@ -120,13 +121,14 @@ fi
 dropbear_pids () {
 local pids
 
-local portasVAR=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" |grep -v "COMMAND" | grep "LISTEN")
+local portasVAR
+portasVAR=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" |grep -v "COMMAND" | grep "LISTEN")
 local NOREPEAT
 local reQ
 local Port
 while read port; do
 reQ=$(echo ${port}|awk '{print $1}')
-Port=$(echo {$port} | awk '{print $9}' | awk -F ":" '{print $2}')
+Port=$(printf '%s\n' "$port" | awk '{print $9}' | awk -F ":" '{print $2}')
 [[ $(echo -e $NOREPEAT|grep -w "$Port") ]] && continue
 NOREPEAT+="$Port\n"
 case ${reQ} in
@@ -224,21 +226,24 @@ usuarios_activos=($(mostrar_usuarios))
     unset ONLINES
 	unset BLOQUEADO
     #[[ -e ${MyTIME} ]] && source ${MyTIME}
-    local TimeNOW=$(date +%s)
+    local TimeNOW
+    TimeNOW=$(date +%s)
     # INICIA VERIFICAȃO
     
 		while read user; do
            echo -ne "\033[1;33mUSUARIO: \033[1;32m$user "
-           if [[ ! $(echo $(mostrar_usuarios)|grep -w "$user") ]]; then
+           if [[ ! $(mostrar_usuarios|grep -w "$user") ]]; then
               echo -e "\033[1;31mNO EXISTE"
               continue
            fi
-           local DataUser=$(chage -l "${user}" |grep -i co|awk -F ":" '{print $2}')
+           local DataUser
+           DataUser=$(chage -l "${user}" |grep -i co|awk -F ":" '{print $2}')
            if [[ ! -z "$(echo $DataUser|grep never)" ]]; then
                echo -e "\033[1;31mILIMITADO" 
                continue
            fi
-           local DataSEC=$(date +%s --date="$DataUser")
+           local DataSEC
+           DataSEC=$(date +%s --date="$DataUser")
            if [[ "$DataSEC" -lt "$TimeNOW" ]]; then
               EXPIRED="1+"          
               block_userfun $user -loked && echo " $user (EXPIRADO) $(date +%r--%d/%m/%y)" >> $LIMITERLOG && echo " $user (EXPIRADO) $(date +%r--%d/%m/%y)" >> $LIMITERLOG2 && KEY="xxxxxx"
@@ -261,7 +266,8 @@ pkill -u $user
               [[ -z "${TIMEUS[$user]}" ]] && local TIMEUS[$user]=0
               [[ "${TIMEUS[$user]}" != +([0-9]) ]] && local TIMEUS[$user]=0
               local TIMEUS[$user]="$((300+${TIMEUS[$user]}))"
-              local VARS="$(cat ${MyTIME}|grep -w -v "$user")"
+              local VARS
+              VARS="$(cat ${MyTIME}|grep -w -v "$user")"
               echo "TIMEUS[$user]='${TIMEUS[$user]}'" > ${MyTIME}
              for variavel in $(echo ${VARS}); do echo "${variavel}" >> ${MyTIME}; done
             fi           
@@ -269,7 +275,8 @@ pkill -u $user
            [[ -z "${limite[$user]}" ]] && continue
            [[ "${limite[$user]}" != +([0-9]) ]] && continue
            if [[ "${conexao[$user]}" -gt "${limite[$user]}" ]]; then
-           local lock=$(block_userfun $user -loked)
+           local lock
+           lock=$(block_userfun $user -loked)
            pkill -u $user
 		   
 		   droplim=`dropbear_pids|grep -w "$user"|cut -d'|' -f2` 

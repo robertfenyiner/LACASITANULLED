@@ -59,7 +59,7 @@ readonly -A _SHELLBOT_=(
 while read _pkg_ _ver_; do
 	if command -v $_pkg_ &>/dev/null; then
 		if [[ $($_pkg_ --version 2>&1) =~ [0-9]+\.[0-9]+ ]]; then
-			if ! awk 'BEGIN { exit ARGV[1] < ARGV[2] }' $BASH_REMATCH $_ver_; then
+			if ! awk 'BEGIN { exit ARGV[1] < ARGV[2] }' ${BASH_REMATCH[0]} $_ver_; then
 				printf "%s: erro: requer o pacote '%s %s' ou superior.\n" ${_SHELLBOT_[name]} $_pkg_ $_ver_ 1>&2
 				exit 1
 			fi
@@ -129,7 +129,8 @@ declare _VAR_INIT_
 Json() { local obj=$(jq -Mc "$1" <<< "${*:2}"); obj=${obj#\"}; echo "${obj%\"}"; }
 
 SetDelmValues(){ 
-	local obj=$(jq "[..|select(type == \"string\" or type == \"number\" or type == \"boolean\")|tostring]|join(\"${_BOT_DELM_/\"/\\\"}\")" <<< "$1")
+	local obj
+	obj=$(jq "[..|select(type == \"string\" or type == \"number\" or type == \"boolean\")|tostring]|join(\"${_BOT_DELM_/\"/\\\"}\")" <<< "$1")
 	obj=${obj#\"}; echo "${obj%\"}"
 }
 
@@ -361,8 +362,8 @@ CreateLog()
 		[[ $fmt ]] && { echo "$fmt" >> "$_BOT_LOG_FILE_" || MessageError API; }
 
 		# Limpa objetos
-		fid= fbot= fname= fuser= lcode= cid= ctype= 
-		ctitle= mid= mdate= mtext= etype= obj= oid=
+		fid='' fbot='' fname='' fuser='' lcode='' cid='' ctype=''
+		ctitle='' mid='' mdate='' mtext='' etype='' obj='' oid=''
 	done
 
 	return $?
@@ -378,8 +379,8 @@ MethodReturn()
 			local key val vars vals i obj
 			return=()
 
-			mapfile -t vars <<< $(GetAllKeys "$1")
-			mapfile -t vals <<< $(GetAllValues "$1")
+			mapfile -t vars <<< "$(GetAllKeys "$1")"
+			mapfile -t vals <<< "$(GetAllValues "$1")"
 
 			for i in "${!vars[@]}"; do
 				key=${vars[$i]//[0-9\[\]]/}
@@ -469,9 +470,9 @@ FlushOffset()
 	local sid eid jq_obj
 
 	while :; do
-		jq_obj=$(ShellBot.getUpdates --limit 100 --offset $(ShellBot.OffsetNext))
-		IFS=' ' read -a update_id <<< $(jq -r '.result|.[]|.update_id' <<< $jq_obj)
-		[[ $update_id ]] || break
+		jq_obj=$(ShellBot.getUpdates --limit 100 --offset "$(ShellBot.OffsetNext)")
+		IFS=' ' read -a update_id <<< "$(jq -r '.result|.[]|.update_id' <<< $jq_obj)"
+		[[ ${update_id[0]} ]] || break
 		sid=${sid:-${update_id[0]}}
 		eid=${update_id[-1]}
 	done
@@ -553,7 +554,8 @@ ShellBot.init()
 	# Verifica se o bot já foi inicializado.
 	[[ $_SHELLBOT_INIT_ ]] && MessageError API "$_ERR_BOT_ALREADY_INIT_"
 
-	local param=$(getopt --name "$FUNCNAME" \
+    local param
+    param=$(getopt --name "${FUNCNAME[0]}" \
 						 --options 't:mfsu:l:o:r:d:' \
 						 --longoptions 'token:,
 										monitor,
@@ -671,7 +673,7 @@ ShellBot.init()
 	# Inicializa as funções para chamadas aos métodos da API do telegram.
 	ShellBot.ListUpdates(){ echo "${!update_id[@]}"; }
 	ShellBot.TotalUpdates(){ echo ${#update_id[@]}; }
-	ShellBot.OffsetEnd(){ local -i offset=${update_id[@]: -1}; echo $offset; }
+	ShellBot.OffsetEnd(){ local -i offset=${update_id[*]: -1}; echo $offset; }
 	ShellBot.OffsetNext(){ echo $((${update_id[@]: -1}+1)); }
    	
 	ShellBot.token() { echo "${_BOT_INFO_[0]}"; }
@@ -702,7 +704,8 @@ ShellBot.init()
     {
     	local function data handle args
     
-		local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'f:a:d:' \
 								--longoptions	'function:,
 												args:,
@@ -748,7 +751,8 @@ ShellBot.init()
     {
     	local cmd data
     
-		local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'c:d:' \
 								--longoptions	'command:,
 												callback_data:' \
@@ -788,7 +792,8 @@ ShellBot.init()
     {
     	local data flag cmd
 
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							--options 'd' \
 							--longoptions 'callback_data' \
 							-- "$@")
@@ -857,7 +862,8 @@ ShellBot.init()
     {
     	local url certificate max_connections allowed_updates jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'u:c:m:a:' \
 							 --longoptions 'url:, 
     										certificate:,
@@ -914,7 +920,8 @@ ShellBot.init()
     {
     	local chat_id photo jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:p:' \
 							 --longoptions 'chat_id:,photo:' \
 							 -- "$@")
@@ -957,7 +964,8 @@ ShellBot.init()
     {
     	local chat_id jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:' \
 							 --longoptions 'chat_id:' \
 							 -- "$@")
@@ -994,7 +1002,8 @@ ShellBot.init()
     	
     	local chat_id title jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:t:' \
 							 --longoptions 'chat_id:,title:' \
 							 -- "$@")
@@ -1038,7 +1047,8 @@ ShellBot.init()
     	
     	local chat_id description jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:d:' \
 							 --longoptions 'chat_id:,description:' \
 							 -- "$@")
@@ -1081,7 +1091,8 @@ ShellBot.init()
     	
     	local chat_id message_id disable_notification jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:m:n:' \
 							 --longoptions 'chat_id:,
 											message_id:,
@@ -1132,7 +1143,8 @@ ShellBot.init()
     {
     	local chat_id jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:' \
 							 --longoptions 'chat_id:' \
 							 -- "$@")
@@ -1167,7 +1179,8 @@ ShellBot.init()
     {
     	local chat_id user_id until_date permissions jq_obj
     
-    	local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'c:u:d:p:' \
 								--longoptions 'chat_id:,
 												user_id:,
@@ -1230,7 +1243,8 @@ ShellBot.init()
     			can_restrict_members can_pin_messages can_promote_members \
 				jq_obj
     
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:u:i:p:e:d:v:r:f:m:' \
 							 --longoptions 'chat_id:,
     										user_id:,
@@ -1330,7 +1344,8 @@ ShellBot.init()
     {
     	local chat_id jq_obj
     
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:' \
 							 --longoptions 'chat_id:' \
 							 -- "$@")
@@ -1367,7 +1382,8 @@ ShellBot.init()
     	local chat_id video_note duration length disable_notification \
     			reply_to_message_id reply_markup jq_obj
     
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:v:t:l:n:r:k:' \
 							 --longoptions 'chat_id:,
     										video_note:,
@@ -1449,7 +1465,8 @@ ShellBot.init()
         local 	__button __line __text __url __callback_data \
                 __switch_inline_query __switch_inline_query_current_chat
     
-        local __param=$(getopt 	--name "$FUNCNAME" \
+        local __param
+        __param=$(getopt 	--name "${FUNCNAME[0]}" \
 							 	--options 'b:l:t:u:c:q:s:' \
 							 	--longoptions 'button:,
 												line:,
@@ -1531,7 +1548,8 @@ ShellBot.init()
     {
     	local __button __keyboard
 
-        local __param=$(getopt 	--name "$FUNCNAME" \
+        local __param
+        __param=$(getopt 	--name "${FUNCNAME[0]}" \
 							 	--options 'b:' \
 							 	--longoptions 'button:' \
 							 	-- "$@")
@@ -1573,7 +1591,8 @@ ShellBot.init()
     {
     	local callback_query_id text show_alert url cache_time jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:t:s:u:e:' \
     						 --longoptions 'callback_query_id:,
     										text:,
@@ -1640,7 +1659,8 @@ ShellBot.init()
     	local __button __resize_keyboard __on_time_keyboard __selective __keyboard
     	
     	# Lê os parâmetros da função.
-    	local __param=$(getopt 	--name "$FUNCNAME" \
+        local __param
+        __param=$(getopt 	--name "${FUNCNAME[0]}" \
 							 	--options 'b:r:t:s:' \
     						 	--longoptions 'button:,
     										resize_keyboard:,
@@ -1716,7 +1736,8 @@ ShellBot.init()
 	{
 		local __text __contact __location __button __line __request_poll
 
-		local __param=$(getopt	--name "$FUNCNAME"	\
+        local __param
+        __param=$(getopt	--name "${FUNCNAME[0]}"	\
 								--options 'b:l:t:c:o:r:'	\
 								--longoptions 'button:,
 												line:,
@@ -1791,7 +1812,8 @@ ShellBot.init()
 	{
 		local selective
 
-		local param=$(getopt 	--name "$FUNCNAME" 			\
+        local param
+        param=$(getopt 	--name "${FUNCNAME[0]}" 			\
 								--options 's:' 				\
 								--longoptions 'selective:' 	\
 								-- "$@")
@@ -1822,7 +1844,8 @@ ShellBot.init()
 	{
 		local selective
 
-		local param=$(getopt 	--name "$FUNCNAME" 			\
+        local param
+        param=$(getopt 	--name "${FUNCNAME[0]}" 			\
 								--options 's:' 				\
 								--longoptions 'selective:' 	\
 								-- "$@")
@@ -1857,7 +1880,8 @@ ShellBot.init()
 		local disable_notification reply_to_message_id reply_markup jq_obj
     	
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:t:p:w:n:r:k:' \
 							 --longoptions 'chat_id:,
     										text:,
@@ -1946,7 +1970,8 @@ ShellBot.init()
     	local chat_id form_chat_id disable_notification message_id jq_obj
     	
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:f:n:m:' \
     						 --longoptions 'chat_id:,
     										from_chat_id:,
@@ -2015,7 +2040,8 @@ ShellBot.init()
 		local parse_mode reply_to_message_id reply_markup jq_obj
 
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:p:t:m:n:r:k:' \
     						 --longoptions 'chat_id:, 
     										photo:,
@@ -2103,7 +2129,8 @@ ShellBot.init()
 		local parse_mode disable_notification reply_to_message_id reply_markup jq_obj
     	
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:a:t:m:d:e:i:n:r:k' \
     						 --longoptions 'chat_id:,
     										audio:,
@@ -2210,7 +2237,8 @@ ShellBot.init()
 		local parse_mode reply_to_message_id reply_markup jq_obj
     	
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:d:t:m:n:r:k:' \
     						 --longoptions 'chat_id:,
 											document:,
@@ -2295,7 +2323,8 @@ ShellBot.init()
     	local chat_id sticker disable_notification reply_to_message_id reply_markup jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:s:n:r:k:' \
     						 --longoptions 'chat_id:,
     										sticker:,
@@ -2365,7 +2394,8 @@ ShellBot.init()
 	{
 		local name jq_obj
 		
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'n:' \
 							 --longoptions 'name:' \
 							 -- "$@")
@@ -2402,7 +2432,8 @@ ShellBot.init()
 	{
 		local user_id png_sticker jq_obj
 		
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'u:s:' \
 							 --longoptions 'user_id:,
 											png_sticker:' \
@@ -2449,7 +2480,8 @@ ShellBot.init()
 	{
 		local sticker position jq_obj
 
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 's:p:' \
 							 --longoptions 'sticker:,
 											position:' \
@@ -2495,7 +2527,8 @@ ShellBot.init()
 	{
 		local sticker jq_obj
 
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 's:' \
 							 --longoptions 'sticker:' \
 							 -- "$@")
@@ -2533,7 +2566,8 @@ ShellBot.init()
 
 		local point x_shift y_shift scale zoom
 		
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'p:x:y:s:z:' \
 							 --longoptions 'point:,
 											x_shift:,
@@ -2596,7 +2630,8 @@ _EOF
 	{
 		local user_id name title png_sticker emojis contains_masks mask_position jq_obj
 		
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'u:n:t:s:e:c:m:' \
 							 --longoptions 'user_id:,
 											name:,
@@ -2677,7 +2712,8 @@ _EOF
 	{
 		local user_id name png_sticker emojis mask_position jq_obj
 		
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'u:n:s:e:m:' \
 							 --longoptions 'user_id:,
 											name:,
@@ -2748,7 +2784,8 @@ _EOF
 		local parse_mode reply_to_message_id reply_markup jq_obj supports_streaming
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:v:d:w:h:t:m:n:r:k:s:' \
 							 --longoptions 'chat_id:,
     										video:,
@@ -2866,7 +2903,8 @@ _EOF
 		local parse_mode reply_to_message_id reply_markup jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:v:t:m:d:n:r:k:' \
     						 --longoptions 'chat_id:,
     										voice:,
@@ -2962,7 +3000,8 @@ _EOF
 		local disable_notification reply_to_message_id reply_markup jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:l:g:p:n:r:k:' \
     						 --longoptions 'chat_id:,
     										latitude:,
@@ -3053,7 +3092,8 @@ _EOF
     	local chat_id latitude longitude title address foursquare_id disable_notification reply_to_message_id reply_markup jq_obj
     	
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:l:g:i:a:f:n:r:k:' \
     						 --longoptions 'chat_id:,
     										latitude:,
@@ -3156,7 +3196,8 @@ _EOF
     	local chat_id phone_number first_name last_name disable_notification reply_to_message_id reply_markup jq_obj
     	
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:p:f:l:n:r:k:' \
     						 --longoptions 'chat_id:,
     										phone_number:,
@@ -3242,7 +3283,8 @@ _EOF
     	local chat_id action jq_obj
     	
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:a:' \
     						 --longoptions 'chat_id:,
     										action:' \
@@ -3292,7 +3334,8 @@ _EOF
     	local user_id offset limit ind last index max item total jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'u:o:l:' \
     						 --longoptions 'user_id:,
     										offset:,
@@ -3351,7 +3394,8 @@ _EOF
     	local file_id jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'f:' \
     						 --longoptions 'file_id:' \
     						 -- "$@")
@@ -3394,7 +3438,8 @@ _EOF
     	local chat_id user_id until_date jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:u:d:' \
     						 --longoptions 'chat_id:,
     										user_id:,
@@ -3453,7 +3498,8 @@ _EOF
     	local chat_id jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:' \
     						 --longoptions 'chat_id:' \
     						 -- "$@")
@@ -3492,7 +3538,8 @@ _EOF
     	local chat_id user_id jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:u:' \
     						 --longoptions 'chat_id:,
     										user_id:' \
@@ -3540,7 +3587,8 @@ _EOF
     	local chat_id jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:' \
     						 --longoptions 'chat_id:' \
     						 -- "$@")
@@ -3579,7 +3627,8 @@ _EOF
     	local chat_id total key index jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:' \
     						 --longoptions 'chat_id:' \
     						 -- "$@")
@@ -3618,7 +3667,8 @@ _EOF
     	local chat_id jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:' \
     						 --longoptions 'chat_id:' \
     						 -- "$@")
@@ -3657,7 +3707,8 @@ _EOF
     	local chat_id user_id jq_obj
     
     	# Lê os parâmetros da função
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:u:' \
     						 --longoptions 'chat_id:,
     						 				user_id:' \
@@ -3703,7 +3754,8 @@ _EOF
     {
     	local chat_id message_id inline_message_id text parse_mode disable_web_page_preview reply_markup jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:m:i:t:p:w:r:' \
     						 --longoptions 'chat_id:,
     										message_id:,
@@ -3785,7 +3837,8 @@ _EOF
     	local chat_id message_id inline_message_id 
 		local parse_mode caption reply_markup jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:m:i:t:p:r:' \
     						 --longoptions 'chat_id:,
     										message_id:,
@@ -3855,7 +3908,8 @@ _EOF
     {
     	local chat_id message_id inline_message_id reply_markup jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:m:i:r:' \
     						 --longoptions 'chat_id:,
     										message_id:,
@@ -3915,7 +3969,8 @@ _EOF
     {
     	local chat_id message_id jq_obj
     	
-    	local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 							 --options 'c:m:' \
     						 --longoptions 'chat_id:,
     										message_id:' \
@@ -3961,7 +4016,8 @@ _EOF
 		local file_path dir ext file jq_obj
 		local uri="https://api.telegram.org/file/bot$_TOKEN_"
 
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 								--options 'f:d:' \
 								--longoptions 'file_path:,
 												dir:' \
@@ -3974,7 +4030,7 @@ _EOF
 			case $1 in
 				-f|--file_path)
 					[[ $2 =~ \.[^.]+$ ]]
-					ext=$BASH_REMATCH
+					ext=${BASH_REMATCH[0]}
 					file_path=$2
 					shift 2
 					;;
@@ -4019,7 +4075,8 @@ _EOF
 		local chat_id message_id inline_message_id
 		local latitude longitude reply_markup jq_obj
 		
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 								--options 'c:m:i:l:g:r:' \
 								--longoptions 'chat_id:,
 												message_id:,
@@ -4094,7 +4151,8 @@ _EOF
 	{
 		local chat_id message_id inline_message_id reply_markup jq_obj
 		
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 								--options 'c:m:i:r:' \
 								--longoptions 'chat_id:,
 												message_id:,
@@ -4153,7 +4211,8 @@ _EOF
 	{
 		local chat_id sticker_set_name jq_obj
 
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 								--options 'c:s:' \
 								--longoptions 'chat_id:,
 												sticker_set_name:' \
@@ -4195,7 +4254,8 @@ _EOF
 	{
 		local chat_id jq_obj
 
-		local param=$(getopt --name "$FUNCNAME" \
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" \
 								--options 'c:' \
 								--longoptions 'chat_id:' \
 								-- "$@")
@@ -4230,7 +4290,8 @@ _EOF
 		local __type __input __media __caption __parse_mode __thumb __width 
 		local __height __duration __supports_streaming __performer __title
 
-		local __param=$(getopt --name "$FUNCNAME" \
+        local __param
+        __param=$(getopt --name "${FUNCNAME[0]}" \
 								--options 't:i:m:c:p:b:w:h:d:s:f:e:' \
 								--longoptions 'type:,
 												input:,
@@ -4339,7 +4400,8 @@ _EOF
 	{
 		local chat_id media disable_notification reply_to_message_id jq_obj
 		
-		local param=$(getopt 	--name "$FUNCNAME" \
+        local param
+        param=$(getopt 	--name "${FUNCNAME[0]}" \
 								--options 'c:m:n:r:' \
 								--longoptions 'chat_id:,
 												media:,
@@ -4397,7 +4459,8 @@ _EOF
 	{
 		local chat_id message_id inline_message_id media reply_markup jq_obj
 
-		local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'c:i:n:m:k:' \
 								--longoptions	'chat_id:,
 												message_id:,
@@ -4467,7 +4530,8 @@ _EOF
 		local thumb caption parse_mode disable_notification 
 		local reply_to_message_id reply_markup jq_obj
 		
-		local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'c:a:d:w:h:b:o:p:n:r:k:' \
 								--longoptions 'chat_id:,
 												animation:,
@@ -4574,7 +4638,8 @@ _EOF
 		local next_offset switch_pm_text switch_pm_parameter
 		local jq_obj
 
-		local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'i:r:c:p:o:s:m:' \
 								--longoptions 'inline_query_id:,
 												results:,
@@ -4636,7 +4701,7 @@ _EOF
 		local __video_duration __video_file_id __video_height __video_url
 		local __video_width __voice_duration __voice_file_id __voice_url
 
-		local __param=$(getopt	--name "$FUNCNAME" \
+        local __param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'i:t:l:c:k:p:r:d:m:b:s:x:w:v:z:y:q:a:f:u:g:o:n:h:j:e:
 											N:R:D:A:X:G:C:Q:L:Y:E:V:H:Z:T:F:U:M:S:O:I:K:B:P:J:W:' \
 								--longoptions 'input:,
@@ -4826,7 +4891,8 @@ _EOF
 		local latitude longitude live_period title address foursquare_id
 		local foursquare_type phone_number first_name last_name vcard
 
-		local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 't:p:w:l:v:e:a:f:q:n:m:s:d:' \
 								--longoptions 'message_text:,
 												parse_mode:,
@@ -4893,7 +4959,8 @@ _EOF
 		local can_send_other_messages can_add_web_page_previews json
 		local can_change_info can_invite_users can_pin_messages
 
-		local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'm:d:l:o:w:c:i:p:' \
 								--longoptions 'can_send_messages:,
 												can_send_media_messages:,
@@ -4943,7 +5010,8 @@ _EOF
 	{
 		local chat_id permissions jq_obj
 
-		local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'c:p:' \
 								--longoptions 'chat_id:,permissions:' \
 								-- "$@")
@@ -4979,7 +5047,8 @@ _EOF
 	{
 		local chat_id user_id custom_title jq_obj
 
-		local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'c:u:t:' \
 								--longoptions 'chat_id:,
 												user_id:,
@@ -5022,7 +5091,8 @@ _EOF
 		local is_closed disable_notification reply_to_message_id
 		local explanation explanation_parse_mode open_period close_date
 
-		local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 'c:q:o:a:k:t:m:i:x:z:p:d:l:n:r:' \
 								--longoptions 'chat_id:,
 												question:,
@@ -5099,7 +5169,8 @@ _EOF
 	{
 		local type
 
-		local param=$(getopt --name "$FUNCNAME" --options 't:' --longoptions 'type:' -- "$@")
+        local param
+        param=$(getopt --name "${FUNCNAME[0]}" --options 't:' --longoptions 'type:' -- "$@")
 
 		eval set -- "$param"
 
@@ -5124,7 +5195,8 @@ _EOF
 		local chat_id disable_notification reply_to_message_id 
 		local reply_markup jq_obj emoji
 
-		local param=$(getopt 	--name "$FUNCNAME" \
+        local param
+        param=$(getopt 	--name "${FUNCNAME[0]}" \
 								--options 'c:e:n:r:k:' \
 								--longoptions 'chat_id:,
 												emoji:,
@@ -5166,7 +5238,8 @@ _EOF
 
 	ShellBot.getMyCommands()
 	{
-		local jq_obj=$(curl $_CURL_OPT_ POST $_API_TELEGRAM_/${FUNCNAME#*.})
+		local jq_obj
+		jq_obj=$(curl $_CURL_OPT_ POST $_API_TELEGRAM_/${FUNCNAME#*.})
     	MethodReturn "$jq_obj" || MessageError TG "$jq_obj"
     	return $?
 	}
@@ -5175,7 +5248,8 @@ _EOF
 	{
 		local jq_obj commands
 
-		local param=$(getopt 	--name "$FUNCNAME" \
+        local param
+        param=$(getopt 	--name "${FUNCNAME[0]}" \
 								--options 'c:' \
 								--longoptions 'commands:' \
 								-- "$@")
@@ -5206,7 +5280,8 @@ _EOF
 	{
 		local __command __description __list
 		
-		local __param=$(getopt 	--name "$FUNCNAME" \
+        local __param
+        __param=$(getopt 	--name "${FUNCNAME[0]}" \
 								--options 'l:c:d:' \
 								--longoptions 'list:,
 												command:,
@@ -5255,7 +5330,8 @@ _EOF
 		local forward_message reply_markup continue i
 		local author_signature bot_action auth_file
 
-		local param=$(getopt	--name "$FUNCNAME" \
+        local param
+        param=$(getopt	--name "${FUNCNAME[0]}" \
 								--options 's:a:z:c:i:u:h:v:y:l:m:b:t:n:f:p:q:r:g:o:e:d:w:j:x:R:S:F:K:P:E:A:C:B:T:' \
 								--longoptions	'name:,
 												action:,
@@ -5455,7 +5531,7 @@ _EOF
 		i=${_BOT_RULES_INDEX_:=0}
 
 		_BOT_RULES_[$i:source]=${BASH_SOURCE[1]##*/}
-		_BOT_RULES_[$i:line]=${BASH_LINENO}
+		_BOT_RULES_[$i:line]=${BASH_LINENO[0]}
 		_BOT_RULES_[$i:name]=${name}
 		_BOT_RULES_[$i:action]=${action}
 		_BOT_RULES_[$i:action_args]=${action_args}
@@ -5511,7 +5587,8 @@ _EOF
 		local u_message_chat_type u_message_date u_message_entities_type
 		local u_message_mime_type u_message_author_signature
 
-		local 	param=$(getopt	--name "$FUNCNAME" \
+        local param
+            param=$(getopt	--name "${FUNCNAME[0]}" \
 									--options 'u:' \
 									--longoptions 'update_id:' \
 									-- "$@")
@@ -5673,7 +5750,7 @@ _EOF
 				while read -r line; do
 					user=${line%%*( )#*}
 					[[ $user != *( )#* ]] 													&&
-					[[ $user == $u_message_from_id || $user == $u_message_from_username	]] 	&& break 2
+					[[ $user == "$u_message_from_id" || $user == "$u_message_from_username"	]] 	&& break 2
 				done < "$file"
 			done
 
@@ -5750,16 +5827,16 @@ _EOF
 			for dt in ${match//|/ }; do
 
 				IFS='-' read sdate edate <<< $dt
-				IFS='/' read -a sdate <<< $sdate
-				IFS='/' read -a edate <<< $edate
+				IFS='/' read -a sdate <<< ${sdate[0]}
+				IFS='/' read -a edate <<< ${edate[0]}
 					
-				sdate=${sdate[2]}/${sdate[1]}/${sdate[0]}
-				edate=${edate[2]}/${edate[1]}/${edate[0]}
+				sdate[0]=${sdate[2]}/${sdate[1]}/${sdate[0]}
+				edate[0]=${edate[2]}/${edate[1]}/${edate[0]}
 
 				printf -v cdate '%(%Y/%m/%d)T' $u_message_date
 					
-				[[ $cdate == @($sdate|$edate) 			]] 	||
-				[[ $cdate > $sdate && $cdate < $edate 	]]	&& break
+				[[ $cdate == @(${sdate[0]}|${edate[0]}) 			]] 	||
+				[[ $cdate > ${sdate[0]} && $cdate < ${edate[0]} 	]]	&& break
 			done
 			
 			rule_status=$?
@@ -5797,7 +5874,7 @@ _EOF
 			
 			# Monitor
 			[[ $_BOT_MONITOR_ ]]	&& 	printf '[%s]: %s: %s: %s: %s: %s: %s: %s: %s: %s: %s\n'	\
-										"${FUNCNAME}"											\
+                                        "${FUNCNAME[0]}"											\
 										"$((uid+1))"											\
 										"$(printf '%(%d/%m/%Y %H:%M:%S)T' ${u_message_date})"	\
 										"${u_message_chat_type}"								\
@@ -5812,7 +5889,7 @@ _EOF
 			# Log	
 			[[ $_BOT_LOG_FILE_ ]] 	&&	printf '%s: %s: %s: %s: %s: %s: %s\n'	\
 									 	"$(printf '%(%d/%m/%Y %H:%M:%S)T')"		\
-								 	 	"${FUNCNAME}"							\
+                                        "${FUNCNAME[0]}"							\
 									 	"${_BOT_RULES_[$i:source]}"				\
 									 	"${_BOT_RULES_[$i:line]}"				\
 									 	"${_BOT_RULES_[$i:name]}"				\
@@ -5876,7 +5953,8 @@ _EOF
 	local vet val var obj oldv bar vars vals i
 
 	# Define os parâmetros da função
-	local param=$(getopt 	--name "$FUNCNAME" \
+    local param
+    param=$(getopt 	--name "${FUNCNAME[0]}" \
 				--options 'o:l:t:a:' \
 				--longoptions 'offset:,
 						limit:,
@@ -5945,8 +6023,8 @@ _EOF
 					"${_BOT_INFO_[1]}"
 		fi
 		
-		mapfile -t vars <<< $(GetAllKeys "$jq_obj")
-		mapfile -t vals <<< $(GetAllValues "$jq_obj")
+		mapfile -t vars <<< "$(GetAllKeys "$jq_obj")"
+		mapfile -t vals <<< "$(GetAllValues "$jq_obj")"
 
 		for i in "${!vars[@]}"; do
 	
@@ -5968,7 +6046,7 @@ _EOF
 
 			if [[ $_BOT_MONITOR_ ]]; then
 				[[ $vet -ne ${oldv:--1} ]] && printf "$bar\nMensagem: %d\n$bar\n" $((vet+1))
-				printf "[%s]: %s = '%s'\n" "$FUNCNAME" "$var" "$val"
+				printf "[%s]: %s = '%s'\n" "${FUNCNAME[0]}" "$var" "$val"
 				oldv=$vet
 			fi
 	

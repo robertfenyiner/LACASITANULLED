@@ -11,15 +11,23 @@ SCPinst="${SCPdir}/protocolos" && [[ ! -d ${SCPinst} ]] && exit
 SCPdir2="${SCPdir}/herramientas"
 SCPusr="${SCPdir}/controlador"
 selection_fun() {
-	local selection="null"
-	local range
-	for ((i = 0; i <= $1; i++)); do range[$i]="$i "; done
-	while [[ ! $(echo ${range[*]} | grep -w "$selection") ]]; do
-		echo -ne "\033[1;37m$(fun_trans " ► Selecione una Opcion"): " >&2
-		read selection
-		tput cuu1 >&2 && tput dl1 >&2
-	done
-	echo $selection
+    local maximum="${1:-0}" selection
+    local IFS=$' \t\n'
+    [[ $maximum =~ ^[0-9]+$ && ${#maximum} -le 9 ]] || return 1
+    maximum=$((10#$maximum))
+    while true; do
+        printf '\033[1;37m%s\033[0m ' "$(fun_trans 'Seleccione una opcion:')" >&2
+        read -r selection || return 1
+        if [[ $selection =~ ^(0|[1-9][0-9]*)$ && ${#selection} -le ${#maximum} ]] && (( 10#$selection <= maximum )); then
+            printf '%s\n' "$selection"
+            return 0
+        fi
+    done
+}
+
+nf_load_user_choices() {
+    mapfile -t usuarios_ativos < <("$1" | sed '/^[[:space:]]*$/d')
+    usuarios_ativos=('' "${usuarios_ativos[@]}")
 }
 
 fun_trans() {
@@ -136,7 +144,7 @@ newclient() {
 
 unlockall2() {
 	for user in $(cat /etc/passwd | grep 'home' | grep 'false' | grep -v 'syslog' | awk -F ':' '{print $1}'); do
-		userpid=$(ps -u $user | awk {'print $1'})
+		userpid=$(ps -u $user | awk '{print $1}')
 
 		usermod -U $user &>/dev/null
 	done
@@ -157,7 +165,7 @@ eliminar_all() {
 	service stunnel4 stop &>/dev/null
 	service squid stop &>/dev/null
 	for user in $(cat /etc/passwd | grep 'home' | grep 'false' | grep -v 'syslog' | awk -F ':' '{print $1}'); do
-		userpid=$(ps -u $user | awk {'print $1'})
+		userpid=$(ps -u $user | awk '{print $1}')
 		kill "$userpid" 2>/dev/null
 		userdel $user
 		echo -e "\033[1;32mUSUARIO:\033[1;33m $user \033[1;31mEliminado"
@@ -206,13 +214,14 @@ SPR &
 droppids() {
 	local pids
 
-	local portasVAR=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" | grep -v "COMMAND" | grep "LISTEN")
+	local portasVAR
+	portasVAR=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" | grep -v "COMMAND" | grep "LISTEN")
 	local NOREPEAT
 	local reQ
 	local Port
 	while read port; do
 		reQ=$(echo ${port} | awk '{print $1}')
-		Port=$(echo {$port} | awk '{print $9}' | awk -F ":" '{print $2}')
+		Port=$(printf '%s\n' "$port" | awk '{print $9}' | awk -F ":" '{print $2}')
 		[[ $(echo -e $NOREPEAT | grep -w "$Port") ]] && continue
 		NOREPEAT+="$Port\n"
 		case ${reQ} in
@@ -311,8 +320,8 @@ block_user() {
 	#msg -bar
 	local USRloked="/etc/VPS-MX/VPS-MX-userlock"
 	[[ ! -e ${USRloked} ]] && touch ${USRloked}
-	usuarios_ativos=('' $(mostrar_usuarios))
-	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
+	nf_load_user_choices mostrar_usuarios
+	if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 		msg -tit
 		msg -verm "$(fun_trans " BLOCK/UNBLOCK | Ningun Usuario Registrado")"
 		msg -bar
@@ -322,7 +331,7 @@ block_user() {
 		msg -ama "$(fun_trans " BLOCK/UNBLOCK | UsuariosActivos del Servidor")"
 		msg -bar
 		Numb=1
-		for us in "${usuarios_ativos[@]}"; do
+		for us in "${usuarios_ativos[@]:1}"; do
 			if [[ $(cat ${USRloked} | grep -w "${us}") ]]; then
 				msg -ne "[$Numb] ->" && echo -e "\033[1;33m ${us} \033[1;31m[Bloqueado]"
 			else
@@ -591,8 +600,8 @@ new_hwid() {
 	clear
 	#msg -bar
 	#usuarios_ativo=($(cat ${USRdatabaseh}|cut -d'|' -f1))
-	usuarios_ativos=('' $(mostrar_hwid))
-	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
+	nf_load_user_choices mostrar_hwid
+	if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 		msg -tit
 		msg -ama "   AGREGAR USUARIO HWID| Ningun Usuario Registrado\n   Para Las Aplicaciones HTTP Injector | HTTP Custom"
 		msg -bar
@@ -600,7 +609,7 @@ new_hwid() {
 		msg -tit
 		msg -ama "  AGREGAR USUARIO HWID| Usuarios  Activos en Servidor\n   Para Las Aplicaciones HTTP Injector | HTTP Custom"
 		msg -bar
-		for us in "${usuarios_ativos[@]}"; do
+		for us in "${usuarios_ativos[@]:1}"; do
 			msg -ne " >> Usuario: " && echo "${us}"
 
 		done
@@ -662,7 +671,7 @@ new_token() {
 	clear
 	#msg -bar
 	#usuarios_ativo=($(cat ${tokens}|cut -d'|' -f1))
-	usuarios_ativos=('' $(mostrar_token))
+	nf_load_user_choices mostrar_token
 	if [[ ! -e ${SCPdir}/.passw ]]; then
 		msg -tit
 		msg -ama "   AGREGAR USUARIO TOKEN| Ningun Usuario Registrado\n   Para Aplicaciones MOD"
@@ -675,7 +684,7 @@ new_token() {
 		msg -tit
 		msg -ama "  AGREGAR USUARIO TOKEN| Usuarios  Activos en Servidor\n   Para Aplicaciones MOD"
 		msg -bar
-		for us in "${usuarios_ativos[@]}"; do
+		for us in "${usuarios_ativos[@]:1}"; do
 			msg -ne " >> Usuario: " && echo "${us}"
 		done
 		msg -bar
@@ -847,13 +856,14 @@ export mostrar_usuarios
 dropbear_pids() {
 	local pids
 
-	local portasVAR=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" | grep -v "COMMAND" | grep "LISTEN")
+	local portasVAR
+	portasVAR=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" | grep -v "COMMAND" | grep "LISTEN")
 	local NOREPEAT
 	local reQ
 	local Port
 	while read port; do
 		reQ=$(echo ${port} | awk '{print $1}')
-		Port=$(echo {$port} | awk '{print $9}' | awk -F ":" '{print $2}')
+		Port=$(printf '%s\n' "$port" | awk '{print $9}' | awk -F ":" '{print $2}')
 		[[ $(echo -e $NOREPEAT | grep -w "$Port") ]] && continue
 		NOREPEAT+="$Port\n"
 		case ${reQ} in
@@ -1102,9 +1112,9 @@ new_user() {
 	clear
 	clear
 	#msg -bar
-	usuarios_ativos=('' $(mostrar_user))
+	nf_load_user_choices mostrar_user
 	usuarios_pass=$(cat ${USRdatabase} | cut -d'|' -f2)
-	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
+	if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 		msg -tit
 		msg -ama "   AGREGAR USUARIO | Ningun Usuario Registrado"
 		msg -bar
@@ -1112,7 +1122,7 @@ new_user() {
 		msg -tit
 		msg -ama "  AGREGAR USUARIO | Usuarios  Activos en Servidor"
 		msg -bar
-		for us in "${usuarios_ativos[@]}"; do
+		for us in "${usuarios_ativos[@]:1}"; do
 			msg -ne "  >> Usuario: " && echo "${us}"
 		done
 		msg -bar
@@ -1201,8 +1211,8 @@ remove_user() {
 	clear
 	msg -bar
 	#usuarios_ativos=($(mostrar_usuarios))
-	usuarios_ativos=('' $(mostrar_user))
-	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
+	nf_load_user_choices mostrar_user
+	if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 		msg -verm "$(fun_trans "Ningun usuario registrado")"
 		msg -bar
 		return 1
@@ -1213,7 +1223,7 @@ remove_user() {
 		msg -azu "  \e[1;97m\e[1;100m$dat_us"
 		msg -bar
 		i=1
-		for us in "${usuarios_ativos[@]}"; do
+		for us in "${usuarios_ativos[@]:1}"; do
 			if [[ -e "/etc/VPS-MX/passw/$us" ]]; then
 				pass=$(cat /etc/VPS-MX/passw/$us)
 			else
@@ -1274,8 +1284,8 @@ remove_hwid() {
 	gren=$(tput setaf 2)
 	yellow=$(tput setaf 3)
 	msg -bar
-	usuarios_ativos=('' $(mostrar_hwid))
-	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
+	nf_load_user_choices mostrar_hwid
+	if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 		msg -verm "$(fun_trans "Ningun usuario HWID")"
 		msg -bar
 		return 1
@@ -1286,7 +1296,7 @@ remove_hwid() {
 		msg -azu "  \e[1;97m\e[1;100m$dat_us"
 		msg -bar
 		i=1
-		for us in "${usuarios_ativos[@]}"; do
+		for us in "${usuarios_ativos[@]:1}"; do
 
 			[[ -z $(cat ${USRdatabaseh} | grep -w "${us}") ]] && nombre="" || nombre="$(cat ${USRdatabaseh} | grep -w "${us}" | cut -d' ' -f2)"
 			user=$(printf '%-33s' "${us}")
@@ -1337,8 +1347,8 @@ remove_token() {
 	gren=$(tput setaf 2)
 	yellow=$(tput setaf 3)
 	msg -bar
-	usuarios_ativos=('' $(mostrar_token))
-	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
+	nf_load_user_choices mostrar_token
+	if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 		msg -verm "$(fun_trans "Ningun usuario TOKEN")"
 		msg -bar
 		return 1
@@ -1349,7 +1359,7 @@ remove_token() {
 		msg -azu "  \e[1;97m\e[1;100m$dat_us"
 		msg -bar
 		i=1
-		for us in "${usuarios_ativos[@]}"; do
+		for us in "${usuarios_ativos[@]:1}"; do
 			[[ -z $(cat ${tokens} | grep -w "${us}") ]] && nombre="" || nombre="$(cat ${tokens} | grep -w "${us}" | cut -d' ' -f2)"
 			user=$(printf '%-17s' "${us}")
 			pas=$(printf '%-7s' "$nombre")
@@ -1412,8 +1422,8 @@ renew_user() {
 	clear
 	clear
 	#msg -bar
-	usuarios_ativos=('' $(mostrar_user))
-	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
+	nf_load_user_choices mostrar_user
+	if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 		msg -tit
 		msg -verm "$(fun_trans " RENOVAR USUARIO SSH| Ningun usuario registrado")"
 		msg -bar
@@ -1423,7 +1433,7 @@ renew_user() {
 		msg -ama "$(fun_trans " RENOVAR USUARIO SSH| Usuarios Activos en el Servidor")"
 		msg -bar
 		i=1
-		for us in "${usuarios_ativos[@]}"; do
+		for us in "${usuarios_ativos[@]:1}"; do
 			msg -ne "[$i] ->" && echo -e "\033[1;33m ${us}"
 			let i++
 		done
@@ -1477,8 +1487,8 @@ renew_hwid() {
 	clear
 	clear
 	#msg -bar
-	usuarios_ativos=('' $(mostrar_hwid))
-	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
+	nf_load_user_choices mostrar_hwid
+	if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 		msg -tit
 		msg -verm "$(fun_trans " RENOVAR USUARIO HWID | Ningun usuario registrado")"
 		msg -bar
@@ -1488,7 +1498,7 @@ renew_hwid() {
 		msg -ama "$(fun_trans " RENOVAR USUARIO HWID | Usuarios Activos en el Servidor")"
 		msg -bar
 		i=1
-		for us in "${usuarios_ativos[@]}"; do
+		for us in "${usuarios_ativos[@]:1}"; do
 			pass=$(cat "/etc/passwd" | grep -w "$us" | awk -F ':' '{print $5}' | cut -d ',' -f2)
 			[[ "${#pass}" -gt '11' ]] && pass="????"
 
@@ -1550,8 +1560,8 @@ renew_token() {
 	clear
 	clear
 	#msg -bar
-	usuarios_ativos=('' $(mostrar_token))
-	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
+	nf_load_user_choices mostrar_token
+	if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 		msg -tit
 		msg -verm "$(fun_trans " RENOVAR USUARIO TOKEN| Ningun usuario registrado")"
 		msg -bar
@@ -1561,7 +1571,7 @@ renew_token() {
 		msg -ama "$(fun_trans " REMOVAR USUARIO TOKEN | Usuarios Activos en el Servidor")"
 		msg -bar
 		i=1
-		for us in "${usuarios_ativos[@]}"; do
+		for us in "${usuarios_ativos[@]:1}"; do
 			pass=$(cat "/etc/passwd" | grep -w "$us" | awk -F ':' '{print $5}' | cut -d ',' -f2)
 			[[ "${#pass}" -gt '11' ]] && pass="????"
 			pass="$(printf '%-3s' "$pass")"
@@ -1637,8 +1647,8 @@ edit_user() {
 	clear
 	clear
 	#msg -bar
-	usuarios_ativos=('' $(mostrar_user))
-	if [[ ${#usuarios_ativos[@]} -eq 0 ]]; then
+	nf_load_user_choices mostrar_user
+	if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 		msg -tit
 		msg -verm "$(fun_trans " EDITTAR USER | Ningun usuario registrado")"
 		msg -bar
@@ -1648,7 +1658,7 @@ edit_user() {
 		msg -ama "$(fun_trans " EDITTAR USER | Usuarios Activos del Servidor")"
 		msg -bar
 		i=1
-		for us in "${usuarios_ativos[@]}"; do
+		for us in "${usuarios_ativos[@]:1}"; do
 			msg -ne "[$i] ->" && echo -e "\033[1;33m ${us}"
 			let i++
 		done
@@ -1996,7 +2006,7 @@ menumoni() {
 }
 
 ts_get_sec() {
-	read -r h m s <<<$(echo $1 | tr ':' ' ')
+	read -r h m s <<<"$(echo $1 | tr ':' ' ')"
 	[[ $h = @(08|09) ]] && h=$(echo ${s:1})
 	[[ $m = @(08|09) ]] && m=$(echo ${s:1})
 	[[ $s = @(08|09) ]] && s=$(echo ${s:1})
@@ -2046,7 +2056,7 @@ ts_get_con() {
 		tiempo="$h:$m:$s"
 		name=$(echo "$data" | cut -d ' ' -f4)
 		conect["${name}"]="${data} ${timeOut} ${tiempo}"
-	done <<<$(echo "${logins}")
+	done <<<"$(echo "${logins}")"
 	printf "%s\n" "${conect[@]}"
 }
 
@@ -2087,10 +2097,10 @@ monit_ssh() {
 		cnx=$(($sqd + $drop))
 		conex=$(($cnx + $ovp))
 		if [[ $cnx -gt 0 ]]; then
-			tst="$(ps -o etime $(ps -u $user | grep sshd | awk 'NR==1 {print $1}') | awk 'NR==2 {print $1}')"
+			tst="$(ps -o etime "$(ps -u $user | grep sshd | awk 'NR==1 {print $1}')" | awk 'NR==2 {print $1}')"
 			tst1=$(echo "$tst" | wc -c)
 			if [[ "$tst1" == "9" ]]; then
-				timerr="$(ps -o etime $(ps -u $user | grep sshd | awk 'NR==1 {print $1}') | awk 'NR==2 {print $1}')"
+				timerr="$(ps -o etime "$(ps -u $user | grep sshd | awk 'NR==1 {print $1}')" | awk 'NR==2 {print $1}')"
 			else
 				timerr="$(echo "00:$tst")"
 			fi
@@ -2176,10 +2186,10 @@ monit_hwid() {
 		cnx=$(($sqd + $drop))
 		conex=$(($cnx + $ovp))
 		if [[ $cnx -gt 0 ]]; then
-			tst="$(ps -o etime $(ps -u $user | grep sshd | awk 'NR==1 {print $1}') | awk 'NR==2 {print $1}')"
+			tst="$(ps -o etime "$(ps -u $user | grep sshd | awk 'NR==1 {print $1}')" | awk 'NR==2 {print $1}')"
 			tst1=$(echo "$tst" | wc -c)
 			if [[ "$tst1" == "9" ]]; then
-				timerr="$(ps -o etime $(ps -u $user | grep sshd | awk 'NR==1 {print $1}') | awk 'NR==2 {print $1}')"
+				timerr="$(ps -o etime "$(ps -u $user | grep sshd | awk 'NR==1 {print $1}')" | awk 'NR==2 {print $1}')"
 			else
 				timerr="$(echo "00:$tst")"
 			fi
@@ -2265,10 +2275,10 @@ monit_token() {
 		cnx=$(($sqd + $drop))
 		conex=$(($cnx + $ovp))
 		if [[ $cnx -gt 0 ]]; then
-			tst="$(ps -o etime $(ps -u $user | grep sshd | awk 'NR==1 {print $1}') | awk 'NR==2 {print $1}')"
+			tst="$(ps -o etime "$(ps -u $user | grep sshd | awk 'NR==1 {print $1}')" | awk 'NR==2 {print $1}')"
 			tst1=$(echo "$tst" | wc -c)
 			if [[ "$tst1" == "9" ]]; then
-				timerr="$(ps -o etime $(ps -u $user | grep sshd | awk 'NR==1 {print $1}') | awk 'NR==2 {print $1}')"
+				timerr="$(ps -o etime "$(ps -u $user | grep sshd | awk 'NR==1 {print $1}')" | awk 'NR==2 {print $1}')"
 			else
 				timerr="$(echo "00:$tst")"
 			fi
@@ -2405,7 +2415,7 @@ backup_ssh() {
 		VPSsec=$(date +%s)
 		while read line; do
 			nome=$(echo ${line} | cut -d' ' -f1)
-			[[ $(echo $(mostrar_user) | grep -w "$nome") ]] && {
+			[[ $(mostrar_user | grep -w "$nome") ]] && {
 				msg -verm "$nome [ERROR]"
 				continue
 			}
@@ -2475,7 +2485,7 @@ backup_hwid() {
 		VPSsec=$(date +%s)
 		while read line; do
 			hwid=$(echo ${line} | cut -d' ' -f1)
-			[[ $(echo $(mostrar_hwid) | grep -w "$hwid") ]] && {
+			[[ $(mostrar_hwid | grep -w "$hwid") ]] && {
 				msg -verm "$hwid [ERROR]"
 				continue
 			}
@@ -2544,7 +2554,7 @@ backup_token() {
 		VPSsec=$(date +%s)
 		while read line; do
 			usuario=$(echo ${line} | cut -d' ' -f1)
-			[[ $(echo $(mostrar_token) | grep -w "$usuario") ]] && {
+			[[ $(mostrar_token | grep -w "$usuario") ]] && {
 				msg -verm "$usuario [ERROR]"
 				continue
 			}
@@ -2937,7 +2947,7 @@ echo -e " \e[1;93m[\e[92m16\e[93m] $(msg -verm2 "➛ ") $(msg -azu "\033[1;92mLO
 echo -e " \e[1;93m[\e[92m17\e[93m] $(msg -verm2 "➛ ") $(msg -azu "LIMPIAR LOG DE LIMITADOR")"
 [[ -e "${SCPusr}/Limiter2.log" ]] && echo -ne "$(msg -verd " [18]") $(msg -verm2 "➛ ") " && msg -azu "$(fun_trans "\033[1;91mVER LOG DE LIMITADOR")"
 [[ -e "${SCPdir}/.passw" ]] && echo -ne "$(msg -verd " [19]") $(msg -verm2 "➛ ") " && msg -azu "CAMBIAR TOKEN GENERAL"
-echo -ne ""$(msg -bar)"   \n$(msg -verd "  [0]") $(msg -verm2 "➛ ")" && msg -bra "  \e[97m\033[1;41m VOLVER \033[1;37m"
+echo -ne "$(msg -bar)   \n$(msg -verd "  [0]") $(msg -verm2 "➛ ")" && msg -bra "  \e[97m\033[1;41m VOLVER \033[1;37m"
 msg -bar
 selection=$(selection_fun 19)
 case ${selection} in

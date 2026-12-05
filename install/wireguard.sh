@@ -632,15 +632,18 @@ EOF
 	#else
 }
 selection_fun() {
-	local selection="null"
-	local range
-	for ((i = 0; i <= $1; i++)); do range[$i]="$i "; done
-	while [[ ! $(echo ${range[*]} | grep -w "$selection") ]]; do
-		echo -ne " ► Selecione una Opcion: " >&2
-		read selection
-		tput cuu1 >&2 && tput dl1 >&2
-	done
-	echo $selection
+    local maximum="${1:-0}" selection
+    local IFS=$' \t\n'
+    [[ $maximum =~ ^[0-9]+$ && ${#maximum} -le 9 ]] || return 1
+    maximum=$((10#$maximum))
+    while true; do
+        printf '\033[1;37m%s\033[0m ' "$(fun_trans 'Seleccione una opcion:')" >&2
+        read -r selection || return 1
+        if [[ $selection =~ ^(0|[1-9][0-9]*)$ && ${#selection} -le ${#maximum} ]] && (( 10#$selection <= maximum )); then
+            printf '%s\n' "$selection"
+            return 0
+        fi
+    done
 }
 menufun() {
 	clear
@@ -730,7 +733,7 @@ menufun() {
 		if [[ "$remove" =~ ^[yY]$ ]]; then
 			# The following is the right way to avoid disrupting other active connections:
 			# Remove from the live interface
-			wg set wg0 peer "$(sed -n "/^# BEGIN_PEER $client$/,\\$p" /etc/wireguard/wg0.conf | grep -m 1 PublicKey | cut -d " " -f 3)" remove
+			wg set wg0 peer "$(sed -n "/^# BEGIN_PEER $client$/,\$p" /etc/wireguard/wg0.conf | grep -m 1 PublicKey | cut -d " " -f 3)" remove
 			# Remove from the configuration file
 			sed -i "/^# BEGIN_PEER $client/,/^# END_PEER $client/d" /etc/wireguard/wg0.conf
 			echo

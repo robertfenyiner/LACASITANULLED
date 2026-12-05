@@ -1,4 +1,9 @@
 #!/bin/bash
+yellow='\033[1;33m'
+never='Sin vencimiento'
+expired='Expirado'
+removido='Eliminado'
+valid='Vigente'
 SCPdir="/etc/VPS-MX" && [[ ! -d ${SCPdir} ]] && exit 1
 SCPdir2="${SCPdir}/herramientas"
 SCPusr="${SCPdir}/controlador"
@@ -17,7 +22,7 @@ mv -f ${USRdatabase}tmp ${USRdatabase}
 unlockall3 () {
 for user in $(cat "/etc/passwd"|grep 'home'|grep 'false'|grep -v 'syslog'|awk -F ':' '{print $1}')
 do
-userpid=$(ps -u $user |awk {'print $1'})
+userpid=$(ps -u $user |awk '{print $1}')
 usermod -U $user &>/dev/null
 done
 }

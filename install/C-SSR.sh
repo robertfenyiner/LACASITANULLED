@@ -1939,7 +1939,7 @@ Update_Shell() {
 	sh_new_ver=$(wget -qO- "https://raw.githubusercontent.com/hybtoy/ssrrmu/master/ssrrmu.sh" | grep 'sh_ver="' | awk -F "=" '{print $NF}' | sed 's/\\"//g' | head -1) && sh_new_type="github"
 	[[ -z ${sh_new_ver} ]] && sh_new_ver=$(wget -qO- "https://raw.githubusercontent.com/hybtoy/ssrrmu/master/ssrrmu.sh" | grep 'sh_ver="' | awk -F "=" '{print $NF}' | sed 's/\\"//g' | head -1) && sh_new_type="github"
 	[[ -z ${sh_new_ver} ]] && echo -e "${Error} Ultima version de deteccion !" && exit 0
-	if [[ ${sh_new_ver} != ${sh_ver} ]]; then
+	if [[ ${sh_new_ver} != "${sh_ver}" ]]; then
 		echo -e "Descubrir nueva version[ ${sh_new_ver} ], Esta actualizado?[Y/n]"
 		msg -bar
 		stty erase '^H' && read -p "(Predeterminado: y):" yn

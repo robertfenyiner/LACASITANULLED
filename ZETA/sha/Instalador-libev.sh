@@ -194,7 +194,8 @@ version_gt() {
 }
 
 check_kernel_version() {
-	local kernel_version=$(uname -r | cut -d- -f1)
+	local kernel_version
+	kernel_version=$(uname -r | cut -d- -f1)
 	if version_gt ${kernel_version} 3.7.0; then
 		return 0
 	else
@@ -204,13 +205,13 @@ check_kernel_version() {
 
 check_kernel_headers() {
 	if check_sys packageManager yum; then
-		if rpm -qa | grep -q headers-$(uname -r); then
+		if rpm -qa | grep -q "headers-$(uname -r)"; then
 			return 0
 		else
 			return 1
 		fi
 	elif check_sys packageManager apt; then
-		if dpkg -s linux-headers-$(uname -r) >/dev/null 2>&1; then
+		if dpkg -s "linux-headers-$(uname -r)" >/dev/null 2>&1; then
 			return 0
 		else
 			return 1
@@ -230,7 +231,8 @@ getversion() {
 centosversion() {
 	if check_sys sysRelease centos; then
 		local code=$1
-		local version="$(getversion)"
+		local version
+		version="$(getversion)"
 		local main_ver=${version%%.*}
 		if [ "$main_ver" == "$code" ]; then
 			return 0
@@ -252,7 +254,8 @@ autoconf_version() {
 			apt-get -y install autoconf >/dev/null 2>&1 || echo -e "[${red}Error:${plain}] Failed to install autoconf"
 		fi
 	fi
-	local autoconf_ver=$(autoconf --version | grep autoconf | grep -oE "[0-9.]+")
+	local autoconf_ver
+	autoconf_ver=$(autoconf --version | grep autoconf | grep -oE "[0-9.]+")
 	if version_ge ${autoconf_ver} 2.67; then
 		return 0
 	else
@@ -261,14 +264,16 @@ autoconf_version() {
 }
 
 get_ip() {
-	local IP=$(ip addr | egrep -o '[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}' | egrep -v "^192\\.168|^172\\.1[6-9]\\.|^172\\.2[0-9]\\.|^172\\.3[0-2]\\.|^10\\.|^127\\.|^255\\.|^0\\." | head -n 1)
+	local IP
+	IP=$(ip addr | egrep -o '[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}' | egrep -v "^192\\.168|^172\\.1[6-9]\\.|^172\\.2[0-9]\\.|^172\\.3[0-2]\\.|^10\\.|^127\\.|^255\\.|^0\\." | head -n 1)
 	[ -z ${IP} ] && IP=$(wget -qO- -t1 -T2 ipv4.icanhazip.com)
 	[ -z ${IP} ] && IP=$(wget -qO- -t1 -T2 ipinfo.io/ip)
 	echo ${IP}
 }
 
 get_ipv6() {
-	local ipv6=$(wget -qO- -t1 -T2 ipv6.icanhazip.com)
+	local ipv6
+	ipv6=$(wget -qO- -t1 -T2 ipv6.icanhazip.com)
 	[ -z ${ipv6} ] && return 1 || return 0
 }
 
@@ -284,7 +289,7 @@ get_opsy() {
 }
 
 is_64bit() {
-	if [ $(getconf WORD_BIT) = '32' ] && [ $(getconf LONG_BIT) = '64' ]; then
+	if [ "$(getconf WORD_BIT)" = '32' ] && [ "$(getconf LONG_BIT)" = '64' ]; then
 		return 0
 	else
 		return 1
@@ -293,9 +298,11 @@ is_64bit() {
 
 debianversion() {
 	if check_sys sysRelease debian; then
-		local version=$(get_opsy)
+		local version
+		version=$(get_opsy)
 		local code=${1}
-		local main_ver=$(echo ${version} | sed 's/[^0-9]//g')
+		local main_ver
+		main_ver=$(echo ${version} | sed 's/[^0-9]//g')
 		if [ "${main_ver}" == "${code}" ]; then
 			return 0
 		else
@@ -307,7 +314,8 @@ debianversion() {
 }
 
 download() {
-	local filename=$(basename $1)
+	local filename
+	filename=$(basename $1)
 	if [ -f ${1} ]; then
 		echo "${filename} [found]"
 	else
@@ -375,7 +383,8 @@ get_char() {
 
 error_detect_depends() {
 	local command=$1
-	local depend=$(echo "${command}" | awk '{print $4}')
+	local depend
+	depend=$(echo "${command}" | awk '{print $4}')
 	echo -e "[${green}Info${plain}] Starting to install package ${depend}"
 	${command} >/dev/null 2>&1
 	if [ $? -ne 0 ]; then
@@ -424,7 +433,7 @@ config_shadowsocks() {
 
 	if [ "${selected}" == "1" ]; then
 		if [ ! -d "$(dirname ${shadowsocks_python_config})" ]; then
-			mkdir -p $(dirname ${shadowsocks_python_config})
+			mkdir -p "$(dirname "${shadowsocks_python_config}")"
 		fi
 		cat >${shadowsocks_python_config} <<-EOF
 			{
@@ -440,7 +449,7 @@ config_shadowsocks() {
 		EOF
 	elif [ "${selected}" == "2" ]; then
 		if [ ! -d "$(dirname ${shadowsocks_r_config})" ]; then
-			mkdir -p $(dirname ${shadowsocks_r_config})
+			mkdir -p "$(dirname "${shadowsocks_r_config}")"
 		fi
 		cat >${shadowsocks_r_config} <<-EOF
 			{
@@ -464,7 +473,7 @@ config_shadowsocks() {
 		EOF
 	elif [ "${selected}" == "3" ]; then
 		if [ ! -d "$(dirname ${shadowsocks_go_config})" ]; then
-			mkdir -p $(dirname ${shadowsocks_go_config})
+			mkdir -p "$(dirname "${shadowsocks_go_config}")"
 		fi
 		cat >${shadowsocks_go_config} <<-EOF
 			{
@@ -483,7 +492,7 @@ config_shadowsocks() {
 		fi
 
 		if [ ! -d "$(dirname ${shadowsocks_libev_config})" ]; then
-			mkdir -p $(dirname ${shadowsocks_libev_config})
+			mkdir -p "$(dirname "${shadowsocks_libev_config}")"
 		fi
 
 		if [ "${libev_obfs}" == "y" ] || [ "${libev_obfs}" == "Y" ]; then
@@ -861,7 +870,8 @@ install_shadowsocks_python() {
 
 	if [ -f /usr/bin/ssserver ] || [ -f /usr/local/bin/ssserver ]; then
 		chmod +x ${shadowsocks_python_init}
-		local service_name=$(basename ${shadowsocks_python_init})
+		local service_name
+		service_name=$(basename ${shadowsocks_python_init})
 		if check_sys packageManager yum; then
 			chkconfig --add ${service_name}
 			chkconfig ${service_name} on
@@ -883,7 +893,8 @@ install_shadowsocks_r() {
 	mv ${shadowsocks_r_file}/shadowsocks /usr/local/
 	if [ -f /usr/local/shadowsocks/server.py ]; then
 		chmod +x ${shadowsocks_r_init}
-		local service_name=$(basename ${shadowsocks_r_init})
+		local service_name
+		service_name=$(basename ${shadowsocks_r_init})
 		if check_sys packageManager yum; then
 			chkconfig --add ${service_name}
 			chkconfig ${service_name} on
@@ -923,7 +934,8 @@ install_shadowsocks_go() {
 		chmod +x /usr/bin/shadowsocks-server
 		chmod +x ${shadowsocks_go_init}
 
-		local service_name=$(basename ${shadowsocks_go_init})
+		local service_name
+		service_name=$(basename ${shadowsocks_go_init})
 		if check_sys packageManager yum; then
 			chkconfig --add ${service_name}
 			chkconfig ${service_name} on
@@ -946,7 +958,8 @@ install_shadowsocks_libev() {
 	./configure --disable-documentation && make && make install
 	if [ $? -eq 0 ]; then
 		chmod +x ${shadowsocks_libev_init}
-		local service_name=$(basename ${shadowsocks_libev_init})
+		local service_name
+		service_name=$(basename ${shadowsocks_libev_init})
 		if check_sys packageManager yum; then
 			chkconfig --add ${service_name}
 			chkconfig ${service_name} on
@@ -1051,7 +1064,8 @@ install_completed_libev() {
 
 qr_generate_python() {
 	if [ "$(command -v qrencode)" ]; then
-		local tmp=$(echo -n "${shadowsockscipher}:${shadowsockspwd}@$(get_ip):${shadowsocksport}" | base64 -w0)
+		local tmp
+		tmp=$(echo -n "${shadowsockscipher}:${shadowsockspwd}@$(get_ip):${shadowsocksport}" | base64 -w0)
 		local qr_code="ss://${tmp}"
 		echo
 		echo "Tu QR Code: (For Shadowsocks Windows, OSX, Android and iOS clients)"
@@ -1064,8 +1078,10 @@ qr_generate_python() {
 
 qr_generate_r() {
 	if [ "$(command -v qrencode)" ]; then
-		local tmp1=$(echo -n "${shadowsockspwd}" | base64 -w0 | sed 's/=//g;s/\\//_/g;s/+/-/g')
-		local tmp2=$(echo -n "$(get_ip):${shadowsocksport}:${shadowsockprotocol}:${shadowsockscipher}:${shadowsockobfs}:${tmp1}/?obfsparam=" | base64 -w0)
+		local tmp1
+		tmp1=$(echo -n "${shadowsockspwd}" | base64 -w0 | sed 's/=//g;s/\\//_/g;s/+/-/g')
+		local tmp2
+		tmp2=$(echo -n "$(get_ip):${shadowsocksport}:${shadowsockprotocol}:${shadowsockscipher}:${shadowsockobfs}:${tmp1}/?obfsparam=" | base64 -w0)
 		local qr_code="ssr://${tmp2}"
 		echo
 		echo "Tu QR Code: (For ShadowsocksR Windows, Android clients only)"
@@ -1078,7 +1094,8 @@ qr_generate_r() {
 
 qr_generate_go() {
 	if [ "$(command -v qrencode)" ]; then
-		local tmp=$(echo -n "${shadowsockscipher}:${shadowsockspwd}@$(get_ip):${shadowsocksport}" | base64 -w0)
+		local tmp
+		tmp=$(echo -n "${shadowsockscipher}:${shadowsockspwd}@$(get_ip):${shadowsocksport}" | base64 -w0)
 		local qr_code="ss://${tmp}"
 		echo
 		echo "Tu QR Code: (For Shadowsocks Windows, OSX, Android and iOS clients)"
@@ -1091,7 +1108,8 @@ qr_generate_go() {
 
 qr_generate_libev() {
 	if [ "$(command -v qrencode)" ]; then
-		local tmp=$(echo -n "${shadowsockscipher}:${shadowsockspwd}@$(get_ip):${shadowsocksport}" | base64 -w0)
+		local tmp
+		tmp=$(echo -n "${shadowsockscipher}:${shadowsockspwd}@$(get_ip):${shadowsocksport}" | base64 -w0)
 		local qr_code="ss://${tmp}"
 		echo
 		echo "Tu QR Code: (For Shadowsocks Windows, OSX, Android and iOS clients)"
@@ -1172,14 +1190,15 @@ uninstall_shadowsocks_python() {
 		if [ $? -eq 0 ]; then
 			${shadowsocks_python_init} stop
 		fi
-		local service_name=$(basename ${shadowsocks_python_init})
+		local service_name
+		service_name=$(basename ${shadowsocks_python_init})
 		if check_sys packageManager yum; then
 			chkconfig --del ${service_name}
 		elif check_sys packageManager apt; then
 			update-rc.d -f ${service_name} remove
 		fi
 
-		rm -fr $(dirname ${shadowsocks_python_config})
+		rm -fr "$(dirname "${shadowsocks_python_config}")"
 		rm -f ${shadowsocks_python_init}
 		rm -f /var/log/shadowsocks.log
 		if [ -f /usr/local/shadowsocks_python.log ]; then
@@ -1203,13 +1222,14 @@ uninstall_shadowsocks_r() {
 		if [ $? -eq 0 ]; then
 			${shadowsocks_r_init} stop
 		fi
-		local service_name=$(basename ${shadowsocks_r_init})
+		local service_name
+		service_name=$(basename ${shadowsocks_r_init})
 		if check_sys packageManager yum; then
 			chkconfig --del ${service_name}
 		elif check_sys packageManager apt; then
 			update-rc.d -f ${service_name} remove
 		fi
-		rm -fr $(dirname ${shadowsocks_r_config})
+		rm -fr "$(dirname "${shadowsocks_r_config}")"
 		rm -f ${shadowsocks_r_init}
 		rm -f /var/log/shadowsocks.log
 		rm -fr /usr/local/shadowsocks
@@ -1230,13 +1250,14 @@ uninstall_shadowsocks_go() {
 		if [ $? -eq 0 ]; then
 			${shadowsocks_go_init} stop
 		fi
-		local service_name=$(basename ${shadowsocks_go_init})
+		local service_name
+		service_name=$(basename ${shadowsocks_go_init})
 		if check_sys packageManager yum; then
 			chkconfig --del ${service_name}
 		elif check_sys packageManager apt; then
 			update-rc.d -f ${service_name} remove
 		fi
-		rm -fr $(dirname ${shadowsocks_go_config})
+		rm -fr "$(dirname "${shadowsocks_go_config}")"
 		rm -f ${shadowsocks_go_init}
 		rm -f /usr/bin/shadowsocks-server
 		echo -e "[${green}Info${plain}] ${software[2]} uninstall success"
@@ -1256,13 +1277,14 @@ uninstall_shadowsocks_libev() {
 		if [ $? -eq 0 ]; then
 			${shadowsocks_libev_init} stop
 		fi
-		local service_name=$(basename ${shadowsocks_libev_init})
+		local service_name
+		service_name=$(basename ${shadowsocks_libev_init})
 		if check_sys packageManager yum; then
 			chkconfig --del ${service_name}
 		elif check_sys packageManager apt; then
 			update-rc.d -f ${service_name} remove
 		fi
-		rm -fr $(dirname ${shadowsocks_libev_config})
+		rm -fr "$(dirname "${shadowsocks_libev_config}")"
 		rm -f /usr/local/bin/ss-local
 		rm -f /usr/local/bin/ss-tunnel
 		rm -f /usr/local/bin/ss-server

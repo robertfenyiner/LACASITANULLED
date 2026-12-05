@@ -277,7 +277,7 @@ getVersion(){
             return 3
         elif [[ $RETVAL -ne 0 ]];then
             return 2
-        elif [[ $NEW_VER != $CUR_VER ]];then
+        elif [[ $NEW_VER != "$CUR_VER" ]];then
             return 1
         fi
         return 0
@@ -323,7 +323,8 @@ installV2Ray(){
     # Install V2Ray server config to /etc/v2ray
     if [ ! -f /etc/$KEY_LOWER/config.json ]; then
         local PORT="$(($RANDOM + 10000))"
-        local UUID="$(cat '/proc/sys/kernel/random/uuid')"
+        local UUID
+        UUID="$(cat '/proc/sys/kernel/random/uuid')"
 
         if [[ $KEY == "Xray" ]];then
             cat > /etc/$KEY_LOWER/config.json <<EOF
@@ -470,7 +471,8 @@ main(){
     [[ "$CHECK" == "1" ]] && checkUpdate && return
     [[ "$REMOVE" == "1" ]] && remove && return
 
-    local ARCH=$(uname -m)
+    local ARCH
+    ARCH=$(uname -m)
     archAffix
 
     # extract local file
@@ -498,7 +500,8 @@ main(){
         fi
     fi
 
-    local ZIPROOT="$(zipRoot "${ZIPFILE}")"
+    local ZIPROOT
+    ZIPROOT="$(zipRoot "${ZIPFILE}")"
     installSoftware unzip || return $?
 
     if [ -n "${EXTRACT_ONLY}" ]; then

@@ -78,7 +78,7 @@ do_start() {
         echo "$NAME (pid $PID) is already running..."
         return 0
     fi
-    $BIN -c $CONF 2>&1 > /dev/null &
+    $BIN -c $CONF > /dev/null 2>&1 &
     PID=$!
     echo $PID > $PID_FILE
     sleep 0.3

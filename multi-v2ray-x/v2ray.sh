@@ -140,7 +140,7 @@ closeSELinux() {
 
 checkSys() {
     #检查是否为Root
-    [ $(id -u) != "0" ] && { colorEcho ${RED} "Error: You must be root to run this script"; exit 1; }
+    [ "$(id -u)" != "0" ] && { colorEcho ${RED} "Error: You must be root to run this script"; exit 1; }
 
     if [[ `command -v apt-get` ]];then
         PACKAGE_MANAGER='apt-get'
@@ -184,9 +184,9 @@ updateProject() {
     [[ $CHINESE == 1 ]] && sed -i "s/lang=en/lang=zh/g" $UTIL_PATH
 
     rm -f /usr/local/bin/v2ray >/dev/null 2>&1
-    ln -s $(which v2ray-util) /usr/local/bin/v2ray
+    ln -s "$(command -v v2ray-util)" /usr/local/bin/v2ray
     rm -f /usr/local/bin/xray >/dev/null 2>&1
-    ln -s $(which v2ray-util) /usr/local/bin/xray
+    ln -s "$(command -v v2ray-util)" /usr/local/bin/xray
 
     #移除旧的v2ray bash_completion脚本
     [[ -e /etc/bash_completion.d/v2ray.bash ]] && rm -f /etc/bash_completion.d/v2ray.bash
@@ -207,7 +207,7 @@ updateProject() {
 #时间同步
 timeSync() {
     if [[ ${INSTALL_WAY} == 0 ]];then
-        echo -e "${Info} Time Synchronizing.. ${Font}"
+        printf '%s\n' 'Time Synchronizing..'
         if [[ `command -v ntpdate` ]];then
             ntpdate pool.ntp.org
         elif [[ `command -v chronyc` ]];then

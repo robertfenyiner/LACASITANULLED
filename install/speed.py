@@ -41,10 +41,10 @@ speedtest-cli --share > speed
 }
 cas 'scp'
 msg -bar
-png=$(cat speed | sed -n '5 p' |awk -F : {'print $NF'})
-download=$(cat speed | sed -n '7 p' |awk -F :  {'print $NF'})
-upload=$(cat speed | sed -n '9 p' |awk -F :  {'print $NF'})
-link=$(cat speed | sed -n '10 p' |awk {'print $NF'})
+png=$(cat speed | sed -n '5 p' |awk -F : '{print $NF}')
+download=$(cat speed | sed -n '7 p' |awk -F :  '{print $NF}')
+upload=$(cat speed | sed -n '9 p' |awk -F :  '{print $NF}')
+link=$(cat speed | sed -n '10 p' |awk '{print $NF}')
 msg -bar
 echo -e "	\033[1;32mPING (LATENCIA):\033[1;37m$png"
 echo -e "	\033[1;32mDESCARGA:\033[1;37m$download"

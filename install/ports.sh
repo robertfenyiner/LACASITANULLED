@@ -9,7 +9,8 @@ SCPfrm="${SCPdir}/herramientas" && [[ ! -d ${SCPfrm} ]] && mkdir ${SCPfrm}
 SCPinst="${SCPdir}/protocolos" && [[ ! -d ${SCPfrm} ]] && mkdir ${SCPfrm}
 port () {
 local portas
-local portas_var=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" |grep -v "COMMAND" | grep "LISTEN")
+local portas_var
+portas_var=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" |grep -v "COMMAND" | grep "LISTEN")
 i=0
 while read port; do
 var1=$(echo $port | awk '{print $1}') && var2=$(echo $port | awk '{print $9}' | awk -F ":" '{print $2}')
@@ -64,7 +65,8 @@ edit_apache () {
 msg -azu "$(fun_trans "REDEFINIR PUERTOS APACHE")"
 msg -bar
 local CONF="/etc/apache2/ports.conf"
-local NEWCONF="$(cat ${CONF})"
+local NEWCONF
+NEWCONF="$(cat ${CONF})"
 msg -ne "$(fun_trans "Nuevos Puertos"): "
 read -p "" newports
 for PTS in `echo ${newports}`; do
@@ -98,8 +100,10 @@ msg -azu "$(fun_trans "REDEFINIR PUERTOS OPENVPN")"
 msg -bar
 local CONF="/etc/openvpn/server.conf"
 local CONF2="/etc/openvpn/client-common.txt"
-local NEWCONF="$(cat ${CONF}|grep -v [Pp]ort)"
-local NEWCONF2="$(cat ${CONF2})"
+local NEWCONF
+NEWCONF="$(cat ${CONF}|grep -v [Pp]ort)"
+local NEWCONF2
+NEWCONF2="$(cat ${CONF2})"
 msg -ne "$(fun_trans "Nuevos puertos"): "
 read -p "" newports
 for PTS in `echo ${newports}`; do
@@ -136,7 +140,8 @@ msg -bar
 msg -azu "$(fun_trans "REDEFINIR PUERTOS DROPBEAR")"
 msg -bar
 local CONF="/etc/default/dropbear"
-local NEWCONF="$(cat ${CONF}|grep -v "DROPBEAR_EXTRA_ARGS")"
+local NEWCONF
+NEWCONF="$(cat ${CONF}|grep -v "DROPBEAR_EXTRA_ARGS")"
 msg -ne "$(fun_trans "Nuevos Puertos"): "
 read -p "" newports
 for PTS in `echo ${newports}`; do
@@ -227,23 +232,23 @@ let i++
           esac
 done <<< "$(port|cut -d' ' -f1|sort -u)"
 for((a=1; a<=$i; a++)); do
-[[ $squid = $a ]] && echo -ne "\033[1;32m [$squid] > " && msg -azu "$(fun_trans "REDEFINIR PUERTOS SQUID")"
-[[ $apache = $a ]] && echo -ne "\033[1;32m [$apache] > " && msg -azu "$(fun_trans "REDEFINIR PUERTOS APACHE")"
-[[ $openvpn = $a ]] && echo -ne "\033[1;32m [$openvpn] > " && msg -azu "$(fun_trans "REDEFINIR PUERTOS OPENVPN")"
-[[ $dropbear = $a ]] && echo -ne "\033[1;32m [$dropbear] > " && msg -azu "$(fun_trans "REDEFINIR PUERTOS DROPBEAR")"
-[[ $ssh = $a ]] && echo -ne "\033[1;32m [$ssh] > " && msg -azu "$(fun_trans "REDEFINIR PUERTOS SSH")"
+[[ $squid = "$a" ]] && echo -ne "\033[1;32m [$squid] > " && msg -azu "$(fun_trans "REDEFINIR PUERTOS SQUID")"
+[[ $apache = "$a" ]] && echo -ne "\033[1;32m [$apache] > " && msg -azu "$(fun_trans "REDEFINIR PUERTOS APACHE")"
+[[ $openvpn = "$a" ]] && echo -ne "\033[1;32m [$openvpn] > " && msg -azu "$(fun_trans "REDEFINIR PUERTOS OPENVPN")"
+[[ $dropbear = "$a" ]] && echo -ne "\033[1;32m [$dropbear] > " && msg -azu "$(fun_trans "REDEFINIR PUERTOS DROPBEAR")"
+[[ $ssh = "$a" ]] && echo -ne "\033[1;32m [$ssh] > " && msg -azu "$(fun_trans "REDEFINIR PUERTOS SSH")"
 done
 echo -ne "$(msg -bar)\n\033[1;32m [0] > " && msg -azu "\e[97m\033[1;41m VOLVER \033[1;37m"
 msg -bar
 while true; do
 echo -ne "\033[1;37m$(fun_trans "Seleccione"): " && read selection
 tput cuu1 && tput dl1
-[[ ! -z $squid ]] && [[ $squid = $selection ]] && edit_squid && break
-[[ ! -z $apache ]] && [[ $apache = $selection ]] && edit_apache && break
-[[ ! -z $openvpn ]] && [[ $openvpn = $selection ]] && edit_openvpn && break
-[[ ! -z $dropbear ]] && [[ $dropbear = $selection ]] && edit_dropbear && break
-[[ ! -z $ssh ]] && [[ $ssh = $selection ]] && edit_openssh && break
-[[ "0" = $selection ]] && break
+[[ ! -z $squid ]] && [[ $squid = "$selection" ]] && edit_squid && break
+[[ ! -z $apache ]] && [[ $apache = "$selection" ]] && edit_apache && break
+[[ ! -z $openvpn ]] && [[ $openvpn = "$selection" ]] && edit_openvpn && break
+[[ ! -z $dropbear ]] && [[ $dropbear = "$selection" ]] && edit_dropbear && break
+[[ ! -z $ssh ]] && [[ $ssh = "$selection" ]] && edit_openssh && break
+[[ "0" = "$selection" ]] && break
 done
 #exit 0
 }

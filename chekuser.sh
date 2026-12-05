@@ -43,15 +43,18 @@ del() {
 	done
 }
 selection_fun() {
-	local selection="null"
-	local range
-	for ((i = 0; i <= $1; i++)); do range[$i]="$i "; done
-	while [[ ! $(echo ${range[*]} | grep -w "$selection") ]]; do
-		echo -ne "\\033[1;37m$(fun_trans " ► Selecione una Opcion"): " >&2
-		read selection
-		tput cuu1 >&2 && tput dl1 >&2
-	done
-	echo $selection
+    local maximum="${1:-0}" selection
+    local IFS=$' \t\n'
+    [[ $maximum =~ ^[0-9]+$ && ${#maximum} -le 9 ]] || return 1
+    maximum=$((10#$maximum))
+    while true; do
+        printf '\033[1;37m%s\033[0m ' "$(fun_trans 'Seleccione una opcion:')" >&2
+        read -r selection || return 1
+        if [[ $selection =~ ^(0|[1-9][0-9]*)$ && ${#selection} -le ${#maximum} ]] && (( 10#$selection <= maximum )); then
+            printf '%s\n' "$selection"
+            return 0
+        fi
+    done
 }
 in_opcion() {
 	unset opcion
@@ -83,7 +86,7 @@ print_center() {
 		else
 			msg "$col" "$space"
 		fi
-	done <<<$(echo -e "$text")
+	done <<<"$(echo -e "$text")"
 }
 
 menu_func() {
@@ -91,7 +94,7 @@ menu_func() {
 	local array
 	for ((num = 1; num <= $options; num++)); do
 		echo -ne "$(msg -verd " [$num]") $(msg -verm2 ">") "
-		array=(${!num})
+		read -r -a array <<<"${!num}"
 		case ${array[0]} in
 		"-vd") echo -e "\\033[1;33m[!]\\033[1;32m ${array[*]:1}" ;;
 		"-vm") echo -e "\\033[1;33m[!]\\033[1;31m ${array[*]:1}" ;;

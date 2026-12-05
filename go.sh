@@ -215,7 +215,8 @@ downloadV2Ray(){
     # AUDIT: verifica la integridad del binario antes de instalarlo.
     # Sin esto, un binario alterado en el repo o un MITM ejecutaria como servicio root.
     local EXPECTED_SHA256="5530c1ce251f1f668db8e315afb18dc204c768231780a4b1e5fbfbc3fe20a749"
-    local REAL_SHA256=$(sha256sum ${ZIPFILE} 2>/dev/null | awk '{print $1}')
+    local REAL_SHA256
+    REAL_SHA256=$(sha256sum ${ZIPFILE} 2>/dev/null | awk '{print $1}')
     if [ "$REAL_SHA256" != "$EXPECTED_SHA256" ];then
         colorEcho ${RED} "Checksum mismatch: esperado $EXPECTED_SHA256, obtenido $REAL_SHA256"
         rm -f ${ZIPFILE}
@@ -300,7 +301,7 @@ getVersion(){
             return 3
         elif [[ $RETVAL -ne 0 ]];then
             return 2
-        elif [[ $NEW_VER != $CUR_VER ]];then
+        elif [[ $NEW_VER != "$CUR_VER" ]];then
             return 1
         fi
         return 0
@@ -346,7 +347,8 @@ installV2Ray(){
     # Install V2Ray server config to /etc/v2ray
     if [ ! -f /etc/$KEY_LOWER/config.json ]; then
         local PORT="$(($RANDOM + 10000))"
-        local UUID="$(cat '/proc/sys/kernel/random/uuid')"
+        local UUID
+        UUID="$(cat '/proc/sys/kernel/random/uuid')"
 
         if [[ $KEY == "Xray" ]];then
             cat > /etc/$KEY_LOWER/config.json <<EOF
@@ -493,7 +495,8 @@ main(){
     [[ "$CHECK" == "1" ]] && checkUpdate && return
     [[ "$REMOVE" == "1" ]] && remove && return
 
-    local ARCH=$(uname -m)
+    local ARCH
+    ARCH=$(uname -m)
     archAffix
 
     # extract local file
@@ -521,7 +524,8 @@ main(){
         fi
     fi
 
-    local ZIPROOT="$(zipRoot "${ZIPFILE}")"
+    local ZIPROOT
+    ZIPROOT="$(zipRoot "${ZIPFILE}")"
     installSoftware unzip || return $?
 
     if [ -n "${EXTRACT_ONLY}" ]; then

@@ -5,7 +5,7 @@ CTRL_C() {
 	exit
 }
 
-if [ $(whoami) != 'root' ]; then
+if [ "$(whoami)" != 'root' ]; then
 	echo -e "\e[1;31mPARA PODER USAR EL INSTALADOR ES NECESARIO SER ROOT\nAUN NO SABES COMO INICAR COMO ROOT?\nDIJITA ESTE COMANDO EN TU TERMINAL ( sudo -i )\e[0m"
 	exit
 fi
@@ -422,7 +422,6 @@ verificar_arq() {
 	"openssh.sh") ARQ="${SCPinst}/" ;;                                #OpenVPN
 	"squid.sh") ARQ="${SCPinst}/" ;;                                  #Squid
 	"dropbear.sh" | "proxy.sh" | "wireguard.sh") ARQ="${SCPinst}/" ;; #Instalacao
-	"proxy.sh") ARQ="${SCPinst}/" ;;                                  #Instalacao
 	"openvpn.sh") ARQ="${SCPinst}/" ;;                                #Instalacao
 	"ssl.sh" | "python.py") ARQ="${SCPinst}/" ;;                      #Instalacao
 	"shadowsocks.sh") ARQ="${SCPinst}/" ;;                            #Instalacao

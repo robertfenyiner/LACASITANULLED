@@ -244,8 +244,10 @@ infovps() {
 	bot_retorno+="$LINE\n"
 	bot_retorno+="*IP:* $(meu_ip)\n"
 	while read line; do
-		local serv=$(echo $line | cut -d'|' -f1)
-		local port=$(echo $line | cut -d'|' -f2)
+		local serv
+		serv=$(echo $line | cut -d'|' -f1)
+		local port
+		port=$(echo $line | cut -d'|' -f2)
 		bot_retorno+="*Servicio:* ${serv} *Puerto:* ${port}\n"
 	done <<<"$(mine_port)"
 	bot_retorno+="$LINE\n"
@@ -771,7 +773,8 @@ scan_fun() {
 	}
 	[[ -z $1 ]] && error_fun && return 0
 	local HOST=$1
-	local RETURN=$(curl -sSL "$HOST" | grep -Eoi '<a [^>]+>' | grep -Eo 'href="[^\"]+"' | grep -Eo '(http|https)://[a-zA-Z0-9./*]+' | sort -u | uniq)
+	local RETURN
+	RETURN=$(curl -sSL "$HOST" | grep -Eoi '<a [^>]+>' | grep -Eo 'href="[^\"]+"' | grep -Eo '(http|https)://[a-zA-Z0-9./*]+' | sort -u | uniq)
 	if [[ -z $RETURN ]]; then
 		local bot_retorno="$LINE\n"
 		bot_retorno+="$(fun_trans "Ningun Host Encontrado en Dominio"): ${1}\n"
@@ -850,7 +853,8 @@ cript_fun() {
 		local array=($@)
 		for ((i = 1; i <= ${#array[@]}; i++)); do
 			unset txtofus
-			local number=$(expr length "${array[$i]}")
+			local number
+			number=$(expr length "${array[$i]}")
 			for ((e = 1; e < $number + 1; e++)); do
 				local txt[$e]=$(echo "${array[$i]}" | cut -b $e)
 				case ${txt[$e]} in
@@ -910,7 +914,8 @@ language_fun() {
 		local array=($@)
 		local RETORNO
 		for ((i = 2; i <= ${#array[@]}; i++)); do
-			local RET=$(source trans -b :$2 "${array[$i]}")
+			local RET
+			RET=$(source trans -b :$2 "${array[$i]}")
 			[[ -z $RETORNO ]] && RETORNO=$RET || RETORNO="$RETORNO $RET"
 		done
 		local bot_retorno="$LINE\n"
@@ -1186,7 +1191,8 @@ blo_unb_fun() {
 userblock_lee() {
 
 	local HOST="/etc/VPS-MX/VPS-MX-userlock"
-	local RETURN=$(cat $HOST)
+	local RETURN
+	RETURN=$(cat $HOST)
 	if [[ -z $RETURN ]]; then
 		local bot_retorno="$LINE\n"
 		bot_retorno+="NINGUN USUARIO BLOQUEADO\n"
@@ -1252,7 +1258,7 @@ restabackup() {
 	VPSsec=$(date +%s)
 	while read line; do
 		nome=$(echo ${line} | cut -d'|' -f1)
-		[[ $(echo $(mostrar_usuarios) | grep -w "$nome") ]] && {
+		[[ $(mostrar_usuarios | grep -w "$nome") ]] && {
 			msj="$nome [ERROR]\n"
 			[[ ! -z ${callback_query_message_chat_id[$id]} ]] && var=${callback_query_message_chat_id[$id]} || var=${message_chat_id[$id]}
 			ShellBot.sendMessage --chat_id $var \

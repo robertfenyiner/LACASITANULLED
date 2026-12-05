@@ -55,7 +55,7 @@ fun_bar() {
 	_=$(
 		$comando >/dev/null 2>&1
 	) &
-	>/dev/null
+	: >/dev/null
 	pid=$!
 	while [[ -d /proc/$pid ]]; do
 		echo -ne " \\033[1;33m["

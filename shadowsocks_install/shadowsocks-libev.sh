@@ -57,14 +57,16 @@ disable_selinux(){
 }
 
 get_ip(){
-    local IP=$( ip addr | egrep -o '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' | egrep -v "^192\.168|^172\.1[6-9]\.|^172\.2[0-9]\.|^172\.3[0-2]\.|^10\.|^127\.|^255\.|^0\." | head -n 1 )
+    local IP
+    IP=$( ip addr | egrep -o '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' | egrep -v "^192\.168|^172\.1[6-9]\.|^172\.2[0-9]\.|^172\.3[0-2]\.|^10\.|^127\.|^255\.|^0\." | head -n 1 )
     [ -z ${IP} ] && IP=$( wget -qO- -t1 -T2 ipv4.icanhazip.com )
     [ -z ${IP} ] && IP=$( wget -qO- -t1 -T2 ipinfo.io/ip )
     [ ! -z ${IP} ] && echo ${IP} || echo
 }
 
 get_ipv6(){
-    local ipv6=$(wget -qO- -t1 -T2 ipv6.icanhazip.com)
+    local ipv6
+    ipv6=$(wget -qO- -t1 -T2 ipv6.icanhazip.com)
     if [ -z ${ipv6} ]; then
         return 1
     else
@@ -184,7 +186,8 @@ getversion(){
 centosversion(){
     if check_sys sysRelease centos; then
         local code=$1
-        local version="$(getversion)"
+        local version
+        version="$(getversion)"
         local main_ver=${version%%.*}
         if [ "$main_ver" == "$code" ]; then
             return 0
@@ -203,7 +206,8 @@ version_ge(){
 # autoconf version
 autoconfversion(){
     if [ "$(command -v "autoconf")" ]; then
-        local version=$(autoconf --version | grep autoconf | awk '{print $4}')
+        local version
+        version=$(autoconf --version | grep autoconf | awk '{print $4}')
         if version_ge ${version} 2.67; then
             return 0
         else
@@ -326,7 +330,8 @@ pre_install(){
 
 download() {
     local filename=${1}
-    local cur_dir=`pwd`
+    local cur_dir
+    cur_dir=`pwd`
     if [ -s ${filename} ]; then
         echo -e "[${green}Info${plain}] ${filename} [found]"
     else

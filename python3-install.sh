@@ -57,7 +57,7 @@ fi
 
 check_sys() {
     # check root user
-    [ $(id -u) != "0" ] && { color_echo ${red} "Error: You must be root to run this script"; exit 1; }
+    [ "$(id -u)" != "0" ] && { color_echo ${red} "Error: You must be root to run this script"; exit 1; }
 
     if [[ `command -v apt-get` ]];then
         package_manager='apt-get'
@@ -134,7 +134,8 @@ update_openssl(){
 compileInstall(){
     compile_dependent
 
-    local local_ssl_version=$(openssl version|awk '{print $2}'|tr -cd '[0-9]')
+    local local_ssl_version
+    local_ssl_version=$(openssl version|awk '{print $2}'|tr -cd '[0-9]')
 
     if [[ $local_ssl_version -le 101 ]] || ([[ $latest == 1 ]] && [[ $local_ssl_version -lt 111 ]]);then
         update_openssl $openssl_version
@@ -185,7 +186,7 @@ pip_install(){
             if [[ ${package_manager} == 'apt-get' ]];then
                 apt-get install -y python3-pip
             fi
-            [[ -z `command -v pip` && `command -v pip3` ]] && ln -s $(which pip3) /usr/bin/pip
+            [[ -z `command -v pip` && `command -v pip3` ]] && ln -s "$(command -v pip3)" /usr/bin/pip
         fi
     fi
 }

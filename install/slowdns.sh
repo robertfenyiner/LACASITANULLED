@@ -47,14 +47,15 @@ info() {
 }
 
 drop_port() {
-	local portasVAR=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" | grep -v "COMMAND" | grep "LISTEN")
+	local portasVAR
+	portasVAR=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" | grep -v "COMMAND" | grep "LISTEN")
 	local NOREPEAT
 	local reQ
 	local Port
 	unset DPB
 	while read port; do
 		reQ=$(echo ${port} | awk '{print $1}')
-		Port=$(echo {$port} | awk '{print $9}' | awk -F ":" '{print $2}')
+		Port=$(printf '%s\n' "$port" | awk '{print $9}' | awk -F ":" '{print $2}')
 		[[ $(echo -e $NOREPEAT | grep -w "$Port") ]] && continue
 		NOREPEAT+="$Port\\n"
 
