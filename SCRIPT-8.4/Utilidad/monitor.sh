@@ -65,18 +65,8 @@ echo "<p>Estado del servicio badvpn |  $badvpn </span>.</p> " >>$DIR/$ARCHIVO
 PIDVRF3="$(ps aux | grep badvpn | grep -v grep | awk '{print $2}')"
 if [[ -z $PIDVRF3 ]]; then
 	screen -dmS badvpn2 /bin/badvpn-udpgw --listen-addr 127.0.0.1:7300 --max-clients 1000 --max-connections-for-client 10
-	NOM=$(less /etc/VPS-MX/controlador/nombre.log) >/dev/null 2>&1
-	NOM1=$(echo $NOM) >/dev/null 2>&1
-	IDB=$(less /etc/VPS-MX/controlador/IDT.log) >/dev/null 2>&1
-	IDB1=$(echo $IDB) >/dev/null 2>&1
-	KEY="xxxxxx"
-	URL="https://api.telegram.org/bot$KEY/sendMessage"
-	MSG="\342\232\240\357\270\217 _AVISO DE VPS:_ *$NOM1* \342\232\240\357\270\217\342\235\227\357\270\217 _Protocolo_ *[ BADVPN ]* _con Fallo_ \342\235\227\357\270\217 \360\237\233\240 _-- Reiniciando Protocolo_ -- \360\237\233\240 "
-	# curl -s --max-time 10 -d "chat_id=$IDB1&disable_web_page_preview=true&parse_mode=markdown&text=$MSG" $URL
 else
-	for pid in $(echo $PIDVRF3); do
-		echo ""
-	done
+	:
 fi
 
 #SERVICE PYTHON DIREC
@@ -85,18 +75,8 @@ ureset_python() {
 		PIDVRF3="$(ps aux | grep pydic-"$port" | grep -v grep | awk '{print $2}')"
 		if [[ -z $PIDVRF3 ]]; then
 			screen -dmS pydic-"$port" python /etc/VPS-MX/protocolos/python.py "$port"
-			NOM=$(less /etc/VPS-MX/controlador/nombre.log) >/dev/null 2>&1
-			NOM1=$(echo $NOM) >/dev/null 2>&1
-			IDB=$(less /etc/VPS-MX/controlador/IDT.log) >/dev/null 2>&1
-			IDB1=$(echo $IDB) >/dev/null 2>&1
-			KEY="xxxxxx"
-			URL="https://api.telegram.org/bot$KEY/sendMessage"
-			MSG="\342\232\240\357\270\217 _AVISO DE VPS:_ *$NOM1* \342\232\240\357\270\217\342\235\227\357\270\217 _Protocolo_ *[ PyDirec: $port ]* _con Fallo_ \342\235\227\357\270\217 \360\237\233\240 _-- Reiniciando Protocolo_ -- \360\237\233\240 "
-			# curl -s --max-time 10 -d "chat_id=$IDB1&disable_web_page_preview=true&parse_mode=markdown&text=$MSG" $URL
 		else
-			for pid in $(echo $PIDVRF3); do
-				echo ""
-			done
+			:
 		fi
 	done
 }
@@ -108,18 +88,8 @@ ureset_pyssl() {
 		PIDVRF3="$(ps aux | grep pyssl-"$port" | grep -v grep | awk '{print $2}')"
 		if [[ -z $PIDVRF3 ]]; then
 			screen -dmS pyssl-"$port" python /etc/VPS-MX/protocolos/python.py "$port"
-			NOM=$(less /etc/VPS-MX/controlador/nombre.log) >/dev/null 2>&1
-			NOM1=$(echo $NOM) >/dev/null 2>&1
-			IDB=$(less /etc/VPS-MX/controlador/IDT.log) >/dev/null 2>&1
-			IDB1=$(echo $IDB) >/dev/null 2>&1
-			KEY="xxxxxx"
-			URL="https://api.telegram.org/bot$KEY/sendMessage"
-			MSG="\342\232\240\357\270\217 _AVISO DE VPS:_ *$NOM1* \342\232\240\357\270\217\342\235\227\357\270\217 _Protocolo_ *[ PyDirec: $port ]* _con Fallo_ \342\235\227\357\270\217 \360\237\233\240 _-- Reiniciando Protocolo_ -- \360\237\233\240 "
-			# curl -s --max-time 10 -d "chat_id=$IDB1&disable_web_page_preview=true&parse_mode=markdown&text=$MSG" $URL
 		else
-			for pid in $(echo $PIDVRF3); do
-				echo ""
-			done
+			:
 		fi
 	done
 }

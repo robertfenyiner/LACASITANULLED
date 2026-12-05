@@ -24,7 +24,6 @@ mkdir -p /etc/BOT-A &>/dev/null
 mkdir -p /etc/BOT-GEN &>/dev/null
 mkdir -p /etc/BOT-C2 &>/dev/null
 mkdir -p /etc/BOT-TEMP &>/dev/null
-USRdatacredi="/etc/BOT-C2/creditos"
 
 ##### SERVIDOR TELEGRAM PERSONAL
 [[ $(dpkg --get-selections | grep -w "jq" | head -1) ]] || apt-get install jq -y &>/dev/null
@@ -105,7 +104,6 @@ openvpn_pids() {
 		unset SEND
 		unset HOUR
 		while read line; do
-			IDLOCAL=$(echo ${line} | cut -d',' -f2)
 			RECIVED+="$(echo ${line} | cut -d',' -f3)+"
 			SEND+="$(echo ${line} | cut -d',' -f4)+"
 			DATESEC=$(date +%s --date="$(echo ${line} | cut -d',' -f5 | cut -d' ' -f1,2,3,4)")
@@ -114,8 +112,8 @@ openvpn_pids() {
 			HOUR+="${HOR}h:${MIN}m:${SEC}s\n"
 			let i++
 		done <<<"$(sed -n "/^${user},/p" /etc/openvpn/openvpn-status.log)"
-		RECIVED=$(echo $(echo ${RECIVED}0 | bc) | byte)
-		SEND=$(echo $(echo ${SEND}0 | bc) | byte)
+		RECIVED=$(echo "$(echo "${RECIVED}0" | bc)" | byte)
+		SEND=$(echo "$(echo "${SEND}0" | bc)" | byte)
 		HOUR=$(echo -e $HOUR | sort -n | tail -1)
 		echo -e "$user|$i|$RECIVED|$SEND|$HOUR"
 	done
@@ -123,9 +121,9 @@ openvpn_pids() {
 # ADICIONA USUARIO
 add_user() {
 	#nome senha Dias limite
-	[[ $(cat /etc/passwd | grep $1: | grep -vi [a-z]$1 | grep -v [0-9]$1 >/dev/null) ]] && return 1
+	getent passwd "$1" >/dev/null && return 1
 	valid=$(date '+%C%y-%m-%d' -d " +$3 days") && datexp=$(date "+%F" -d " + $3 days")
-	useradd -M -s /bin/false -e ${valid} -K PASS_MAX_DAYS=$3 -p $(openssl passwd -1 $2) -c sshm,$2 $1
+	useradd -M -s /bin/false -e "${valid}" -K "PASS_MAX_DAYS=$3" -p "$(openssl passwd -1 "$2")" -c Netfree "$1"
 	#   echo "$1|$2|${valid}|$4" >> ${USRdatabase}
 	[[ -e ${USRdatabase} ]] && {
 		newbase=$(cat ${USRdatabase} | grep -w -v "$1")
@@ -190,7 +188,7 @@ ativarid_fun() {
 			--text "$(echo -e $bot_retorno)" \
 			--parse_mode markdown
 		return 0
-	elif [[ $1 = ${USERLIB} ]] && [[ $2 = ${PASSLIB} ]]; then
+	elif nf_bot_credentials_match "$1" "$2"; then
 		[[ -z $LIBERADOS ]] && LIBERADOS="${3}" || LIBERADOS="${LIBERADOS} ${3}"
 		local bot_retorno+="$LINE\n"
 		bot_retorno+="- - 🔰 ACESSO DE ADMIN LIBERADO 🔰 - - \n"
@@ -225,7 +223,7 @@ loguin_fun() {
 		--parse_mode markdown
 	for lines in $(echo $LIBERADOS); do
 		local bot_retorno+="$LINE\n"
-		bot_retorno2+="$Usuario ID: $lines\n"
+		bot_retorno2+="Usuario ID: $lines\n"
 		bot_retorno+="$LINE\n"
 		ShellBot.sendMessage --chat_id ${message_chat_id[$id]} \
 			--text "$(echo -e $bot_retorno2)" \
@@ -291,7 +289,6 @@ ajuda_fun() {
 	demo2="10-$(echo ${demo} | bc)+0"
 	echo "${demo2}" | bc >/etc/BOT-A/SSH-DEMO.log
 	demo3="$(less /etc/BOT-A/SSH-DEMO.log)"
-	demor="$(echo $demo3)"
 
 	local bot_retorno="*$LINE*\n"
 	bot_retorno+="*🔰 MANAGER VPS-MX 2.0 🔰*\n"
@@ -353,7 +350,7 @@ info_fun() {
 			DateExp="$(cat ${USRdatabase} | grep -w "${user}" | cut -d'|' -f3)"
 			if [[ ! -z $DateExp ]]; then
 				DataSec=$(date +%s --date="$DateExp")
-				[[ "$VPSsec" -gt "$DataSec" ]] && EXPTIME="${red}[Exp]" || EXPTIME="${gren}[$(($(($DataSec - $VPSsec)) / 86400))]"
+				[[ "$VPSsec" -gt "$DataSec" ]] && EXPTIME="[Exp]" || EXPTIME="[$(($(($DataSec - $VPSsec)) / 86400))]"
 			else
 				EXPTIME="???"
 			fi
@@ -372,9 +369,41 @@ info_fun() {
 	fi
 	return 0
 }
+nf_load_time_state() {
+    local nf_state=$1 nf_line nf_user nf_seconds
+    local -n nf_times=TIMEUS
+    local nf_pattern="^TIMEUS\\[([a-zA-Z_][a-zA-Z0-9_.-]*[$]?)\\]='([0-9]+)'$"
+    [[ ! -L $nf_state ]] || return 1
+    if [[ ! -e $nf_state ]]; then
+        (umask 077; : >"$nf_state")
+        return $?
+    fi
+    [[ -f $nf_state && -r $nf_state ]] || return 1
+    while IFS= read -r nf_line || [[ -n $nf_line ]]; do
+        [[ $nf_line =~ $nf_pattern ]] || continue
+        nf_user=${BASH_REMATCH[1]}
+        nf_seconds=${BASH_REMATCH[2]}
+        nf_times["$nf_user"]=$nf_seconds
+    done <"$nf_state"
+    return 0
+}
+
+nf_bot_credentials_match() {
+    [[ -n ${USERLIB:-} && -n ${PASSLIB:-} && ${1-} == "$USERLIB" && ${2-} == "$PASSLIB" ]]
+}
+
+nf_bot_translate() {
+    if ! command -v trans >/dev/null; then
+        printf '%s\n' "$2"
+        return 0
+    fi
+    timeout 8 trans -b ":$1" "$2"
+}
+
+declare -A TIMEUS
 online_fun() {
 	MyTIME="${SCPusr}/time-vps-mx"
-	[[ -e ${MyTIME} ]] && source ${MyTIME} || touch ${MyTIME}
+	nf_load_time_state "${MyTIME}"
 	local bot_retorno="$LINE\n"
 	bot_retorno+="$* Monitor de Usuarios* \n"
 	bot_retorno+="$LINE\n"
@@ -450,7 +479,7 @@ useradd_fun() {
 			--text "$(echo -e $bot_retorno)" \
 			--parse_mode markdown
 	}
-	usuarios_ativos=($(mostrar_usuarios))
+	mapfile -t usuarios_ativos < <(mostrar_usuarios)
 	[[ -z "$1" ]] && error_fun && return 0
 	[[ -z "$2" ]] && error_fun && return 0
 	[[ -z "$3" ]] && error_fun && return 0
@@ -526,7 +555,7 @@ userdell_fun() {
 	[[ -z "$1" ]] && error_fun && return 0
 	rm_user "$1" && {
 		local bot_retorno="$LINE\n"
-		bot_retorno+="$Removido Con Exito\n"
+		bot_retorno+="Eliminado Con Exito\n"
 		bot_retorno+="$LINE\n"
 		ShellBot.sendMessage --chat_id ${message_chat_id[$id]} \
 			--text "$(echo -e $bot_retorno)" \
@@ -820,9 +849,10 @@ scan_fun() {
 }
 
 openadd_fun() {
+    [[ -n ${1:-} && -n ${2:-} ]] || return 1
 	[[ $(dpkg --get-selections | grep -w "openvpn" | head -1) ]] || return 0
 	[[ -e /etc/openvpn/openvpn-status.log ]] || return 0
-	newclient "$nomeuser" "$senhauser"
+	newclient "$1" "$2"
 	[[ -z $1 ]] && client="adm" || client="$1"
 	cp /etc/openvpn/client-common.txt $HOME/$client.ovpn
 	echo "<key>
@@ -859,13 +889,14 @@ cript_fun() {
 			--parse_mode markdown
 		return 0
 	else
-		local array=($@)
-		for ((i = 1; i <= ${#array[@]}; i++)); do
+		local -a array=("$@")
+		for ((i = 1; i < ${#array[@]}; i++)); do
 			unset txtofus
 			local number
 			number=$(expr length "${array[$i]}")
 			for ((e = 1; e < $number + 1; e++)); do
-				local txt[$e]=$(echo "${array[$i]}" | cut -b $e)
+				local -a txt
+				txt[$e]=$(echo "${array[$i]}" | cut -b "$e")
 				case ${txt[$e]} in
 				".") txt[$e]="#" ;;
 				"#") txt[$e]="." ;;
@@ -920,11 +951,11 @@ language_fun() {
 			--parse_mode markdown
 		return 0
 	else
-		local array=($@)
+		local -a array=("$@")
 		local RETORNO
-		for ((i = 2; i <= ${#array[@]}; i++)); do
+		for ((i = 2; i < ${#array[@]}; i++)); do
 			local RET
-			RET=$(source trans -b :$2 "${array[$i]}")
+			RET=$(nf_bot_translate "$2" "${array[$i]}") || RET=${array[$i]}
 			[[ -z $RETORNO ]] && RETORNO=$RET || RETORNO="$RETORNO $RET"
 		done
 		local bot_retorno="$LINE\n"
@@ -943,14 +974,14 @@ language_fun() {
 teste_fun() {
 	local bot_retorno="$LINE\n"
 	bot_retorno+="$(fun_trans "USUARIO"): ${chatuser}\n"
-	bot_retorno+="$(fun_trans "ARGUMENTOS"): ${comando[@]}\n"
+	bot_retorno+="$(fun_trans "ARGUMENTOS"): ${comando[*]}\n"
 	bot_retorno+="$LINE\n"
 	ShellBot.sendMessage --chat_id ${message_chat_id[$id]} \
 		--text "_$(echo -e $bot_retorno)_" \
 		--parse_mode markdown
 	#local bot_retorno="$LINE\n"
 	#          bot_retorno+="$(fun_trans "ESSE USUARIO"): ${chatuser}\n"
-	#          bot_retorno+="$(fun_trans "ESSES ARGUMENTOS"): ${comando[@]}\n"
+	#          bot_retorno+="$(fun_trans "ESSES ARGUMENTOS"): ${comando[*]}\n"
 	#          bot_retorno+="$LINE\n"
 	#          ShellBot.editMessageText --chat_id ${message_chat_id[$id]} --message_id ${reply_to_message_message_id[$id]} --text "$(echo -e $bot_retorno)" --parse_mode markdown
 	#return 0
@@ -1052,7 +1083,7 @@ info_sshp() {
 	DateExp="$(cat /etc/VPS-MX/VPS-MXuser | grep -w "$1" | cut -d'|' -f3)"
 	if [[ ! -z $DateExp ]]; then
 		DataSec=$(date +%s --date="$DateExp")
-		[[ "$VPSsec" -gt "$DataSec" ]] && EXPTIME="${red}[EXPIRADA]" || EXPTIME="${gren}[$(($(($DataSec - $VPSsec)) / 86400))]"
+		[[ "$VPSsec" -gt "$DataSec" ]] && EXPTIME="[EXPIRADA]" || EXPTIME="[$(($(($DataSec - $VPSsec)) / 86400))]"
 	else
 		EXPTIME="???"
 	fi
@@ -1077,7 +1108,8 @@ info_sshp() {
 
 droppids() {
 	local pids
-	local port_dropbear=$(ps aux | grep dropbear | awk NR==1 | awk '{print $17;}')
+	local port_dropbear
+	port_dropbear=$(ps aux | grep dropbear | awk NR==1 | awk '{print $17;}')
 	cat /var/log/auth.log | grep "$(date | cut -d' ' -f2,3)" >/var/log/authday.log
 	#cat /var/log/auth.log|tail -1000 > /var/log/authday.log
 	local log=/var/log/authday.log
@@ -1127,7 +1159,6 @@ blo_unb_fun() {
 	[[ -z $1 ]] && error_fun && return 0
 	local USRloked="/etc/VPS-MX/VPS-MX-userlock"
 	local LIMITERLOG="${USRdatabase}/Limiter.log"
-	local LIMITERLOG2="${USRdatabase}/Limiter2.log"
 	if [[ $2 = "-loked" ]]; then
 		[[ $(cat ${USRloked} | grep -w "$1") ]] && return 1
 		echo " $1 (BLOCK-MULTILOGIN) $(date +%r--%d/%m/%y)"
@@ -1293,11 +1324,11 @@ restabackup() {
 
 # LOOP ESCUTANDO O TELEGRAN
 while true; do
-	ShellBot.getUpdates --limit 100 --offset $(ShellBot.OffsetNext) --timeout 30
+	ShellBot.getUpdates --limit 100 --offset "$(ShellBot.OffsetNext)" --timeout 30
 	for id in $(ShellBot.ListUpdates); do
 		chatuser="$(echo ${message_chat_id[$id]} | cut -d'-' -f2)"
 		echo $chatuser >&2
-		comando=(${message_text[$id]})
+		read -r -a comando <<< "${message_text[$id]}"
 		case ${comando[0]} in
 		/[Tt]este | [Tt]este) teste_fun & ;;
 		/[Aa]juda | [Aa]juda | [Hh]elp | /[Hh]elp) ajuda_fun & ;;
@@ -1310,7 +1341,7 @@ while true; do
 			##PANEL SSH
 
 			[Oo]nline | /[Oo]nline | [Oo]nlines | /[Oo]nlines) online_fun & ;;
-			[Cc]riptar | /[Cc]riptar | [Cc]ript | /[Cc]ript) cript_fun "${comando[@]}" & ;;
+			[Cc]riptar | /[Cc]riptar | [Cc]ript | /[Cc]ript) cript_fun "${comando[*]}" & ;;
 			[Aa]gregar | /[Aa]gregar) useradd_fun "${comando[1]}" "${comando[2]}" "${comando[3]}" "${comando[4]}" & ;;
 			[Ee]liminar | /[Ee]liminar) userdell_fun "${comando[1]}" & ;;
 			[Rr]enovar | /[Rr]enovar) renew_user_fun "${comando[1]}" "${comando[2]}" & ;;
@@ -1322,7 +1353,7 @@ while true; do
 			[Ii]nfovps | /[Ii]nfovps) infovps & ;;
 			[Bb]ackup | /[Bb]ackup) backups & ;;
 			[Rr]estarbackup | /[Rr]estarbackup) restabackup & ;;
-			[Ll]ang | /[Ll]ang) language_fun "${comando[@]}" & ;;
+			[Ll]ang | /[Ll]ang) language_fun "${comando[*]}" & ;;
 			[Oo]penadd | /[Oo]penadd | [Oo]pen | /[Oo]pen) openadd_fun "${comando[1]}" "${comando[2]}" & ;;
 			[Gg]erar | /[Gg]erar | [Pp]ay | /[Pp]ay) paygen_fun "${comando[1]}" "${comando[2]}" "${comando[3]}" & ;;
 			[Uu]suarios | /[Uu]suarios | [Uu]ser | /[Uu]ser) info_fun & ;;

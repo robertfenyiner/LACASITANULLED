@@ -141,7 +141,6 @@ function setup_environment() {
 	clear
 
 	# Set Vars
-	LOGFILE='/var/log/wireguardSH.log'
 }
 
 new_client_dns() {

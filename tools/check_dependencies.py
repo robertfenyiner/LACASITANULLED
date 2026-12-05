@@ -6,7 +6,7 @@ import subprocess
 
 GROUPS={
     'active_transport':['bash','sshd','stunnel4','badvpn-udpgw','openssl'],
-    'administration':['python3','curl','wget','jq','awk','sed','grep','bc','ps','lsof','ss','ip','ifconfig','screen','crontab','zip','unzip','timeout','base64'],
+    'administration':['python3','curl','wget','jq','awk','sed','grep','bc','ps','lsof','ss','ip','ifconfig','screen','crontab','zip','unzip','timeout','base64','getent','perl'],
     'optional_protocols':['squid','dropbear','openvpn','wg','v2ray','xray','netfree-hysteria2','socat','qrencode'],
     'optional_translation':['trans'],
 }

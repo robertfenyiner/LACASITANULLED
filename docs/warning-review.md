@@ -131,3 +131,58 @@ comparacion exacta contra la version instalada y respaldo privado. No se reempla
 autodes, desbloqueo, monitor ni verifi activos; sus cambios de fuente quedan en Git.
 No se modifican SSH, Stunnel, BadVPN, firewall, kernel o configuraciones, ni se
 reinicia o recarga ningun servicio. V2Ray, Hysteria y el bot no se activan.
+
+## Cuarta ronda: 130 advertencias y autorizacion de reinicio
+
+Resultado actual: **0 errores, 66 advertencias, 2399 informativos y 1157 de estilo**
+en 56 fuentes Bash. Se corrigieron 64 advertencias adicionales sin desactivar reglas.
+La suite suma **75 pruebas**. Los cambios de codigo no necesitan reiniciar el servidor;
+no se ejecutan reinicios, paquetes ni modificaciones de configuracion durante esta ronda.
+
+Correcciones comprobadas:
+
+- El bot compara credenciales literalmente; los caracteres `*` y `[]` ya no actuan
+  como patrones de autenticacion. Los valores vacios no autentican.
+- El bot carga tiempos como datos con el mismo parser probado del panel. Se conservan
+  arrays compartidos y no se ejecutan archivos de estado ni traducciones como shell.
+- Siete rutas de creacion de cuentas (tres del panel, tres del controlador y una del
+  bot) usaban una comprobacion de duplicados cuya salida se descartaba dentro de `$()`;
+  esa prueba no podia detectar usuarios existentes. Ahora usan una consulta exacta
+  `getent passwd`, probada sin leer cuentas reales ni ejecutar useradd.
+- La ruta del bot deja de incluir la contrasena en el comentario publico de useradd.
+  No se modifican cuentas existentes. En dos actualizaciones de contrasena opcionales
+  se validan errores/resultado del hash, se usan argumentos literales y se pasa el
+  dato a OpenSSL por stdin. Se mantiene el algoritmo historico de esas rutas; no se
+  presenta esta revision como una modernizacion criptografica completa.
+- Se corrigieron arrays/indices de comandos, traduccion y texto del bot; mensajes con
+  variables inexistentes, parametros OpenVPN ausentes y el campo duration de ShellBot.
+  Se preservan argumentos con espacios y comodines sin expandir archivos del disco.
+- La herramienta DNS valida ambos valores y deja de ignorar el secundario. Las pruebas
+  solo generan texto: no leen ni escriben el resolv.conf real ni reinician protocolos.
+- El limpiador periodico V2Ray no procesa registros ni lo reinicia si esta apagado.
+  Su prueba simula el estado del servicio. No se ejecuta el limpiador en la VPS.
+- Se retiraron payloads de notificaciones cuyos envios estaban comentados, lecturas
+  y variables sin consumidor, y el bootstrap Node 10 sin consumidores en el proyecto.
+
+El controlador de desbloqueo se probo completo en una carpeta temporal: passwd,
+registros y comandos de cuentas sustituidos por fixtures. Solo selecciona cuentas
+vencidas; conserva las vigentes y las que no caducan. La prueba no toca cuentas reales.
+
+Despliegue atomico con respaldo de los archivos administrativos y del controlador
+de desbloqueo, tras validar propietario y version instalada contra Git. Los binarios
+opcionales no instalados no se crean para forzar su activacion. El limitador verifi
+y el supervisor autodes activos no se sustituyen ni reinician; sus cambios sin uso
+quedan versionados. SSH, Stunnel, BadVPN y Fail2ban mantienen su estado, y se comprueba
+el banner SSH a traves de TLS. V2Ray, Hysteria y el bot permanecen apagados.
+
+Las 66 pendientes se distribuyen en 57 SC2034 (uso no observado), seis SC2120
+(argumentos/API) y tres SC2154 (variables dinamicas). Incluyen consumidores externos,
+nameref y campos generados de ShellBot, ademas de declaraciones antiguas que necesitan
+seguir revisandose por funcion. No se afirma que todas sean falsos positivos ni que
+los modulos opcionales esten auditados de extremo a extremo.
+
+Referencias: `docs/common-mistakes.md` -> `1. Unquoted Variables` -> `Solution`;
+`9. Using eval Unsafely` -> `Solution`; `17. Incorrect Exit Codes`.
+`docs/shellcheck-reference.md` -> `SC2046: Quote Command Substitutions`.
+Para SC2053/SC2206/SC2124 se aplican las mismas pautas de comillas/arrays y pruebas
+de contrato; la skill instalada no incluye una subseccion especifica para cada codigo.

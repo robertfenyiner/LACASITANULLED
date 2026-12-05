@@ -5,7 +5,6 @@ expired='Expirado'
 removido='Eliminado'
 valid='Vigente'
 SCPdir="/etc/VPS-MX" && [[ ! -d ${SCPdir} ]] && exit 1
-SCPusr="${SCPdir}/controlador"
 USRdatabase="${SCPdir}/VPS-MXuser"
 USRdatabaseh="${SCPdir}/User-HWID"
 tokens="${SCPdir}/User-TOKEN"

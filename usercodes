@@ -119,7 +119,10 @@ mv -f ${USRdatabase}tmp ${USRdatabase}
 # Open VPN
 newclient() {
 	#Nome #Senha
-	usermod -p $(openssl passwd -1 $2) $1
+	local nf_client_hash
+        nf_client_hash=$(printf '%s\n' "$2" | openssl passwd -1 -stdin) || return 1
+        [[ -n $nf_client_hash ]] || return 1
+        usermod -p "$nf_client_hash" -- "$1" || return 1
 	while [[ ${newfile} != @(s|S|y|Y|n|N) ]]; do
 		msg -bar
 		read -p "Crear Archivo OpenVPN? [S/N]: " -e -i S newfile
@@ -391,7 +394,7 @@ msg -bar3
 
 add_user() {
 	#nome senha Dias limite
-	[[ $(cat /etc/passwd | grep $1: | grep -vi [a-z]$1 | grep -v [0-9]$1 >/dev/null) ]] && return 1
+	getent passwd "$1" >/dev/null && return 1
 	valid=$(date '+%C%y-%m-%d' -d " +$3 days") && datexp=$(date "+%F" -d " + $3 days")
 	pass=$(perl -e 'print crypt($ARGV[0], "password")' $2)
 	if useradd -M -s /bin/false -e ${valid} -K PASS_MAX_DAYS=$3 -p $pass -c sshm,$3 $1; then
@@ -459,7 +462,7 @@ add_user() {
 add_hwid() {
 	#by @rufu99
 	#nome senha Dias limite
-	[[ $(cat /etc/passwd | grep $1: | grep -vi [a-z]$1 | grep -v [0-9]$1 >/dev/null) ]] && return 1
+	getent passwd "$1" >/dev/null && return 1
 	valid=$(date '+%C%y-%m-%d' -d " +$3 days") && datexp=$(date "+%F" -d " + $3 days")
 	pass=$(perl -e 'print crypt($ARGV[0], "password")' $1)
 	if useradd -M -s /bin/false -e ${valid} -K PASS_MAX_DAYS=$3 -p $pass -c hwid,$2 $1; then
@@ -523,7 +526,7 @@ add_hwid() {
 add_token() {
 	#by @rufu99
 	#nome senha Dias limite
-	[[ $(cat /etc/passwd | grep $1: | grep -vi [a-z]$1 | grep -v [0-9]$1 >/dev/null) ]] && return 1
+	getent passwd "$1" >/dev/null && return 1
 	valid=$(date '+%C%y-%m-%d' -d " +$3 days") && datexp=$(date "+%F" -d " + $3 days")
 	pass=$(cat ${SCPdir}/.passw)
 	pasw=$(perl -e 'print crypt($ARGV[0], "password")' $pass)

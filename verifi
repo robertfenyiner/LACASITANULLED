@@ -4,9 +4,7 @@
 #codigo fuente separado
 
 SCPdir="/etc/VPS-MX"
-SCPdir2="${SCPdir}/herramientas"
 SCPusr="${SCPdir}/controlador"
-MyPID="${SCPusr}/pid-vps-mx"
 MyTIME="${SCPusr}/time-vps-mx"
 USRdatabase="${SCPdir}/VPS-MXuser"
 mostrar_usuarios () {
@@ -191,7 +189,6 @@ user="$(echo $user|sed -e 's/[^a-z0-9 -]//ig')"
 i=0
 unset RECIVED; unset SEND; unset HOUR
  while read line; do
- IDLOCAL=$(echo ${line}|cut -d',' -f2)
  RECIVED+="$(echo ${line}|cut -d',' -f3)+"
  SEND+="$(echo ${line}|cut -d',' -f4)+"
  DATESEC=$(date +%s --date="$(echo ${line}|cut -d',' -f5|cut -d' ' -f1,2,3,4)")
@@ -208,7 +205,6 @@ done
 }
 ##LIMITADOR 
 verif_fun () {
-mapfile -t usuarios_activos < <(mostrar_usuarios)
  # DECLARANDO VARIAVEIS PRIMARIAS
     local conexao
     local limite

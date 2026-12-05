@@ -14,7 +14,6 @@ cur_dir=$(pwd)
 software=(Shadowsocks-Python ShadowsocksR Shadowsocks-Go Shadowsocks-libev)
 
 libsodium_file="libsodium-1.0.18"
-libsodium_url="https://raw.githubusercontent.com/robertfenyiner/Netfree/main/libsodium/Libso/libsodium-1.0.18.tar.gz"
 
 mbedtls_file="mbedtls-2.16.0"
 mbedtls_url="https://tls.mbed.org/download/mbedtls-2.16.0-gpl.tgz"

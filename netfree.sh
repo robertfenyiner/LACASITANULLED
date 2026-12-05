@@ -83,7 +83,6 @@ echo "$v1" >/etc/versin_script
 msg() {
 
 	v22=$(cat /etc/versin_script)
-	vesaoSCT="\033[1;37mVersion \033[1;32m$v22\033[1;31m]"
 	BRAN='\033[1;37m' && ROJO='\e[91m' && VERMELHO='\e[91m' && VERDE='\e[92m' && AMARELO='\e[93m'
 	AZUL='\e[94m' && MAGENTA='\e[95m' && MAG='\033[1;96m' && NEGRITO='\e[1m' && SEMCOR='\e[0m'
 	case $1 in
@@ -261,7 +260,6 @@ install_start() {
 	repo_install
 	apt update -y
 	apt upgrade -y
-	[[ "$VERSION_ID" = '9' ]] && source <(curl -sL https://deb.nodesource.com/setup_10.x)
 
 }
 
@@ -513,7 +511,6 @@ ingresar_key() {
 	done
 	msg -ne "    # Verificando Key # : "
 	cd $HOME || exit 1
-	IPT=$(cat /bin/IPca)
 	wget -O $HOME/lista-arq "https://raw.githubusercontent.com/robertfenyiner/Netfree/main/lista-arq" &>/dev/null && echo -e "\033[1;32m Ofus Correcto" || {
 		echo -e "\033[1;91m ¡Ofus Incorrecto!"
 		invalid_key
@@ -526,7 +523,6 @@ ingresar_key() {
 	if [[ -e $HOME/lista-arq ]] && [[ ! $(cat /etc/keyno | grep "¡KEY invalido!") ]]; then
 		msg -bar2
 		msg -verd "    Archivos Copiados: \e[97m[\e[91mby @conectedmx_bot\e[97m]"
-		REQUEST=$(ofus "$Key" | cut -d'/' -f2)
 		[[ ! -d ${SCPinstal} ]] && mkdir ${SCPinstal}
 		pontos="¡"
 		stopping="Descargando Archivos"

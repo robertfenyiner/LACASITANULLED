@@ -1,11 +1,3 @@
 #!/bin/bash
-NOM="$(less /etc/VPS-MX/controlador/nombre.log)"
-NOM1="$(echo $NOM)"
-IDB=`less /etc/VPS-MX/controlador/IDT.log` > /dev/null 2>&1
-IDB1=`echo $IDB` > /dev/null 2>&1
-# KEY="xxxxxxxxxxxxxxxx"
-# URL="https://api.telegram.org/bot$KEY/sendMessage"
-MSG="⚠️ AVISO DE VPS: $NOM1 ⚠️
-❗️ VPS REINICIADA ❗️
-🔰 INICIO EXITOSO 🔰 "
-# curl -s --max-time 10 -d "chat_id=$IDB1&disable_web_page_preview=1&text=$MSG" $URL &>/dev/null
+# Compatibility entrypoint: the legacy notification sender was disabled.
+exit 0

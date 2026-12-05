@@ -4562,7 +4562,7 @@ _EOF
 					;;
 				-d|--duration)
 					CheckArgType int "$1" "$2"
-					duartion=$2
+					duration=$2
 					shift 2
 					;;
 				-w|--width)

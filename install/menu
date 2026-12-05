@@ -14,7 +14,6 @@ red=$(tput setaf 1)
 gren=$(tput setaf 2)
 yellow=$(tput setaf 3)
 SCPdir="/etc/VPS-MX" && [[ ! -d ${SCPdir} ]] && exit 1
-DIR="/etc/VPS-MX"
 SCPusr="${SCPdir}/controlador"
 SCPfrm="${SCPdir}/herramientas"
 SCPinst="${SCPdir}/protocolos"
@@ -285,7 +284,6 @@ atualiza_fun() {
 	if [[ -e $HOME/lista-arq ]] && [[ ! $(cat $HOME/lista-arq | grep "Code de KEY Invalido!") ]]; then
 		msg -bar2
 		msg -verd "    $(source trans -b es:es "Ficheros Copiados" | sed -e 's/[^a-z -]//ig'): \e[97m[\e[93mSCRIPT MOD @conectedmx_bot\e[97m]"
-		REQUEST=$(ofus "$Key" | cut -d'/' -f2)
 		[[ ! -d ${SCPinstal} ]] && mkdir ${SCPinstal}
 		pontos="."
 		stopping="Configurando Directorios"
@@ -561,7 +559,10 @@ usercodes() {
 	# Open VPN
 	newclient() {
 		#Nome #Senha
-		usermod -p $(openssl passwd -1 $2) $1
+		local nf_client_hash
+        nf_client_hash=$(printf '%s\n' "$2" | openssl passwd -1 -stdin) || return 1
+        [[ -n $nf_client_hash ]] || return 1
+        usermod -p "$nf_client_hash" -- "$1" || return 1
 		while [[ ${newfile} != @(s|S|y|Y|n|N) ]]; do
 			msg -bar
 			read -p "Crear Archivo OpenVPN? [S/N]: " -e -i S newfile
@@ -848,7 +849,7 @@ usercodes() {
 		pid_pro
 		Fecha=$(date +%d-%m-%y-%R)
 		#nome senha Dias limite
-		[[ $(cat /etc/passwd | grep $1: | grep -vi [a-z]$1 | grep -v [0-9]$1 >/dev/null) ]] && return 1
+		getent passwd "$1" >/dev/null && return 1
 		valid=$(date '+%C%y-%m-%d' -d " +$3 days") && datexp=$(date "+%F" -d " + $3 days")
 		pass=$(perl -e 'print crypt($ARGV[0], "password")' $2)
 		if useradd -M -s /bin/false -e ${valid} -K PASS_MAX_DAYS=$3 -p $pass -c sshm,$3 $1; then
@@ -926,7 +927,7 @@ usercodes() {
 		#by @rufu99
 		Fecha=$(date +%d-%m-%y-%R)
 		#nome senha Dias limite
-		[[ $(cat /etc/passwd | grep $1: | grep -vi [a-z]$1 | grep -v [0-9]$1 >/dev/null) ]] && return 1
+		getent passwd "$1" >/dev/null && return 1
 		valid=$(date '+%C%y-%m-%d' -d " +$3 days") && datexp=$(date "+%F" -d " + $3 days")
 		pass=$(perl -e 'print crypt($ARGV[0], "password")' $1)
 		if useradd -M -s /bin/false -e ${valid} -K PASS_MAX_DAYS=$3 -p $pass -c hwid,$2 $1; then
@@ -1007,7 +1008,7 @@ usercodes() {
 		#by @rufu99
 		Fecha=$(date +%d-%m-%y-%R)
 		#nome senha Dias limite
-		[[ $(cat /etc/passwd | grep $1: | grep -vi [a-z]$1 | grep -v [0-9]$1 >/dev/null) ]] && return 1
+		getent passwd "$1" >/dev/null && return 1
 		valid=$(date '+%C%y-%m-%d' -d " +$3 days") && datexp=$(date "+%F" -d " + $3 days")
 		pass=$(cat ${SCPdir}/.passw)
 		pasw=$(perl -e 'print crypt($ARGV[0], "password")' $pass)
@@ -9026,10 +9027,30 @@ cambiopass() {
 	msg -bar
 	return
 }
+nf_dns_entries() {
+    python3 - "$@" <<'PY'
+import ipaddress
+import sys
+try:
+    addresses = [ipaddress.ip_address(value) for value in sys.argv[1:] if value]
+    if not addresses:
+        raise ValueError()
+except ValueError:
+    print('Netfree: direccion DNS no valida.', file=sys.stderr)
+    sys.exit(1)
+for address in addresses:
+    print('nameserver ' + str(address))
+PY
+}
+
 dnsnetflix() {
 	#by kalix1
-	echo "nameserver $dns1" >>/etc/resolv.conf
-	#echo "nameserver $dns2" >> /etc/resolv.conf
+    local dns_entries
+    dns_entries=$(nf_dns_entries "$dns1" "${dns2:-}") || {
+        msg -verm "No se aplicaron los DNS: direccion no valida."
+        return 1
+    }
+    printf '%s\n' "$dns_entries" >>/etc/resolv.conf || return 1
 	/etc/init.d/ssrmu stop &>/dev/null
 	/etc/init.d/ssrmu start &>/dev/null
 	/etc/init.d/shadowsocks-r stop &>/dev/null
