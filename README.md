@@ -58,3 +58,7 @@ python3 tools/check_repository.py
 python3 tools/check_shell.py
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
+
+## Prueba aislada en casa con Cloudflare
+
+El perfil [Netfree Casa](deploy/README.md) usa VMess sobre WebSocket/TLS en un contenedor independiente. No ejecuta el instalador legacy sobre el host.
