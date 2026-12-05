@@ -19,10 +19,7 @@ openssl_version="1.1.1o"
 
 #######color code########
 red="31m"
-green="32m"
-yellow="33m"
 blue="36m"
-fuchsia="35m"
 
 color_echo(){
     echo -e "\033[$1${*:2}\033[0m"

@@ -5927,7 +5927,7 @@ _EOF
 			${_BOT_RULES_[$i:action]:+${_BOT_RULES_[$i:action]} ${_BOT_RULES_[$i:action_args]:-${args[*]}}}
 		
 			# Executa a linha de comando e salva o retorno.
-			stdout=${_BOT_RULES_[$i:exec]:+$(set -- ${args[*]}; eval $(FlagConv $uid "${_BOT_RULES_[$i:exec]}") 2>&1)}
+			stdout=${_BOT_RULES_[$i:exec]:+$(set -- "${args[@]}"; eval "$(FlagConv "$uid" "${_BOT_RULES_[$i:exec]}")" 2>&1)}
 
 			while [[ $stdout ]]; do
 				ShellBot.sendMessage	--chat_id $u_message_chat_id 			\

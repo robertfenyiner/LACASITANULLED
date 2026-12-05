@@ -24,9 +24,6 @@ _core=$(printf '%-1s' "$(grep -c 'cpu[0-9]' /proc/stat)")
 _usop=$(top -bn1 | sed -rn '3s/[^0-9]* ([0-9\.]+) .*/\1/p;4s/.*, ([0-9]+) .*/\1/p' | tr '\n' ' ')
 
 #SISTEMA-USO DA CPU-MEMORIA RAM
-ram1=$(free -h | grep -i mem | awk '{print $2}')
-ram2=$(free -h | grep -i mem | awk '{print $4}')
-ram3=$(free -h | grep -i mem | awk '{print $3}')
 
 _ram=$(printf ' %-9s' "$(free -h | grep -i mem | awk '{print $2}')")
 _usor=$(printf '%-8s' "$(free -m | awk 'NR==2{printf "%.2f%%", $3*100/$2 }')")
@@ -52,7 +49,6 @@ nf_row() { nf_cell "$1" "$2" "$3"; printf '\n'; }
 msg() {
 	#ACTULIZADOR
 	[[ ! -e /etc/versin_script ]] && echo 1 >/etc/versin_script
-	v11=$(cat /etc/versin_script_new)
 	v22=$(cat /etc/versin_script)
 	#[[ $v11 = $22 ]] &&
 	vesaoSCT="\033[1;37mVersion \033[1;32m$v22\033[1;31m]" #|| vesaoSCT="\033[1;32mUPDATE\033[1;91m[\033[1;32m$v11\033[1;31m]"
@@ -156,6 +152,39 @@ nf_kill_pids() {
     done
     ((${#pids[@]})) || return 0
     kill "$signal" -- "${pids[@]}"
+}
+
+nf_load_time_state() {
+    local nf_state=$1 nf_line nf_user nf_seconds
+    local -n nf_times=TIMEUS
+    local nf_pattern="^TIMEUS\\[([a-zA-Z_][a-zA-Z0-9_.-]*[$]?)\\]='([0-9]+)'$"
+    [[ ! -L $nf_state ]] || return 1
+    if [[ ! -e $nf_state ]]; then
+        (umask 077; : >"$nf_state")
+        return $?
+    fi
+    [[ -f $nf_state && -r $nf_state ]] || return 1
+    while IFS= read -r nf_line || [[ -n $nf_line ]]; do
+        [[ $nf_line =~ $nf_pattern ]] || continue
+        nf_user=${BASH_REMATCH[1]}
+        nf_seconds=${BASH_REMATCH[2]}
+        nf_times["$nf_user"]=$nf_seconds
+    done <"$nf_state"
+    return 0
+}
+
+nf_run_v2ray_installer() {
+    local nf_stage nf_result=1
+    nf_stage=$(mktemp) || return 1
+    if curl -fLsS https://raw.githubusercontent.com/robertfenyiner/Netfree/main/install-v2ray.sh -o "$nf_stage" \
+        && [[ -s $nf_stage ]] && bash -n "$nf_stage"; then
+        bash "$nf_stage" "$@"
+        nf_result=$?
+    else
+        printf '%s\n' 'Netfree: no se pudo descargar o validar el instalador V2Ray.' >&2
+    fi
+    rm -f -- "$nf_stage"
+    return "$nf_result"
 }
 
 fun_trans() {
@@ -382,7 +411,6 @@ menu_info() {
 	_core=$(printf '%-8s' "$(grep -c 'cpu[0-9]' /proc/stat)")
 	_usop=$(top -bn1 | sed -rn '3s/[^0-9]* ([0-9\.]+) .*/\1/p;4s/.*, ([0-9]+) .*/\1/p' | tr '\n' ' ')
 
-	modelo1=$(printf '%-11s' "$(lscpu | grep Arch | sed 's/\s\+/,/g' | cut -d , -f2)")
 	mb=$(printf '%-8s' "$(free -h | grep Mem | sed 's/\s\+/,/g' | cut -d , -f6)")
 	_hora=$(printf '%(%H:%M:%S)T')
 	_hoje=$(date +'%d/%m/%Y')
@@ -524,8 +552,8 @@ usercodes() {
 	[[ ! -e ${tokens} ]] && touch ${tokens}
 	VERY="$(ps aux | grep -v grep | grep "verifi")"
 	VERY2="$(ps aux | grep -v grep | grep "autodes")"
-	[[ -e ${MyPID} ]] && source ${MyPID} || touch ${MyPID}
-	[[ -e ${MyTIME} ]] && source ${MyTIME} || touch ${MyTIME}
+	[[ -e ${MyPID} ]] || (umask 077; touch "${MyPID}")
+	nf_load_time_state "${MyTIME}"
 	[[ ! -e ${USRdatabase} ]] && touch ${USRdatabase}
 	sort ${USRdatabase} | uniq >${USRdatabase}tmp
 	mv -f ${USRdatabase}tmp ${USRdatabase}
@@ -712,7 +740,6 @@ usercodes() {
 	block_userfun() {
 		local USRloked="/etc/VPS-MX/VPS-MX-userlock"
 		local LIMITERLOG="${USRdatabase}/Limiter.log"
-		local LIMITERLOG2="${USRdatabase}/Limiter2.log"
 		if [[ $2 = "-loked" ]]; then
 			[[ $(cat ${USRloked} | grep -w "$1") ]] && return 1
 			echo " $1 (BLOCK-MULTILOGIN) $(date +%r--%d/%m/%y)"
@@ -872,7 +899,6 @@ usercodes() {
 			#msg -bar
 			#msg -ama " Configuracion Editable"
 			msg -verd " $local_ip:22@$1:$1"
-			ADM_inst="/etc/VPS-MX/Slow/install"
 			ADM_slow="/etc/VPS-MX/Slow/Key"
 			if [[ ! -e ${ADM_slow}/server.pub ]]; then
 				echo ""
@@ -933,7 +959,6 @@ usercodes() {
 			if [[ ! -e /etc/VPS-MX/.pdrop.txt ]]; then pdrop="\033[1;31m[OFF]"; else pdrop="\e[92m$(cat /etc/VPS-MX/.pdrop.txt)"; fi
 
 			msg -verd " $local_ip:22@$1:$1"
-			ADM_inst="/etc/VPS-MX/Slow/install"
 			ADM_slow="/etc/VPS-MX/Slow/Key"
 			if [[ ! -e ${ADM_slow}/server.pub ]]; then
 				echo ""
@@ -1014,7 +1039,6 @@ usercodes() {
 			local_ip=$IP
 
 			msg -verd " $local_ip:22@$1:$1"
-			ADM_inst="/etc/VPS-MX/Slow/install"
 			ADM_slow="/etc/VPS-MX/Slow/Key"
 			if [[ ! -e ${ADM_slow}/server.pub ]]; then
 				echo ""
@@ -1390,7 +1414,6 @@ usercodes() {
 			unset SEND
 			unset HOUR
 			while read line; do
-				IDLOCAL=$(echo ${line} | cut -d',' -f2)
 				RECIVED+="$(echo ${line} | cut -d',' -f3)+"
 				SEND+="$(echo ${line} | cut -d',' -f4)+"
 				DATESEC=$(date +%s --date="$(echo ${line} | cut -d',' -f5 | cut -d' ' -f1,2,3,4)")
@@ -1575,7 +1598,6 @@ usercodes() {
 		clear
 		#msg -bar
 		nf_load_user_choices mostrar_user
-		usuarios_pass=$(cat ${USRdatabase} | cut -d'|' -f2)
 		if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 			msg -tit
 			msg -ama "   AGREGAR USUARIO | Ningun Usuario Registrado"
@@ -4000,7 +4022,6 @@ funbbr() {
 	Green_font_prefix="\033[32m" && Red_font_prefix="\033[31m" && Green_background_prefix="\033[42;37m" && Red_background_prefix="\033[41;37m" && Font_color_suffix="\033[0m"
 	Info="${Green_font_prefix}[Informacion]${Font_color_suffix}"
 	Error="${Red_font_prefix}[Error]${Font_color_suffix}"
-	Tip="${Green_font_prefix}[Atencion]${Font_color_suffix}"
 
 	remove_all() {
 		sed -i '/net.core.default_qdisc/d' /etc/sysctl.conf
@@ -6695,7 +6716,7 @@ v2ra() {
 	}
 	intallv2ray() {
 		apt install python3-pip -y
-		source <(curl -sL https://raw.githubusercontent.com/robertfenyiner/Netfree/main/install-v2ray.sh)
+		nf_run_v2ray_installer || { msg -verm "No se pudo instalar V2Ray."; return 1; }
 		msg -ama "$(fun_trans "Intalado con Exito")!"
 		USRdatabase="/etc/VPS-MX/RegV2ray"
 		[[ ! -e ${USRdatabase} ]] && touch ${USRdatabase}
@@ -6778,7 +6799,7 @@ v2ra() {
 		v2ra
 	}
 	unistallv2() {
-		source <(curl -sL https://raw.githubusercontent.com/robertfenyiner/Netfree/main/install-v2ray.sh) --remove >/dev/null 2>&1
+		nf_run_v2ray_installer --remove >/dev/null 2>&1 || { msg -verm "No se pudo desinstalar V2Ray."; return 1; }
 		rm -rf /etc/VPS-MX/RegV2ray >/dev/null 2>&1
 		echo -e "\033[1;92m                  V2RAY REMOVIDO OK "
 		msg -bar
@@ -6961,7 +6982,6 @@ v2ra() {
 		# cat /etc/VPS-MX/RegV2ray|cut -d'|' -f3
 		VPSsec=$(date +%s)
 		local HOST="/etc/VPS-MX/RegV2ray"
-		local HOST2="/etc/VPS-MX/RegV2ray"
 		local RETURN
 		RETURN="$(cat $HOST | cut -d'|' -f2)"
 		local IDEUUID
@@ -7013,7 +7033,6 @@ v2ra() {
 		estarts() {
 			VPSsec=$(date +%s)
 			local HOST="/etc/VPS-MX/v2ray/lisportt.log"
-			local HOST2="/etc/VPS-MX/v2ray/lisportt.log"
 			local RETURN
 			RETURN="$(cat $HOST | cut -d'|' -f2)"
 			local IDEUUID
@@ -7090,7 +7109,6 @@ v2ra() {
 		resdata() {
 			VPSsec=$(date +%s)
 			local HOST="/etc/VPS-MX/v2ray/lisportt.log"
-			local HOST2="/etc/VPS-MX/v2ray/lisportt.log"
 			local RETURN
 			RETURN="$(cat $HOST | cut -d'|' -f2)"
 			local IDEUUID
@@ -7276,7 +7294,7 @@ v2ra() {
 }
 
 os_system() {
-	system=$(echo $(cat -n /etc/issue | grep 1 | cut -d' ' -f6,7,8 | sed 's/1//' | sed 's/      //'))
+	system=$(cat -n /etc/issue | grep 1 | cut -d' ' -f6,7,8 | sed 's/1//' | sed 's/      //')
 	echo $system | awk '{print $1, $2}'
 }
 netfree() {
@@ -7715,11 +7733,6 @@ systen_info() {
 	msg -ama "$(fun_trans "Arquitectura"): ${null}$(uname -m)"
 	msg -bar
 	return 0
-}
-[[ "$(crontab -l | grep 'autolim' | wc -l)" != '0' ]] &>/dev/null && {
-	autram="\e[1;32m[ON]"
-} || {
-	autram="\e[1;31m[OFF]"
 }
 
 menu3() {
@@ -9249,7 +9262,6 @@ menu_func() {
 	done
 }
 
-VERY3=$(ps aux | grep -v grep | grep "monitor")
 monservi_fun() {
     local service answer stage label
     msg -tit
@@ -9400,7 +9412,6 @@ openvpn_pids() {
 		unset SEND
 		unset HOUR
 		while read line; do
-			IDLOCAL=$(echo ${line} | cut -d',' -f2)
 			RECIVED+="$(echo ${line} | cut -d',' -f3)+"
 			SEND+="$(echo ${line} | cut -d',' -f4)+"
 			DATESEC=$(date +%s --date="$(echo ${line} | cut -d',' -f5 | cut -d' ' -f1,2,3,4)")

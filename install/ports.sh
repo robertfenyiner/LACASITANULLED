@@ -22,9 +22,15 @@ var1=$(echo $port | awk '{print $1}') && var2=$(echo $port | awk '{print $9}' | 
 done <<< "$portas_var"
 }
 verify_port () {
-local SERVICE="$1"
-local PORTENTRY="$2"
-[[ ! $(echo -e $(port|grep -v ${SERVICE})|grep -w "$PORTENTRY") ]] && return 0 || return 1
+    local service=$1 requested=$2 listener port_number
+    [[ $requested =~ ^[0-9]+$ && ${#requested} -le 5 ]] || return 1
+    requested=$((10#$requested))
+    ((requested > 0 && requested <= 65535)) || return 1
+    while read -r listener port_number; do
+        [[ $listener == "$service"* ]] && continue
+        [[ $port_number == "$requested" ]] && return 1
+    done < <(port)
+    return 0
 }
 edit_squid () {
 

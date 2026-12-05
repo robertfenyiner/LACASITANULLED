@@ -1,6 +1,5 @@
 #!/bin/bash
 SCPdir="/etc/VPS-MX"
-SCPusr="${SCPdir}/controlador"
 desbloqueo_auto () {
 while true; do
 Desbloqueo.sh 2>/dev/null

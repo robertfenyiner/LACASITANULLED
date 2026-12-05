@@ -5,16 +5,10 @@ expired='Expirado'
 removido='Eliminado'
 valid='Vigente'
 SCPdir="/etc/VPS-MX" && [[ ! -d ${SCPdir} ]] && exit 1
-SCPdir2="${SCPdir}/herramientas"
 SCPusr="${SCPdir}/controlador"
-MyPID="${SCPusr}/pid-vps-mx"
-MyTIME="${SCPusr}/time-vps-mx"
 USRdatabase="${SCPdir}/VPS-MXuser"
 USRdatabaseh="${SCPdir}/User-HWID"
 tokens="${SCPdir}/User-TOKEN"
-VERY="$(ps aux|grep "verifi"| grep -v grep)"
-[[ -e ${MyPID} ]] && source ${MyPID} || touch ${MyPID}
-[[ -e ${MyTIME} ]] && source ${MyTIME} || touch ${MyTIME}
 [[ ! -e ${USRdatabase} ]] && touch ${USRdatabase}
 sort ${USRdatabase} | uniq > ${USRdatabase}tmp
 mv -f ${USRdatabase}tmp ${USRdatabase}
@@ -22,7 +16,6 @@ mv -f ${USRdatabase}tmp ${USRdatabase}
 unlockall3 () {
 for user in $(cat "/etc/passwd"|grep 'home'|grep 'false'|grep -v 'syslog'|awk -F ':' '{print $1}')
 do
-userpid=$(ps -u $user |awk '{print $1}')
 usermod -U $user &>/dev/null
 done
 }

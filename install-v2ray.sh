@@ -3,7 +3,6 @@
 # github: https://github.com/Jrohy/multi-v2ray
 
 #定时任务北京执行时间(0~23)
-BEIJING_UPDATE_TIME=3
 
 #记录最开始运行脚本的路径
 BEGIN_PATH=$(pwd)
@@ -36,9 +35,7 @@ CLEAN_IPTABLES_SHELL="$BASE_SOURCE_PATH/v2ray_util/global_setting/clean_iptables
 #######color code########
 RED="31m"
 GREEN="32m"
-YELLOW="33m"
 BLUE="36m"
-FUCHSIA="35m"
 
 colorEcho(){
     COLOR=$1
@@ -121,7 +118,7 @@ removeV2Ray() {
     #删除multi-v2ray环境变量
     sed -i '/v2ray/d' ~/$ENV_FILE
     sed -i '/xray/d' ~/$ENV_FILE
-    source ~/$ENV_FILE
+    # The edited profile is applied on the next login; do not execute it here.
 
     RC_SERVICE=`systemctl status rc-local|grep loaded|egrep -o "[A-Za-z/]+/rc-local.service"`
 
@@ -157,22 +154,13 @@ checkSys() {
 }
 
 #安装依赖
-installDependent(){
-    if [[ ${PACKAGE_MANAGER} == 'dnf' || ${PACKAGE_MANAGER} == 'yum' ]];then
-        ${PACKAGE_MANAGER} install socat crontabs bash-completion which -y
-    else
-        ${PACKAGE_MANAGER} update
-        ${PACKAGE_MANAGER} install socat cron bash-completion ntpdate gawk -y
-    fi
-
-    #install python3 & pip
-    # AUDIT: no se hace pipe de curl a shell. Se descarga a un archivo temporal,
-    # se valida que no este vacio y luego se ejecuta.
-    _py3tmp="/tmp/.python3-install.$$.sh"
-    if wget -q -O "$_py3tmp" https://raw.githubusercontent.com/robertfenyiner/Netfree/main/python3-install.sh && [ -s "$_py3tmp" ]; then
-        source "$_py3tmp"
-    fi
-    rm -f "$_py3tmp"
+installDependent() {
+    case "$PACKAGE_MANAGER" in
+        apt-get) apt-get update && apt-get install -y socat cron bash-completion ntpdate gawk python3 python3-pip || return 1 ;;
+        dnf|yum) "$PACKAGE_MANAGER" install -y socat crontabs bash-completion which python3 python3-pip || return 1 ;;
+        *) printf '%s\n' 'Netfree: gestor de paquetes no compatible.' >&2; return 1 ;;
+    esac
+    command -v python3 >/dev/null && python3 -m pip --version >/dev/null
 }
 
 updateProject() {
@@ -214,33 +202,33 @@ updateProject() {
 
 #时间同步
 timeSync() {
-    if [[ ${INSTALL_WAY} == 0 ]];then
-        printf '%s\n' 'Time Synchronizing..'
-        if [[ `command -v ntpdate` ]];then
-            ntpdate pool.ntp.org
-        elif [[ `command -v chronyc` ]];then
-            chronyc -a makestep
-        fi
-
-        if [[ $? -eq 0 ]];then 
-            printf '%s\n' 'Time Sync Success'
-            echo -e "${OK} now: `date -R`${Font}"
-        fi
+    [[ $INSTALL_WAY == 0 ]] || return 0
+    printf '%s\n' 'Time Synchronizing..'
+    if command -v ntpdate >/dev/null; then
+        ntpdate pool.ntp.org || return 1
+    elif command -v chronyc >/dev/null; then
+        chronyc -a makestep || return 1
+    else
+        printf '%s\n' 'Netfree: no hay cliente de sincronizacion horaria.' >&2
+        return 1
     fi
+    printf '%s\n' 'Time Sync Success'
+    date -R
 }
 
 profileInit() {
-
-    #清理v2ray模块环境变量
-    [[ $(grep v2ray ~/$ENV_FILE) ]] && sed -i '/v2ray/d' ~/$ENV_FILE && source ~/$ENV_FILE
-
-    #解决Python3中文显示问题
-    [[ -z $(grep PYTHONIOENCODING=utf-8 ~/$ENV_FILE) ]] && echo "export PYTHONIOENCODING=utf-8" >> ~/$ENV_FILE && source ~/$ENV_FILE
-
-    #全新安装的新配置
-    [[ ${INSTALL_WAY} == 0 ]] && v2ray new
-
-    echo ""
+    local profile_path="$HOME/$ENV_FILE"
+    if [[ -f $profile_path ]]; then
+        sed -i '/v2ray/d' "$profile_path" || return 1
+    else
+        (umask 077; touch "$profile_path") || return 1
+    fi
+    if ! grep -qFx 'export PYTHONIOENCODING=utf-8' "$profile_path"; then
+        printf '%s\n' 'export PYTHONIOENCODING=utf-8' >>"$profile_path" || return 1
+    fi
+    export PYTHONIOENCODING=utf-8
+    [[ $INSTALL_WAY != 0 ]] || v2ray new || return 1
+    printf '\n'
 }
 
 installFinish() {
@@ -264,21 +252,21 @@ main() {
 
     [[ ${HELP} == 1 ]] && help && return
 
-    [[ ${REMOVE} == 1 ]] && removeV2Ray && return
+    if [[ ${REMOVE} == 1 ]]; then removeV2Ray; return $?; fi
 
     [[ ${INSTALL_WAY} == 0 ]] && colorEcho ${BLUE} "	\e[91m\e[43mNUEVA INSTALACION\e[0m\n"
 
     checkSys
 
-    installDependent
+    installDependent || return 1
 
     closeSELinux
 
-    timeSync
+    timeSync || return 1
 
     updateProject
 
-    profileInit
+    profileInit || return 1
 
     installFinish
 }

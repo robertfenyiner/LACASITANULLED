@@ -30,6 +30,25 @@ nf_load_user_choices() {
     usuarios_ativos=('' "${usuarios_ativos[@]}")
 }
 
+nf_load_time_state() {
+    local nf_state=$1 nf_line nf_user nf_seconds
+    local -n nf_times=TIMEUS
+    local nf_pattern="^TIMEUS\\[([a-zA-Z_][a-zA-Z0-9_.-]*[$]?)\\]='([0-9]+)'$"
+    [[ ! -L $nf_state ]] || return 1
+    if [[ ! -e $nf_state ]]; then
+        (umask 077; : >"$nf_state")
+        return $?
+    fi
+    [[ -f $nf_state && -r $nf_state ]] || return 1
+    while IFS= read -r nf_line || [[ -n $nf_line ]]; do
+        [[ $nf_line =~ $nf_pattern ]] || continue
+        nf_user=${BASH_REMATCH[1]}
+        nf_seconds=${BASH_REMATCH[2]}
+        nf_times["$nf_user"]=$nf_seconds
+    done <"$nf_state"
+    return 0
+}
+
 fun_trans() {
     local language cache cache_key cached translation input
     input="$*"
@@ -92,8 +111,8 @@ tokens="${SCPdir}/User-TOKEN"
 [[ ! -e ${tokens} ]] && touch ${tokens}
 VERY="$(ps aux | grep -v grep | grep "verifi")"
 VERY2="$(ps aux | grep -v grep | grep "autodes")"
-[[ -e ${MyPID} ]] && source ${MyPID} || touch ${MyPID}
-[[ -e ${MyTIME} ]] && source ${MyTIME} || touch ${MyTIME}
+[[ -e ${MyPID} ]] || (umask 077; touch "${MyPID}")
+nf_load_time_state "${MyTIME}"
 [[ ! -e ${USRdatabase} ]] && touch ${USRdatabase}
 sort ${USRdatabase} | uniq >${USRdatabase}tmp
 mv -f ${USRdatabase}tmp ${USRdatabase}
@@ -267,7 +286,6 @@ droppids() {
 block_userfun() {
 	local USRloked="/etc/VPS-MX/VPS-MX-userlock"
 	local LIMITERLOG="${USRdatabase}/Limiter.log"
-	local LIMITERLOG2="${USRdatabase}/Limiter2.log"
 	if [[ $2 = "-loked" ]]; then
 		[[ $(cat ${USRloked} | grep -w "$1") ]] && return 1
 		echo " $1 (BLOCK-MULTILOGIN) $(date +%r--%d/%m/%y)"
@@ -372,7 +390,6 @@ block_user() {
 msg -bar3
 
 add_user() {
-	Fecha=$(date +%d-%m-%y-%R)
 	#nome senha Dias limite
 	[[ $(cat /etc/passwd | grep $1: | grep -vi [a-z]$1 | grep -v [0-9]$1 >/dev/null) ]] && return 1
 	valid=$(date '+%C%y-%m-%d' -d " +$3 days") && datexp=$(date "+%F" -d " + $3 days")
@@ -419,7 +436,6 @@ add_user() {
 		#msg -bar
 		msg -ama " Configuracion Editable"
 		msg -verd " $local_ip:22@$1:$2"
-		ADM_inst="/etc/VPS-MX/Slow/install"
 		ADM_slow="/etc/VPS-MX/Slow/Key"
 		if [[ ! -e ${ADM_slow}/server.pub ]]; then
 			echo ""
@@ -442,7 +458,6 @@ add_user() {
 [[ ! -d /usr/local/libreria ]] && exit
 add_hwid() {
 	#by @rufu99
-	Fecha=$(date +%d-%m-%y-%R)
 	#nome senha Dias limite
 	[[ $(cat /etc/passwd | grep $1: | grep -vi [a-z]$1 | grep -v [0-9]$1 >/dev/null) ]] && return 1
 	valid=$(date '+%C%y-%m-%d' -d " +$3 days") && datexp=$(date "+%F" -d " + $3 days")
@@ -484,7 +499,6 @@ add_hwid() {
 		#msg -bar
 		msg -ama " Configuracion Editable"
 		msg -verd " $local_ip:22@$1:$1"
-		ADM_inst="/etc/VPS-MX/Slow/install"
 		ADM_slow="/etc/VPS-MX/Slow/Key"
 		if [[ ! -e ${ADM_slow}/server.pub ]]; then
 			echo ""
@@ -508,7 +522,6 @@ add_hwid() {
 
 add_token() {
 	#by @rufu99
-	Fecha=$(date +%d-%m-%y-%R)
 	#nome senha Dias limite
 	[[ $(cat /etc/passwd | grep $1: | grep -vi [a-z]$1 | grep -v [0-9]$1 >/dev/null) ]] && return 1
 	valid=$(date '+%C%y-%m-%d' -d " +$3 days") && datexp=$(date "+%F" -d " + $3 days")
@@ -552,7 +565,6 @@ add_token() {
 		#msg -bar
 		msg -ama " Configuracion Editable"
 		msg -verd " $local_ip:22@$1:$1"
-		ADM_inst="/etc/VPS-MX/Slow/install"
 		ADM_slow="/etc/VPS-MX/Slow/Key"
 		if [[ ! -e ${ADM_slow}/server.pub ]]; then
 			echo ""
@@ -928,7 +940,6 @@ openvpn_pids() {
 		unset SEND
 		unset HOUR
 		while read line; do
-			IDLOCAL=$(echo ${line} | cut -d',' -f2)
 			RECIVED+="$(echo ${line} | cut -d',' -f3)+"
 			SEND+="$(echo ${line} | cut -d',' -f4)+"
 			DATESEC=$(date +%s --date="$(echo ${line} | cut -d',' -f5 | cut -d' ' -f1,2,3,4)")
@@ -1113,7 +1124,6 @@ new_user() {
 	clear
 	#msg -bar
 	nf_load_user_choices mostrar_user
-	usuarios_pass=$(cat ${USRdatabase} | cut -d'|' -f2)
 	if [[ ${#usuarios_ativos[@]} -le 1 ]]; then
 		msg -tit
 		msg -ama "   AGREGAR USUARIO | Ningun Usuario Registrado"

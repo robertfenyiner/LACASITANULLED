@@ -100,3 +100,34 @@ servicios. SSH, Stunnel y BadVPN conservan su funcionamiento. V2Ray y Hysteria s
 deshabilitados; no se inicia el bot. La biblioteca y modulos opcionales se publican
 en el repositorio sin activar sus instaladores. Los controladores activos siguen
 en su version instalada para preservar las sesiones.
+
+## Tercera ronda: dependencias y 190 advertencias
+
+Resultado actual: **0 errores, 130 advertencias, 2449 informativos y 1188 de estilo**
+en las mismas 56 fuentes Bash. Son 60 advertencias menos; no se desactivaron reglas.
+La suite suma **61 pruebas**. [Dependencias y pendientes](dependencies.md) documenta
+la diferencia entre binarios presentes y protocolos realmente comprobados.
+
+Se revisaron consumidores del estado y variables antes de retirar asignaciones sin
+uso: lecturas de RAM/version/arquitectura duplicadas, estados de pantallas retiradas,
+campos OpenVPN no utilizados y constantes internas. Las pausas de instaladores
+conservan lectura en subshell y descarte de salida, sin guardar un byte que nadie usa.
+Las variables compartidas con ShellBot no se borran solo para reducir el contador.
+
+El panel carga los tiempos con un parser de datos y deja de ejecutar los archivos
+de estado. Se verificaron valores validos, duplicados, ultima linea sin salto, nombres
+admitidos, archivos maliciosos, creacion privada y rechazo de enlaces simbolicos.
+La nueva comprobacion de puertos compara campos y valida limites, manteniendo los
+prefijos de servicio de lsof; no cambia ni abre ningun puerto durante las pruebas.
+ShellBot conserva argumentos literales al ejecutar reglas previamente configuradas.
+
+Los instaladores opcionales de V2Ray usan dependencias del gestor del sistema, validan
+las descargas temporales y propagan fallos sin afirmar exito ni ejecutar perfiles
+como codigo. Las pruebas sustituyen descargas, gestores, NTP, servicios y comandos
+de protocolo por fixtures. No se ejecutaron paquetes ni sincronizacion horaria real.
+
+Se aplican tres archivos administrativos (menu, usercodes y editor de puertos) con
+comparacion exacta contra la version instalada y respaldo privado. No se reemplazan
+autodes, desbloqueo, monitor ni verifi activos; sus cambios de fuente quedan en Git.
+No se modifican SSH, Stunnel, BadVPN, firewall, kernel o configuraciones, ni se
+reinicia o recarga ningun servicio. V2Ray, Hysteria y el bot no se activan.

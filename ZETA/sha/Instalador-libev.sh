@@ -816,7 +816,7 @@ install_prepare() {
 	fi
 
 	echo "Presiona cualquier tecla para comenzar...o Presione Ctrl+C para cancelar"
-	char=$(get_char)
+	(get_char >/dev/null)
 
 }
 
