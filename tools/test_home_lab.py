@@ -34,6 +34,17 @@ class HomeLabTest(unittest.TestCase):
         self.assertEqual(len(client['outbounds']),1)  # No silent direct fallback.
         self.assertEqual(profile['tls'],'tls')
 
+    def test_readiness_requires_a_real_socks_response(self):
+        from unittest.mock import MagicMock
+        first=MagicMock();first.__enter__.return_value=first
+        first.recv.return_value=b''
+        second=MagicMock();second.__enter__.return_value=second
+        second.recv.return_value=bytes([5,0])
+        with patch.object(lab.socket,'create_connection',side_effect=[first,second]),patch.object(lab.time,'sleep'):
+            lab.wait_port(18090)
+        first.sendall.assert_called_once_with(bytes([5,1,0]))
+        second.sendall.assert_called_once_with(bytes([5,1,0]))
+
     def test_public_proxy_cannot_route_to_home_or_tailnet_destinations(self):
         server,_,_=lab.configurations('netfree.example.com',FIXTURE)
         self.assertEqual(server['routing']['domainStrategy'],'IPIfNonMatch')

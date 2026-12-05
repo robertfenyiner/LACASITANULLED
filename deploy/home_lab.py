@@ -226,7 +226,10 @@ def wait_port(port,seconds=15):
     deadline=time.monotonic()+seconds
     while time.monotonic()<deadline:
         try:
-            with socket.create_connection(('127.0.0.1',port),timeout=1):return
+            with socket.create_connection(('127.0.0.1',port),timeout=1) as connection:
+                # Docker can publish its TCP port before the SOCKS listener starts.
+                connection.sendall(b'\x05\x01\x00')
+                if connection.recv(2)==b'\x05\x00':return
         except OSError:time.sleep(0.3)
     raise RuntimeError('The isolated test client did not become ready')
 
@@ -237,6 +240,7 @@ def smoke_test(state,denied=False):
     name='netfree-home-client-negative' if denied else 'netfree-home-client-check'
     if docker('container','inspect',name,check=False).returncode==0:raise RuntimeError('A previous test container still exists')
     created=docker('run','-d','--name',name,'--read-only','--cap-drop','ALL',
+                   '--dns','1.1.1.1','--dns','1.0.0.1',
                    '--security-opt','no-new-privileges:true','--user',f'{meta["uid"]}:{meta["gid"]}',
                    '-p','127.0.0.1:18090:1080/tcp','--mount',
                    f'type=bind,src={state/"config"/profile},dst=/etc/v2ray/client.json,readonly',

@@ -68,3 +68,5 @@ Referencias primarias:
 [Cloudflare: protocolos](https://developers.cloudflare.com/tunnel/concepts/routing/),
 [V2Fly: Docker](https://github.com/v2fly/docker),
 [V2Fly: WebSocket](https://guide.v2fly.org/en_US/advanced/websocket.html).
+
+El cliente temporal de prueba usa DNS públicos únicamente dentro de su contenedor y espera una negociación SOCKS válida antes de medir navegación. No cambia el DNS del host.
